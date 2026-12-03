@@ -31,6 +31,7 @@ function addWorker(){if(guardViewer())return;
   });
   saveWorkers();
   log('Thêm người lao động', `Đã thêm 1 người lao động mới vào bảng chấm công (chưa đặt tên)`, '', null, {workerId:id});
+  if(typeof hrAudit==='function') hrAudit('Thêm','Nhân viên',id,'(chưa đặt tên)',null,DB.workers[DB.workers.length-1]);
   refreshWorkerViews();
   setTimeout(()=>{
     if(fromNhanSu){ openWorkerProfile(id); }
@@ -68,6 +69,7 @@ function deleteWorker(id){if(guardViewer())return;
       `"${w.name||'(chưa có tên)'}" đã có ${h.att} ô công, ${h.leave} đơn nghỉ phép, ${h.disc} bản ghi kỷ luật nên KHÔNG thể xóa. Chuyển sang trạng thái "Đã nghỉ việc"? Toàn bộ lịch sử vẫn được giữ nguyên.`, ()=>{
       w.trangThai = 'Đã nghỉ việc'; w.ngayNghiViec = w.ngayNghiViec || todayStr();
       saveWorkers();
+      if(typeof hrAudit==='function') hrAudit('Sửa','Nhân viên',w.id,w.name||'',{trangThai:'Đang làm'},{trangThai:'Đã nghỉ việc'},'Cho nghỉ việc (giữ lịch sử)');
       log('Cho nghỉ việc', `${w.name||'(chưa có tên)'} · giữ nguyên ${h.att} ô công, ${h.leave} đơn nghỉ phép, ${h.disc} kỷ luật`, '', {trangThai:'Đang làm'}, {trangThai:'Đã nghỉ việc'});
       refreshWorkerViews(); showToast('✅ Đã chuyển sang Đã nghỉ việc — lịch sử được giữ nguyên');
     });
@@ -77,6 +79,7 @@ function deleteWorker(id){if(guardViewer())return;
     DB.workers = DB.workers.filter(x=>x.id!==id);
     try{ if(hrSalaryCan() && hrSalaryGet(id)) hrSalarySet(id, 0); }catch(e){}   // dọn luôn mức lương của hồ sơ đã xoá
     saveWorkers();
+    if(typeof hrAudit==='function') hrAudit('Xóa','Nhân viên',id,w.name||'',w,null,'Hồ sơ trống');
     log('Xóa người lao động', `${w.name||'(chưa có tên)'} · hồ sơ trống (chưa có lịch sử)`, '', {workerId:id,name:w.name}, null);
     refreshWorkerViews();
     showToast('Đã xóa');
@@ -100,7 +103,7 @@ function setSelectKeepCustom(selectId, value){
 // ─── Hồ sơ nhân viên đầy đủ (mở modal sửa chi tiết) ───
 function openWorkerProfile(id){
   const w = DB.workers.find(x=>x.id===id); if(!w) return;
-  const viewer = !isAdmin(); // chỉ Admin được sửa hồ sơ, còn lại (Nhân viên, Xem) chỉ xem
+  const viewer = !(isAdmin() || (typeof hrCan==='function' && hrCan('profile','write',w))); // Admin, hoặc Trưởng phòng đúng phạm vi, được sửa; còn lại chỉ xem
   $('wpId').value = w.id;
   $('wpName').value = w.name||'';
   $('wpMaNV').value = w.maNV||'';
@@ -133,6 +136,9 @@ function openWorkerProfile(id){
   const saveBtn = document.getElementById('wpSaveBtn');
   if(saveBtn) saveBtn.style.display = viewer ? 'none' : '';
   const _hist = document.getElementById('wpHistory'); if(_hist) _hist.innerHTML = renderWorkerHistoryHtml(w);
+  if(typeof hrProfileExtOpen==='function') hrProfileExtOpen(w);   // v2.15.0: danh mục phòng/chức vụ, email, quản lý, ảnh, che số nhạy cảm
+  if(!viewer && typeof hrProfileApplyMask==='function') hrProfileApplyMask(w);
+  document.querySelectorAll('#workerProfileModal input, #workerProfileModal select, #workerProfileModal textarea').forEach(el=>{ if(viewer || el.dataset.masked==='1') el.disabled = true; });
   openModal('workerProfileModal');
 }
 // Đóng hồ sơ: xoá giá trị lương khỏi ô nhập (không để sót trong DOM sau khi đóng)
@@ -158,9 +164,17 @@ function wpSalaryBlur(el){
 }
 function saveWorkerProfile(){
   if(guardViewer())return;
-  if(!isAdmin()){ showToast('🔒 Chỉ Admin mới có quyền sửa hồ sơ nhân viên', true); return; }
   const id = $('wpId').value;
   const w = DB.workers.find(x=>x.id===id); if(!w) return;
+  if(!isAdmin() && !(typeof hrCan==='function' && hrCan('profile','write',w))){ showToast('🔒 Chỉ Admin (hoặc Trưởng phòng đúng phạm vi) mới có quyền sửa hồ sơ nhân viên', true); return; }
+  // v2.15.0: hồ sơ vừa được thiết bị khác cập nhật kể từ lúc mở form → KHÔNG ghi đè bản mới bằng bản cũ
+  const _sig0 = $('wpId').dataset.sig;
+  if(_sig0 && typeof hrWorkerSig==='function' && hrWorkerSig(w) !== _sig0){ showToast('⚠️ Hồ sơ này vừa được cập nhật từ thiết bị khác. Đã nạp lại bản mới nhất — hãy kiểm tra rồi sửa lại.', true); openWorkerProfile(id); return; }
+  const _email = (document.getElementById('wpEmail')||{value:''}).value.trim();
+  if(_email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(_email)){ showToast('⚠️ Email không hợp lệ', true); return; }
+  const _phep = (document.getElementById('wpPhepNam')||{value:''}).value.trim();
+  if(_phep!=='' && (!isFinite(Number(_phep)) || Number(_phep)<0 || Number(_phep)>366)){ showToast('⚠️ Ngày phép năm không hợp lệ (0–366)', true); return; }
+  const _before = JSON.parse(JSON.stringify(w));
   const _name = $('wpName').value.trim(), _ma = $('wpMaNV').value.trim();
   if(!_name){ showToast('⚠️ Vui lòng nhập họ và tên nhân viên', true); return; }
   if(_ma && DB.workers.some(x=>x.id!==id && (x.maNV||'').trim().toLowerCase()===_ma.toLowerCase())){ showToast('⚠️ Mã nhân viên "'+_ma+'" đã có người khác dùng', true); return; }
@@ -185,18 +199,19 @@ function saveWorkerProfile(){
   w.gioiTinh = $('wpGioiTinh').value;
   w.ngaySinh = $('wpNgaySinh').value;
   w.sdt = $('wpSdt').value.trim();
-  w.cccd = $('wpCccd').value.trim();
+  if($('wpCccd').dataset.masked!=='1') w.cccd = $('wpCccd').value.trim();   // số bị che (không có quyền xem) thì KHÔNG ghi đè
   w.diaChi = $('wpDiaChi').value.trim();
   w.chucVu = $('wpChucVu').value.trim();
   w.boPhan = $('wpBoPhan').value.trim();
   w.ngayVaoLam = $('wpNgayVaoLam').value;
   w.loaiHopDong = $('wpLoaiHopDong').value;
-  w.nganHang = $('wpNganHang').value.trim();
-  w.soTaiKhoan = $('wpSoTaiKhoan').value.trim();
+  if($('wpNganHang').dataset.masked!=='1'){ w.nganHang = $('wpNganHang').value.trim(); w.soTaiKhoan = $('wpSoTaiKhoan').value.trim(); }
   w.trangThai = $('wpTrangThai').value;
   // Ngày nghỉ việc: tự ghi khi chuyển sang "Đã nghỉ việc" (dùng tính thâm niên), bỏ khi quay lại làm việc
   if(w.trangThai==='Đã nghỉ việc'){ if(!w.ngayNghiViec) w.ngayNghiViec = todayStr(); } else { delete w.ngayNghiViec; }
   w.ghiChu = $('wpGhiChu').value.trim();
+  w.email = _email; w.phepNam = _phep===''?'':Number(_phep); w.quanLy = (document.getElementById('wpQuanLy')||{value:''}).value || '';
+  w.ver = (w.ver||0)+1;
   // v2.9.0: lương lưu riêng (chỉ Admin) — KHÔNG ghi vào hồ sơ chung, KHÔNG đưa số tiền vào nhật ký
   // v2.12.0: lương THEO NGÀY sửa được ngay trong hồ sơ (chỉ Admin) nhưng vẫn đi qua hrRaiseAdd → có lịch sử theo ngày áp dụng
   let _salRes = null;
@@ -206,6 +221,7 @@ function saveWorkerProfile(){
     if(_salChange) _salRes = hrRaiseAdd({workerId: _salChange.workerId, date: _salChange.date, to: _salChange.to, adjust: true, reason: 'Sửa từ hồ sơ nhân viên'});
   }
   saveWorkers();
+  if(typeof hrAudit==='function') hrAudit('Sửa','Nhân viên',id,w.name||'',_before,w);
   log('Sửa hồ sơ nhân viên', `${w.name||'(chưa có tên)'} · ${w.chucVu||''} ${w.boPhan?('· '+w.boPhan):''}`, '', null, {workerId:id});
   if(_salRes && _salRes.ok) log(_salRes.raise.kind === 'adjust' ? 'Điều chỉnh lương' : 'Tăng lương', `${_salRes.raise.workerName || '?'} · hiệu lực ${_salRes.raise.date} (số tiền không ghi vào nhật ký)`, '');
   const _se = document.getElementById('wpLuongCoBan'); if(_se){ _se.value = ''; _se.dataset.orig = ''; }

@@ -1,0 +1,21 @@
+/* v2.15.0 — Bảng trạng thái đồng bộ (mở từ chỉ báo đồng bộ ở Global Header) */
+.topbar-sync,.topbar-mh-sync{cursor:pointer}
+.sync-panel{position:fixed;z-index:9500;display:none;background:var(--card,#fff);color:var(--text,#1e293b);border:1px solid var(--border,#e2e8f0);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.22);max-height:80vh;overflow:auto;font-size:12.5px}
+.sync-panel.open{display:block}
+.ssp-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border,#e2e8f0);font-size:13px}
+.ssp-head b{flex:1}.ssp-head.ok{color:#15803d}.ssp-head.wait,.ssp-head.off,.ssp-head.busy{color:#b45309}.ssp-head.err{color:#dc2626}
+.ssp-x{background:none;border:0;cursor:pointer;color:var(--text3,#64748b);font-size:14px}
+.ssp-ico.spin{display:inline-block;animation:ssp-spin 1s linear infinite}
+@keyframes ssp-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ssp-ico.spin{animation:none}}
+.ssp-body{padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.ssp-row{display:flex;justify-content:space-between;gap:10px}.ssp-row span{color:var(--text3,#64748b)}.ssp-row b{text-align:right}
+.ssp-row.warn b{color:#b45309}
+.ssp-chips{display:flex;flex-wrap:wrap;gap:4px}.ssp-chip{background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600}
+.ssp-err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px;color:#991b1b;line-height:1.4}.ssp-err small{color:#7f1d1d;word-break:break-all}
+.ssp-actions{display:flex;gap:8px}.ssp-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#cbd5e1);background:var(--bg,#f8fafc);cursor:pointer;font-weight:600}
+.ssp-btn.primary{background:var(--brand,#2563eb);color:#fff;border-color:transparent}.ssp-btn:disabled{opacity:.55;cursor:default}
+.ssp-details summary{cursor:pointer;color:var(--text3,#64748b)}
+.ssp-log{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed var(--border,#e2e8f0);font-size:11.5px}.ssp-log span:first-child{color:var(--text4,#94a3b8);font-variant-numeric:tabular-nums}
+.ssp-log.error span:last-child{color:#dc2626}.ssp-log.offline span:last-child{color:#b45309}
+.ssp-link{background:none;border:0;color:var(--brand,#2563eb);cursor:pointer;padding:4px 0}

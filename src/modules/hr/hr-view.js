@@ -9,6 +9,8 @@ function goNsTab(t){
   _nsTab = t;
   document.querySelectorAll('.ns-tab').forEach(el=>el.classList.toggle('active', el.dataset.tab===t));
   document.querySelectorAll('.ns-panel').forEach(el=>el.classList.toggle('active', el.dataset.tab===t));
+  if(typeof hrProRender==='function') hrProRender(t);   // v2.15.0: tab Nhân sự mở rộng dựng khi mở
+  if(t==='nghiphep' && typeof hrLeaveAfterRender==='function') hrLeaveAfterRender();
   const bar = document.getElementById('nsTabBar');
   if(bar) bar.scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -19,6 +21,7 @@ let _nsWorkerStatusFilter = 'all';
 let _nsDeptFilter = 'all';
 let _nsPosFilter = 'all';
 let _nsQuick = '';                    // '' | 'thieu' | 'sinhnhat' | 'nghiphep'
+let _nsPage = 1, _nsPageSize = 50;   // v2.15.0: phân trang danh sách
 let _nsSort = {key:'', dir:1};        // key: name | boPhan | ngayVaoLam | cong | luong
 let _nsShowSalary = false;            // Admin: mặc định ẨN CẢ CỘT lương (v2.13.0: ẩn hẳn cột, không chỉ che số); bấm 👁 để hiện. Tài khoản khác: không bao giờ có cột
 const NS_STATUS_COLOR = {'Đang làm':'#16a34a','Tạm nghỉ':'#f59e0b','Đã nghỉ việc':'#6b7280'};
@@ -61,7 +64,8 @@ function nsFilteredWorkers(){
   return list;
 }
 
-function renderWorkerTableRows(list){
+function renderWorkerTableRows(list, offset){
+  offset = offset || 0;
   const admin = isAdmin();
   const canSal = hrSalaryCan();
   const onLeave = nsOnLeaveTodayIds();
@@ -79,10 +83,10 @@ function renderWorkerTableRows(list){
     const sal = canSal ? hrSalaryGet(w.id) : 0;
     const lastRaise = canSal ? hrRaiseLast(w.id) : null;
     return `<tr onclick="if(event.target.closest('button,a'))return; openWorkerProfile('${nsEsc(w.id)}')" style="cursor:pointer" title="Bấm để xem hồ sơ chi tiết">
-      <td style="text-align:center;color:var(--text3)">${i+1}</td>
+      <td style="text-align:center;color:var(--text3)">${i+1+offset}</td>
       <td>
         <div style="display:flex;align-items:center;gap:8px">
-          <div style="width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${nsEsc(workerInitials(w.name))}</div>
+          ${typeof hrAvatarHtml==='function'?hrAvatarHtml(w,30):`<div style="width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${nsEsc(workerInitials(w.name))}</div>`}
           <div>
             <div style="font-weight:700;font-size:13px">${nsEsc(w.name||'(Chưa đặt tên)')}${bd?` <span title="Sinh nhật ngày ${bd}" style="font-size:12px">🎂</span>`:''}${onLeave.has(w.id)?` <span class="ns-badge" style="background:#cffafe;color:#0e7490;font-size:10px;padding:1px 7px">🏖️ Nghỉ phép</span>`:''}</div>
             <div style="font-size:11px;color:var(--text4)">${w.maNV?('Mã NV: '+nsEsc(w.maNV)):('ID: '+nsEsc(w.id))}</div>
@@ -112,7 +116,13 @@ function nsRefreshList(){
   const list = nsFilteredWorkers();
   const total = (DB.workers||[]).length;
   const body = document.getElementById('nsWorkerTableBody');
-  if(body) body.innerHTML = renderWorkerTableRows(list);
+  const pages = Math.max(1, Math.ceil(list.length / _nsPageSize)); if(_nsPage > pages) _nsPage = pages; if(_nsPage < 1) _nsPage = 1;
+  const off = (_nsPage - 1) * _nsPageSize;
+  if(body) body.innerHTML = renderWorkerTableRows(list.slice(off, off + _nsPageSize), off);
+  const pg = document.getElementById('nsPager');
+  if(pg) pg.innerHTML = list.length <= 10 ? '' : `<span>Trang ${_nsPage}/${pages} · hiển thị ${off+1}–${Math.min(list.length, off+_nsPageSize)} / ${list.length}</span>
+    <button class="ns-chip" ${_nsPage<=1?'disabled':''} onclick="nsGoPage(${_nsPage-1})">‹ Trước</button><button class="ns-chip" ${_nsPage>=pages?'disabled':''} onclick="nsGoPage(${_nsPage+1})">Sau ›</button>
+    <select class="field-inp" style="width:auto" onchange="nsSetPageSize(this.value)" title="Số dòng mỗi trang">${[25,50,100,200].map(n=>`<option value="${n}" ${n===_nsPageSize?'selected':''}>${n}/trang</option>`).join('')}</select>`;
   const cnt = document.getElementById('nsWorkerCount');
   if(cnt) cnt.textContent = list.length===total ? (total+' nhân viên') : (list.length+' / '+total+' nhân viên');
   document.querySelectorAll('[data-nsquick]').forEach(el=>el.classList.toggle('active', el.dataset.nsquick===_nsQuick));
@@ -122,23 +132,28 @@ function nsRefreshList(){
   });
 }
 // Giữ tên cũ (có thể được gọi từ nơi khác)
+function nsGoPage(p){ _nsPage = p; nsRefreshList(); }
+function nsSetPageSize(n){ _nsPageSize = +n || 50; _nsPage = 1; nsRefreshList(); }
 function nsApplyWorkerFilter(searchVal, statusVal){
+  _nsPage = 1;
   if(searchVal!==undefined) _nsWorkerSearch = searchVal;
   if(statusVal!==undefined) _nsWorkerStatusFilter = statusVal;
   nsRefreshList();
 }
 function nsSetFilter(key, val){
+  _nsPage = 1;
   if(key==='dept') _nsDeptFilter = val;
   else if(key==='pos') _nsPosFilter = val;
   nsRefreshList();
 }
-function nsSetQuick(q){ _nsQuick = (_nsQuick===q) ? '' : q; nsRefreshList(); }
+function nsSetQuick(q){ _nsPage = 1; _nsQuick = (_nsQuick===q) ? '' : q; nsRefreshList(); }
 function nsResetFilters(){
   _nsWorkerSearch=''; _nsWorkerStatusFilter='all'; _nsDeptFilter='all'; _nsPosFilter='all'; _nsQuick=''; _nsSort={key:'',dir:1};
   renderNhanSu();
 }
 // Bấm tiêu đề cột: tăng → giảm → bỏ sắp xếp
 function nsSortBy(key){
+  _nsPage = 1;
   if(_nsSort.key!==key) _nsSort = {key, dir:1};
   else if(_nsSort.dir===1) _nsSort.dir = -1;
   else _nsSort = {key:'', dir:1};
@@ -163,10 +178,12 @@ function renderNhanSu(){
   if(hrSalaryCan() && typeof hrSalaryUnitNeedsAction === 'function' && hrSalaryUnitNeedsAction()){ try{ hrSalaryUnitPrompt(); }catch(e){ console.error(e); } }   // v2.12.0: còn lương cũ theo THÁNG → hỏi quy đổi sang NGÀY
   if(hrSalaryCan()){ try{ hrRaiseApplyDue(); }catch(e){ console.error(e); } }   // lần tăng lương đã đến ngày hiệu lực → tự áp dụng
   if(_nsTab==='tangluong' && !hrSalaryCan()) _nsTab = 'danhsach';
+  if(typeof hrProTabAllowed==='function' && hrProTabIsPro(_nsTab) && !hrProTabAllowed(_nsTab)) _nsTab = 'danhsach';   // v2.15.0
   const ym = curYM();
   const [y,m] = ym.split('-').map(Number);
   const nDays = daysInMonth(ym);
   const admin = isAdmin();
+  const leaveForm = admin || (typeof hrLeaveFormAllowed==='function' && hrLeaveFormAllowed());   // v2.15.0: Trưởng phòng / nhân viên được gửi đơn
   const canSal = hrSalaryCan();
   const monthData = DB.attendance[ym] || {};
   const dayCols = Array.from({length:nDays}, (_,i)=>i+1);
@@ -219,6 +236,7 @@ function renderNhanSu(){
       <button class="ns-tab${_nsTab==='kyluat'?' active':''}" data-tab="kyluat" onclick="goNsTab('kyluat')">⚠️ Kỷ luật</button>
       <button class="ns-tab${_nsTab==='thongke'?' active':''}" data-tab="thongke" onclick="goNsTab('thongke')">📊 Thống kê</button>
       ${canSal?`<button class="ns-tab${_nsTab==='tangluong'?' active':''}" data-tab="tangluong" onclick="goNsTab('tangluong')">📈 Tăng lương</button>`:''}
+      ${typeof hrProTabButtons==='function'?hrProTabButtons(_nsTab):''}
       <button class="ns-tab" onclick="goTab('chamCong')" title="Sang tab Chấm công" style="margin-left:auto;color:var(--brand)">🗓️ Chấm công →</button>
     </div>
 
@@ -229,6 +247,7 @@ function renderNhanSu(){
           <div style="font-weight:700;font-size:15px;color:var(--brand)">👥 Danh sách nhân viên <span style="font-weight:500;font-size:12px;color:var(--text4)">(${dangLamCount} đang làm việc · <span id="nsWorkerCount"></span>)</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer" onclick="exportWorkersExcel()" title="Xuất đúng danh sách đang lọc">📥 Xuất Excel</button>
+            ${admin?`<button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer" onclick="hrImportPick()" title="Nhập danh sách nhân viên từ tệp .xlsx (có kiểm tra lỗi, trùng mã)">📤 Nhập Excel</button><button class="set-btn" style="width:auto;padding:8px 10px;font-size:12.5px;cursor:pointer" onclick="hrImportTemplate()" title="Tải tệp mẫu để nhập">📄 Tệp mẫu</button>`:''}
             <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;background:var(--brand);color:#fff;font-weight:700;border:none;cursor:pointer" onclick="openNhanSuQrModal()">🏷 Tạo mã QR xem công khai</button>
             ${admin?`<button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;background:var(--brand);color:#fff;font-weight:700;border:none;cursor:pointer" onclick="addWorker()">➕ Thêm nhân viên</button>`:''}
           </div>
@@ -275,7 +294,8 @@ function renderNhanSu(){
             <th style="width:70px"></th>
           </tr></thead>
           <tbody id="nsWorkerTableBody"></tbody>
-        </table></div>`}
+        </table></div>
+        <div id="nsPager" class="hr-pager"></div>`}
       </div>
     </div>
 
@@ -284,15 +304,15 @@ function renderNhanSu(){
       <div class="card" style="padding:14px">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
           <div style="font-weight:700;font-size:15px;color:var(--brand)">🏖️ Quản lý nghỉ phép</div>
-          ${admin?`<button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;background:var(--brand);color:#fff;font-weight:700;border:none;cursor:pointer" onclick="openNghiPhepForm()">➕ Thêm đơn nghỉ phép</button>`:''}
+          ${leaveForm?`<button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;background:var(--brand);color:#fff;font-weight:700;border:none;cursor:pointer" onclick="openNghiPhepForm()">➕ Thêm đơn nghỉ phép</button>`:''}
         </div>
-        ${admin?`<div id="nghiPhepForm" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
+        ${leaveForm?`<div id="nghiPhepForm" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
           <div id="npFormTitle" style="font-weight:700;font-size:13px;margin-bottom:10px">📝 Đơn xin nghỉ phép</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Nhân viên *</label>
               <select id="np_worker" class="field-inp" style="width:100%">
                 <option value="">-- Chọn nhân viên --</option>
-                ${workers.map(w=>`<option value="${w.id}">${w.name||'(Chưa đặt tên)'}</option>`).join('')}
+                ${admin||typeof hrLeaveWorkerOptionsHtml!=='function' ? workers.map(w=>`<option value="${w.id}">${w.name||'(Chưa đặt tên)'}</option>`).join('') : hrLeaveWorkerOptionsHtml(workers)}
               </select></div>
             <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Loại nghỉ *</label>
               <select id="np_loai" class="field-inp" style="width:100%">
@@ -332,6 +352,7 @@ function renderNhanSu(){
           <input id="npFilterMonth" type="month" class="field-inp" style="width:auto" value="${nsEsc(_npFilter.month)}" onchange="npSetFilter('month', this.value)" title="Lọc theo tháng bắt đầu nghỉ (bỏ trống = tất cả)">
           <button class="ns-chip" onclick="npResetFilter()">✕ Xoá lọc</button>
         </div>
+        <div id="hrLeaveSummary"></div>
         <div id="nghiPhepList">${renderNghiPhepList()}</div>
       </div>
     </div>
@@ -390,6 +411,7 @@ function renderNhanSu(){
     ${canSal?`<!-- ══════════ PANEL: TĂNG LƯƠNG (chỉ Admin) ══════════ -->
     <div class="ns-panel${_nsTab==='tangluong'?' active':''}" data-tab="tangluong">${renderRaisePanel()}</div>`:''}
 
+    ${typeof hrProPanels==='function'?hrProPanels(_nsTab):''}
     <!-- ══════════ PANEL: THỐNG KÊ ══════════ -->
     <div class="ns-panel${_nsTab==='thongke'?' active':''}" data-tab="thongke">
       <div class="card" style="padding:14px">
@@ -455,4 +477,6 @@ function renderNhanSu(){
     </div>
   `;
   nsRefreshList();   // dựng bảng danh sách theo bộ lọc / sắp xếp đang chọn
+  if(typeof hrProRender==='function') hrProRender(_nsTab);   // v2.15.0
+  if(typeof hrLeaveAfterRender==='function') hrLeaveAfterRender();
 }

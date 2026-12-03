@@ -88,6 +88,7 @@ function applyDataSnapshot(data){
   // dữ liệu đã xoá) và áp lại hàng đợi chưa lên server để không làm mất/sống lại dòng.
   if(slApplySnapshotAll(data)) changed = true;
   if(typeof cpOnSnapshot==='function' && data.cpRecords && cpOnSnapshot(data.cpRecords)) changed = true;   // ControlPlan
+  if(typeof hrStoreOnSnapshot==='function' && hrStoreOnSnapshot(data.hrx)) changed = true;   // v2.15.0: nhân sự mở rộng
   if(data.qrProducts){
     const freshQr = Array.isArray(data.qrProducts)?data.qrProducts:Object.values(data.qrProducts);
     if(JSON.stringify(freshQr)!==JSON.stringify(DB.qrProducts)){ DB.qrProducts = freshQr; _lastSyncedArrSnap.qrProducts=snapshotArrById(DB.qrProducts); changed = true; }
@@ -109,9 +110,21 @@ function applyDataSnapshot(data){
 // Cách sửa: nếu trong lúc đọc có sự kiện dữ liệu realtime được áp, bản đọc có thể đã cũ
 // hơn → KHÔNG áp, đọc lại (tối đa 3 lần) để hội tụ về bản mới nhất.
 let _rtSeq = 0;
+// v2.15.0: chống đọc trùng — nhiều sự kiện realtime dồn dập (kết nối SSE, path lạ, endSave…) chỉ tạo
+// tối đa 1 lượt đọc đang chạy + 1 lượt kế tiếp, thay vì mỗi sự kiện một lần đọc cả /data.
+let _pollInFlight = false, _pollQueued = false;
 async function doPoll(retry){
   if(!currentUser || !fbOk()) return;
   if(_pendingSaves>0) return; // đang ghi dở dang → chờ endSave() tự gọi lại
+  if(_pollInFlight){ _pollQueued = true; return; }
+  _pollInFlight = true;
+  try{ await _doPollOnce(retry); }
+  finally{
+    _pollInFlight = false;
+    if(_pollQueued){ _pollQueued = false; setTimeout(()=>doPoll(), 60); }
+  }
+}
+async function _doPollOnce(retry){
   try{
     if(typeof slQueueAny==='function' && slQueueAny()) await slFlushAll(); // lệnh xoá/ghi 3 sổ còn tồn → đẩy trước khi đọc
     if(_pendingSaves>0) return;
@@ -124,7 +137,7 @@ async function doPoll(retry){
     setSyncDot('ok');
     await checkBroadcast();
     await checkAnnounce();
-  } catch(e){ setSyncDot('error'); }
+  } catch(e){ if(typeof syncReportError==='function') syncReportError(e,'đọc dữ liệu'); setSyncDot('error'); }
 }
 
 // ════════════════════════════════════════════════════════════
@@ -229,6 +242,7 @@ function handleRealtimeChange(path, val){
   _sseConnected = true;
   stopPolling(); // SSE đang sống → không cần polling song song nữa
   if(path.indexOf('/data')===0) _rtSeq++; // đánh dấu: có thay đổi dữ liệu realtime (xem doPoll)
+  if(typeof hrStoreOnRealtime==='function' && hrStoreOnRealtime(path, val)){ setSyncDot('ok'); return; }   // v2.15.0: /data/hrx/* và /hrPrivate/x/*
   if(path.indexOf('/hrPrivate')===0){ if(typeof hrSalaryOnRealtime==='function') hrSalaryOnRealtime(); return; }   // v2.9.0: lương — chỉ Admin tải lại
   if(path==='/' || path==='/data'){ doPoll(); setSyncDot('ok'); return; }
   if(path==='/data/orders' || path==='/data/orders/'){

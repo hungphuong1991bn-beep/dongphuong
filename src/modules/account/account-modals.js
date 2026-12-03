@@ -24,6 +24,14 @@ document.write(`<!-- User Modal -->
       <div class="field"><div class="field-lbl">Email</div><input id="ufEmail" class="field-inp" type="email" placeholder=""></div>
     </div>
     <div class="field"><div class="field-lbl">Số điện thoại</div><input id="ufPhone" class="field-inp" placeholder=""></div>
+    <div id="ufHrBox" style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px">
+      <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:4px">NHÂN SỰ (tuỳ chọn) — phân quyền trong phân hệ Nhân sự</div>
+      <div class="modal-row">
+        <div class="field"><div class="field-lbl">Vai trò nhân sự</div><select id="ufHrRole" class="field-inp"><option value="">— Không —</option><option value="manager">Trưởng phòng (theo phạm vi)</option><option value="employee">Nhân viên (chỉ hồ sơ của mình)</option></select></div>
+        <div class="field"><div class="field-lbl">Hồ sơ nhân viên của người này</div><select id="ufWorkerId" class="field-inp"><option value="">— Chưa liên kết —</option></select></div>
+      </div>
+      <div class="field"><div class="field-lbl">Phòng ban phụ trách (Trưởng phòng)</div><input id="ufHrDepts" class="field-inp" placeholder="VD: Lò, Kéo (cách nhau dấu phẩy)"></div>
+    </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('userModal')">Huỷ</button>
       <button class="btn btn-primary" onclick="saveUser()">💾 Lưu</button>

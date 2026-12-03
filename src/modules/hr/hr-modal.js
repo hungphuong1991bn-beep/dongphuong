@@ -7,6 +7,7 @@ document.write(`<!-- Hồ sơ nhân viên đầy đủ (dùng chung cho Thêm / 
     <div class="modal-handle"></div>
     <div class="modal-title" id="workerProfileTitle">✏️ Sửa hồ sơ nhân viên</div>
     <input type="hidden" id="wpId">
+    <div class="hr-wp-av"><div id="wpAvatarBox"></div><div><button type="button" class="btn btn-ghost" id="wpAvatarBtn" onclick="hrAvatarPick()" style="padding:6px 10px;font-size:12px">📷 Đổi ảnh đại diện</button><input type="file" id="wpAvatarFile" accept="image/*" style="display:none" onchange="hrAvatarChosen(this)"><div style="font-size:10.5px;color:var(--text4);margin-top:2px">Ảnh được thu nhỏ tự động (96×96)</div></div></div>
     <div class="modal-row">
       <div class="field"><div class="field-lbl">Họ và tên *</div><input id="wpName" class="field-inp" placeholder="Nguyễn Văn A"></div>
       <div class="field"><div class="field-lbl">Mã nhân viên</div><input id="wpMaNV" class="field-inp" placeholder="NV001"></div>
@@ -26,6 +27,10 @@ document.write(`<!-- Hồ sơ nhân viên đầy đủ (dùng chung cho Thêm / 
       <div class="field"><div class="field-lbl">Số điện thoại</div><input id="wpSdt" class="field-inp" type="tel" placeholder="09xxxxxxxx"></div>
       <div class="field"><div class="field-lbl">CCCD/CMND</div><input id="wpCccd" class="field-inp" placeholder="Số CCCD"></div>
     </div>
+    <div class="modal-row">
+      <div class="field"><div class="field-lbl">Email</div><input id="wpEmail" class="field-inp" type="email" placeholder="ten@congty.vn"></div>
+      <div class="field"><div class="field-lbl">Ngày phép năm</div><input id="wpPhepNam" class="field-inp" type="number" min="0" max="366" step="0.5" placeholder="Mặc định 12"></div>
+    </div>
     <div class="field"><div class="field-lbl">Địa chỉ</div><input id="wpDiaChi" class="field-inp" placeholder="Địa chỉ thường trú"></div>
     <div class="modal-row">
       <div class="field"><div class="field-lbl">Chức vụ</div>
@@ -42,7 +47,7 @@ document.write(`<!-- Hồ sơ nhân viên đầy đủ (dùng chung cho Thêm / 
         </select>
       </div>
       <div class="field"><div class="field-lbl">Bộ phận / Tổ</div>
-        <select id="wpBoPhan" class="field-inp">
+        <select id="wpBoPhan" class="field-inp" onchange="hrProfileDeptChanged()">
           <option value="">-- Chọn bộ phận --</option>
           <option value="Thanh Cái">Thanh Cái</option>
           <option value="Lò">Lò</option>
@@ -53,6 +58,7 @@ document.write(`<!-- Hồ sơ nhân viên đầy đủ (dùng chung cho Thêm / 
         </select>
       </div>
     </div>
+    <div class="field"><div class="field-lbl">Người quản lý trực tiếp</div><select id="wpQuanLy" class="field-inp"><option value="">-- Không --</option></select></div>
     <div class="modal-row">
       <div class="field"><div class="field-lbl">Ngày vào làm</div><input id="wpNgayVaoLam" class="field-inp" type="date"></div>
       <div class="field"><div class="field-lbl">Loại hợp đồng</div>
@@ -86,6 +92,7 @@ document.write(`<!-- Hồ sơ nhân viên đầy đủ (dùng chung cho Thêm / 
     <div class="field"><div class="field-lbl">Ghi chú thêm</div><textarea id="wpGhiChu" class="field-inp" style="min-height:55px;resize:vertical" placeholder="Ghi chú khác (nếu có)"></textarea></div>
     <div id="wpHistory"></div>
     <div class="modal-footer">
+      <button class="btn btn-ghost" id="wpPrintBtn" onclick="hrPrintProfile()" title="In hồ sơ nhân viên">🖨 In</button>
       <button class="btn btn-ghost" onclick="closeWorkerProfile()">Đóng</button>
       <button class="btn btn-primary" id="wpSaveBtn" onclick="saveWorkerProfile()">💾 Lưu hồ sơ</button>
     </div>

@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         // Load announce đang active từ Firebase
         if(fbOk()) checkAnnounce();
         if(typeof hrSalaryOnLogin === 'function') hrSalaryOnLogin();   // v2.9.0: lương chỉ Admin
+      if(typeof hrStoreOnBoot === 'function') hrStoreOnBoot();   // v2.15.0: nhân sự mở rộng
       });
       requestNotif();
       updateBellBadge();

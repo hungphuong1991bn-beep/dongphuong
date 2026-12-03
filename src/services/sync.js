@@ -60,6 +60,7 @@ function fbSaveField(field, path, isRetry, onSuccess){
   return fbWrite(path, DB[field], 'PUT')
     .then(()=>{ setSyncDot('ok'); clearDirty(field); endSave(); if(onSuccess) onSuccess(); })
     .catch(e=>{
+      if(typeof syncReportError==='function') syncReportError(e, field);
       if(!isRetry){
         setSyncDot('error');
         showToast('❌ Lỗi sync: '+e.message, true);
@@ -82,7 +83,7 @@ function saveAll(){if(guardViewer())return;
   beginSave();
   fbWrite('/data', {orders:DB.orders, ordersTrash:DB.ordersTrash, users:DB.users, attendance:DB.attendance, workers:DB.workers, kyLuat:DB.kyLuat, nghiPhep:DB.nghiPhep, lichLamViec:DB.lichLamViec, baoTri:DB.baoTri, qrProducts:DB.qrProducts}, 'PUT')
     .then(()=>{ setSyncDot('ok'); ['orders','ordersTrash','attendance','workers','kyLuat','nghiPhep','lichLamViec','baoTri','qrProducts'].forEach(clearDirty); endSave(); })
-    .catch(e=>{ setSyncDot('error'); showToast('❌ Lỗi: '+e.message, true); endSave(); });
+    .catch(e=>{ if(typeof syncReportError==='function') syncReportError(e,'saveAll'); setSyncDot('error'); showToast('❌ Lỗi: '+e.message, true); endSave(); });
 }
 
 // ════════════════════════════════════════════════════════════
@@ -160,6 +161,26 @@ function syncArrFieldToServer(field, path){
   markDirty(field);
   beginSave();
   mergeAndSaveArrField(field, path);
+}
+
+// v2.15.0: gửi lại các nhánh còn "dirty" — dùng cho nút "Thử lại ngay" (sync-status.js).
+// Ánh xạ giống hệt khối phát lại trong initAndStartSync(): mọi nhánh đều đi qua hàm MERGE theo từng mục,
+// không ghi đè thẳng cả nhánh nên không xoá mất thay đổi của thiết bị khác.
+async function syncFlushDirty(){
+  const ARR = {workers:'/data/workers', qrProducts:'/data/qrProducts', lichLamViec:'/data/lichLamViec', kyLuat:'/data/kyLuat',
+    nghiPhep:'/data/nghiPhep', baoTri:'/data/baoTri', khuonCatalog:'/data/khuonCatalog', khuonQty:'/data/khuonQty', csTemplates:'/data/csTemplates'};
+  const SL = {nguyenLieuLog:1, mayRutLog:1, mayDanhBongLog:1};
+  for(const f of getDirtyFields()){
+    try{
+      if(f==='orders'){ beginSave(); await mergeAndSaveOrders(); }
+      else if(f==='users'){ beginSave(); await mergeAndSaveUsers(); }
+      else if(f==='attendance'){ beginSave(); await mergeAndSaveAttendance(); }
+      else if(f==='csData'){ beginSave(); await mergeAndSaveCsData(); }
+      else if(f==='ordersTrash'){ beginSave(); await mergeAndSaveOrdersTrash(); }
+      else if(SL[f]){ if(typeof slFlushField==='function') await slFlushField(f); }
+      else if(ARR[f]){ beginSave(); await mergeAndSaveArrField(f, ARR[f]); }
+    }catch(e){ if(typeof syncReportError==='function') syncReportError(e, f); }
+  }
 }
 
 async function initAndStartSync(){
@@ -302,6 +323,7 @@ async function initAndStartSync(){
         slApplySnapshotAll(data);
         ['nguyenLieuLog','mayRutLog','mayDanhBongLog'].forEach(f=>{ if(Array.isArray(data[f])) migrateSlLogIfArray(f,'/data/'+f,data[f]); }); // dữ liệu cũ dạng mảng → chuyển sang object theo id (1 lần)
         if(typeof cpOnBoot==='function') cpOnBoot(data.cpRecords);   // ControlPlan: nạp /data/cpRecords (không ghi đè)
+        if(typeof hrStoreOnSnapshot==='function'){ try{ hrStoreOnSnapshot(data.hrx); }catch(e){} }   // v2.15.0: phân hệ nhân sự mở rộng
         lsSave();
         _lastHash = hashOrders(DB.orders);
         DB.orders.forEach(o=>_knownIds.add(o.id));
@@ -324,6 +346,7 @@ async function initAndStartSync(){
       if(Array.isArray(log) && log.length >= actLog.length){ actLog = log; logSave(); }
       setSyncDot('ok');
     } catch(e){
+      if(typeof syncReportError==='function') syncReportError(e,'khởi động');
       setSyncDot('error');
       showToast('⚠️ Offline – dùng dữ liệu cục bộ');
     }

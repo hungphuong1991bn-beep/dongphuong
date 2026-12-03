@@ -5,15 +5,18 @@
 // ════════════════════════════════════════════════════════════
 // USERS CRUD
 // ════════════════════════════════════════════════════════════
-function openAddUser(){if(guardViewer())return; _editUserId=null; $('userModalTitle').textContent='Thêm tài khoản'; ['ufUser','ufPass','ufName','ufEmail','ufPhone'].forEach(id=>$(id).value=''); $('ufRole').value='staff'; $('userErr').style.display='none'; openModal('userModal'); }
+function openAddUser(){if(guardViewer())return; _editUserId=null; $('userModalTitle').textContent='Thêm tài khoản'; ['ufUser','ufPass','ufName','ufEmail','ufPhone'].forEach(id=>$(id).value=''); $('ufRole').value='staff'; if(typeof hrUserFormFill==='function') hrUserFormFill(null); $('userErr').style.display='none'; openModal('userModal'); }
 function editUser(id){if(guardViewer())return;
   const u=DB.users.find(x=>x.id===id); if(!u) return;
   _editUserId=id; $('userModalTitle').textContent='Sửa tài khoản';
   $('ufUser').value=u.username; $('ufPass').value=''; $('ufName').value=u.name;
   $('ufRole').value=u.role; $('ufEmail').value=u.email||''; $('ufPhone').value=u.phone||'';
-  $('userErr').style.display='none'; openModal('userModal');
+  $('userErr').style.display='none'; if(typeof hrUserFormFill==='function') hrUserFormFill(u); openModal('userModal');
 }
 async function saveUser(){if(guardViewer())return;
+  if(!isAdmin()){ showToast('🔒 Chỉ Admin được thêm/sửa tài khoản', true); return; }   // v2.15.0
+  const _hr = (typeof hrUserFormRead==='function') ? hrUserFormRead() : {};
+  if(_hr.error){ const e=$('userErr'); e.textContent=_hr.error; e.style.display='block'; return; }
   const username=sanitizeDisplayText($('ufUser').value.trim()), name=sanitizeDisplayText($('ufName').value.trim()), role=$('ufRole').value, pass=$('ufPass').value, email=$('ufEmail').value.trim(), phone=$('ufPhone').value.trim();
   const errEl=$('userErr'); errEl.style.display='none';
   if(!username||!name){ errEl.textContent='Nhập đủ thông tin'; errEl.style.display='block'; return; }
@@ -22,7 +25,7 @@ async function saveUser(){if(guardViewer())return;
   if(_editUserId){
     const idx=DB.users.findIndex(x=>x.id===_editUserId);
     const before={role:DB.users[idx].role};
-    DB.users[idx]={...DB.users[idx],name,role,email,phone};
+    DB.users[idx]={...DB.users[idx],name,role,email,phone,..._hr.fields};
     if(pass){
       const {passwordHash, salt} = await makePasswordFields(pass);
       DB.users[idx].passwordHash=passwordHash; DB.users[idx].salt=salt;
@@ -35,7 +38,7 @@ async function saveUser(){if(guardViewer())return;
     if(DB.users.find(x=>x.username===username)){ errEl.textContent='Tên đăng nhập đã tồn tại'; errEl.style.display='block'; return; }
     const newId=uid();
     const {passwordHash, salt} = await makePasswordFields(pass);
-    DB.users.push({id:newId,username,passwordHash,salt,role,name,email,phone});
+    DB.users.push({id:newId,username,passwordHash,salt,role,name,email,phone,..._hr.fields});
     log('Thêm TK',`${name} · @${username} · ${role}`,'',null,{username,role});
     showToast('✅ Đã thêm tài khoản');
   }

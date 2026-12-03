@@ -13,7 +13,7 @@ document.write(`    <div class="topbar">
           <button type="button" class="topbar-mh-icon" onclick="topbarRefreshClick(this)" title="Làm mới dữ liệu">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
           </button>
-          <span class="topbar-mh-sync" id="mhSyncDot" title="Trạng thái đồng bộ"></span>
+          <span class="topbar-mh-sync" id="mhSyncDot" role="button" tabindex="0" aria-haspopup="dialog" onclick="syncStatusToggle(event,this)" title="Trạng thái đồng bộ — bấm để xem chi tiết"></span>
           <button type="button" class="topbar-mh-icon" onclick="openNotifPanel()" title="Thông báo" aria-label="Thông báo" style="position:relative">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
             <span class="topbar-bell-badge js-bell-badge">0</span>
@@ -59,7 +59,7 @@ document.write(`    <div class="topbar">
           <span class="tc-time" id="clockTime">--:--:--</span>
         </div>
       </div>
-      <div class="topbar-sync" id="syncDot" role="button" tabindex="0" onclick="topbarRefreshClick(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();topbarRefreshClick(this)}" title="Đồng bộ / làm mới dữ liệu — bấm để làm mới">
+      <div class="topbar-sync" id="syncDot" role="button" tabindex="0" aria-haspopup="dialog" onclick="syncStatusToggle(event,this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();syncStatusToggle(event,this)}" title="Trạng thái đồng bộ — bấm để xem chi tiết">
         <span class="sync-dot"></span>
         <span class="sync-text">
           <span class="sync-label" id="syncLabel">Đồng bộ</span>
@@ -79,7 +79,10 @@ let _lastSyncOkAt = null;
 let _syncTickTimer = null;
 function tickSyncAgo(){
   const t = $('syncTimeAgo');
-  if(t) t.textContent = fmtSyncAgo(_lastSyncOkAt);
+  if(!t) return;
+  // v2.15.0: có mục đang chờ gửi / đang lỗi → hiện số mục chờ (trung tâm trạng thái ở services/sync-status.js)
+  const ov = (typeof syncStatusLabelOverride === 'function') ? syncStatusLabelOverride() : '';
+  t.textContent = ov || fmtSyncAgo(_lastSyncOkAt);
 }
 function setSyncDot(state){
   const d=$('syncDot'); if(!d) return;
@@ -99,6 +102,7 @@ function setSyncDot(state){
     const t = $('syncTimeAgo');
     if(t) t.textContent = state==='saving' ? 'Đang xử lý' : 'Kiểm tra mạng';
   }
+  if(typeof syncStatusOnDot === 'function') syncStatusOnDot(state);   // v2.15.0: trung tâm trạng thái đồng bộ
 }
 
 // Nút "Làm mới" trên Global Header (chỉ hiện ở tab Tổng quan) — làm mới

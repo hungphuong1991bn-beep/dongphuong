@@ -6,6 +6,12 @@
 
 # CHANGELOG
 
+## [2.15.0] Trung tâm trạng thái đồng bộ + Phân hệ Nhân sự mở rộng
+- **Đồng bộ:** bảng trạng thái ở chấm đồng bộ Global Header (đang đồng bộ / đã đồng bộ / mất kết nối / số mục chờ / lỗi + nguyên nhân / lần cuối / Thử lại ngay), dò kết nối thật + tự gửi lại, nhật ký lỗi (lọc token), `doPoll` chống đọc trùng. Thuật toán đồng bộ lõi giữ nguyên.
+- **Nhân sự:** tab Tổng quan (KPI + biểu đồ), Tổ chức (phòng ban/chức vụ/sơ đồ/điều chuyển), Hợp đồng & hồ sơ, Năng lực & đánh giá, Nhật ký; ảnh đại diện, email, người quản lý, ngày phép năm; phân trang; nhập Excel có kiểm tra; in hồ sơ; nghỉ phép có quy trình gửi/duyệt + số dư + lịch tháng; phân quyền Trưởng phòng/Nhân viên.
+- **Dữ liệu:** nhánh mới `/data/hrx/*`, `/hrPrivate/x/*` (ghi theo từng bản ghi, ETag, `ver`, hàng đợi bền). Không migration; không đổi dữ liệu cũ. sw cache v35.
+- **Giới hạn:** phân quyền chưa ép ở backend (cần Firebase Rules + custom claims). Xem `docs/HR-UPGRADE.md`.
+
 ## [2.14.1] Hành trình sản xuất theo công đoạn — lấy máy từ phân máy ở Kế hoạch SX (25/11/2026)
 - **Mới — tab Đơn hoàn thành → Truy xuất → Hành trình sản xuất theo công đoạn:** mỗi công đoạn có dòng **"Máy theo Kế hoạch SX (phân máy)"** đọc từ `o.machineAssign` (máy đang gán) và `o.machineHistory` (máy đã lưu vết khi đơn đi qua công đoạn); ghi rõ nguồn "đang gán" / "đã lưu vết". Công đoạn chưa phân máy hiện "CHƯA CÓ DỮ LIỆU", không đoán.
 - **Mới:** dòng tóm tắt công đoạn hiện "🗂 Kế hoạch: <máy>" khi chưa có phiên chạy.

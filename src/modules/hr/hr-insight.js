@@ -75,11 +75,13 @@ function nsFindLeaveOverlap(workerId, from, to, ignoreId){
 function nsDeptList(){
   const set = new Set(NS_DEFAULT_DEPTS);
   (DB.workers || []).forEach(w => { const v = (w.boPhan || '').trim(); if(v) set.add(v); });
+  if(typeof hrList === 'function') hrList('depts').forEach(d => { const v = String(d.name || '').trim(); if(v) set.add(v); });   // v2.15.0: danh mục phòng ban đã khai báo
   return Array.from(set);
 }
 function nsPositionList(){
   const set = new Set(NS_DEFAULT_POSITIONS);
   (DB.workers || []).forEach(w => { const v = (w.chucVu || '').trim(); if(v) set.add(v); });
+  if(typeof hrList === 'function') hrList('positions').forEach(p => { const v = String(p.name || '').trim(); if(v) set.add(v); });   // v2.15.0
   return Array.from(set);
 }
 // Tên Việt: sắp theo TÊN (từ cuối) rồi họ tên đầy đủ
@@ -130,16 +132,16 @@ async function exportWorkersExcel(){
   if(typeof attExcelReady !== 'function' || !(await attExcelReady())) return;
   try{
     const admin = hrSalaryCan();
-    const head = ['STT','Mã NV','Họ và tên','Giới tính','Ngày sinh','SĐT','Chức vụ','Bộ phận','Ngày vào làm','Thâm niên','Loại hợp đồng','Trạng thái'];
+    const head = ['STT','Mã NV','Họ và tên','Giới tính','Ngày sinh','SĐT','Chức vụ','Bộ phận','Ngày vào làm','Thâm niên','Loại hợp đồng','Trạng thái','Email','Địa chỉ','Người quản lý','Ghi chú'];
     if(admin) head.push('Lương theo ngày (VNĐ/ngày)');
     const rows = [['DANH SÁCH NHÂN VIÊN'], ['Xuất ngày ' + fmtDate(todayStr()) + ' · ' + list.length + ' người'], head];
     list.forEach((w, i) => {
       const r = [i + 1, w.maNV || '', w.name || '', w.gioiTinh || '', w.ngaySinh ? fmtDate(w.ngaySinh) : '', w.sdt || '', w.chucVu || '', w.boPhan || '',
-        w.ngayVaoLam ? fmtDate(w.ngayVaoLam) : '', nsSeniorityText(w), w.loaiHopDong || '', nsStatusOf(w)];
+        w.ngayVaoLam ? fmtDate(w.ngayVaoLam) : '', nsSeniorityText(w), w.loaiHopDong || '', nsStatusOf(w), w.email || '', w.diaChi || '', w.quanLy ? hrWorkerName(w.quanLy) : '', w.ghiChu || ''];
       if(admin) r.push(hrSalaryGet(w.id) || '');
       rows.push(r);
     });
-    const widths = [5, 10, 24, 9, 12, 14, 16, 14, 13, 14, 14, 13]; if(admin) widths.push(18);
+    const widths = [5, 10, 24, 9, 12, 14, 16, 14, 13, 14, 14, 13, 24, 28, 20, 28]; if(admin) widths.push(18);
     const wb = new ExcelJS.Workbook();
     const ws = attAddSheet(wb, 'Nhan_vien', rows, {widths, mergeRows:[1, 2], freezeY:3, hdr:3, last:rows.length, leftCols:[3, 6, 7, 8]});
     if(admin){ const c = widths.length; for(let r = 4; r <= rows.length; r++) ws.getCell(r, c).numFmt = '#,##0'; }

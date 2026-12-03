@@ -94,6 +94,7 @@ async function doLogin(){
         // Load announce đang active từ Firebase
         if(fbOk()) checkAnnounce();
         if(typeof hrSalaryOnLogin === 'function') hrSalaryOnLogin();   // v2.9.0: lương chỉ Admin
+        if(typeof hrStoreOnBoot === 'function') hrStoreOnBoot();   // v2.15.0: nhân sự mở rộng
       });
       requestNotif();
       updateBellBadge();
@@ -120,7 +121,8 @@ function doLogout(){
   log('Đăng xuất','','');
   if(fbOk()) navigator.sendBeacon(fbAppendAuthSync(fbUrl()+'/presence/'+_devId+'.json'),JSON.stringify(null));
   clearInterval(_pollTimer); _pollTimer=null;
-  try{ if(typeof hrSalaryOnLogout === 'function') hrSalaryOnLogout(); }catch(e){}   // v2.9.0: xoá lương khỏi bộ nhớ trước khi đổi tài khoản
+  try{ if(typeof hrSalaryOnLogout === 'function') hrSalaryOnLogout(); }catch(e){}
+  try{ if(typeof hrStoreOnLogout === 'function') hrStoreOnLogout(); }catch(e){}   // v2.15.0: xoá dữ liệu nhân sự riêng tư khỏi máy   // v2.9.0: xoá lương khỏi bộ nhớ trước khi đổi tài khoản
   currentUser=null; currentTab='dashboard';
   document.body.classList.remove('sl-fullscreen');
   closeAiChatWindow();

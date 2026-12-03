@@ -14,7 +14,7 @@
 
 // Đổi số này mỗi khi deploy bản mới (hoặc để build pipeline tự thay) —
 // tên cache đổi theo giúp bước 'activate' dọn sạch mọi cache cũ.
-const CACHE = 'sx-thanh-cai-v34'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
+const CACHE = 'sx-thanh-cai-v35'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
 // Danh sách này PHẢI khớp các <script src>/<link href> trong index.html (kiểm tra bởi tests/static/verify-sw.js).
 const ASSETS = [
   './index.html',
@@ -78,6 +78,9 @@ const ASSETS = [
   './src/services/sync.js',
   './src/services/backup.js',
   './src/services/sync-realtime.js',
+  './src/services/sync-status.js',
+  './src/styles/sync-status.css',
+  './src/styles/hr-pro.css',
   './src/core/permissions.js',
   './src/modules/account/account-menu.js',
   './src/services/presence.js',
@@ -131,6 +134,16 @@ const ASSETS = [
   './src/modules/attendance/attendance-bulk.js',
   './src/modules/attendance/attendance-schedule.js',
   './src/modules/hr/hr-link.js',
+  './src/modules/hr/hr-perm.js',
+  './src/modules/hr/hr-kit.js',
+  './src/modules/hr/hr-store.js',
+  './src/modules/hr/hr-audit.js',
+  './src/modules/hr/hr-org.js',
+  './src/modules/hr/hr-crud.js',
+  './src/modules/hr/hr-dashboard.js',
+  './src/modules/hr/hr-profile-ext.js',
+  './src/modules/hr/hr-leave-ext.js',
+  './src/modules/hr/hr-pro-ui.js',
   './src/modules/hr/hr-insight.js',
   './src/modules/hr/hr-raise.js',
   './src/modules/attendance/schedule-core.js',
