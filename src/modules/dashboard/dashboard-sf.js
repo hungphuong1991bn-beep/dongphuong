@@ -166,7 +166,7 @@ function sfDelta(cur, prev, fmt){
   return `<span class="sf-dl ${d===0?'flat':up?'up':'dn'}">${d===0?'■':up?'▲':'▼'} ${fmt?fmt(Math.abs(d)):sfNum(p,1)+'%'} so với kỳ trước</span>`;
 }
 function sfKpis(M){
-  const o=M.orders, out=M.output, q=M.quality, dl=M.delivery, C={blue:'#60a5fa',green:'#34d399',purple:'#a78bfa',orange:'#fb923c',teal:'#2dd4bf'};
+  const o=M.orders, out=M.output, q=M.quality, dl=M.delivery, C={blue:'#2856D6',green:'#0C7A54',purple:'#6C5CE0',orange:'#C2700A',teal:'#0891B2'};
   const card=(cls,ic,lbl,val,sub,delta,spark,col,click)=>`<button class="sf-kpi ${cls}" onclick="${click}"><span class="sf-kpi-ic" aria-hidden="true">${ic}</span><span class="sf-kpi-b"><span class="sf-kpi-l">${lbl}</span><span class="sf-kpi-v">${val}</span><span class="sf-kpi-s">${sub}</span>${delta}</span>${sfSpark(spark,col)}</button>`;
   const waiting = M.empty && M.sync.state==='pending';
   const V = (v)=> waiting ? SF_NA('Chưa đồng bộ') : v;

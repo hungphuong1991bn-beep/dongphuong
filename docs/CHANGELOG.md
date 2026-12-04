@@ -1,3 +1,10 @@
+## 2.9.2
+- Mới: **Quản lý dữ liệu chấm công theo tháng** (chỉ Admin) — danh sách tháng (nhân viên · bản ghi · dung lượng), sao lưu Excel/JSON, xoá tháng đã kết thúc (xác nhận 2 bước + mật khẩu, nguyên tử, ghi nhật ký). Xem `docs/ATTENDANCE-PURGE.md`.
+  - Mới: `attendance-purge-core.js`, `attendance-purge.js`, `src/styles/attendance-purge.css`, `tests/static/attendance-purge.test.js`, `tests/e2e/attendance-purge-ui.js`.
+  - Sửa `attendance-service.js`: chặn dữ liệu tháng đã xoá "sống lại" (hàng đợi, bổ sung ô cũ, thứ tự nhận attMeta/attendance).
+- Đổi: **Tổng quan** theo nền sáng ERP đồng bộ Design System (`dashboard-erp.css`, nạp sau `dashboard-sf.css`); thẻ KPI trắng + vạch/icon màu theo nhóm; sparkline đổi sang tông đậm (`dashboard-sf.js`, chỉ bảng màu). Dữ liệu, công thức, bộ lọc, biểu đồ không đổi.
+- `index.html`, `sw.js` (CACHE v37), `tests/run-all.sh` cập nhật.
+
 ## [Chấm công có mật khẩu]
 - Mới: `src/modules/attendance/attendance-gate.js` — tab Chấm công chỉ Admin vào thẳng; tài khoản khác phải nhập mật khẩu chấm công (phiên tối đa 8 giờ, tự khoá khi Admin đổi mật khẩu).
 - Admin đổi mật khẩu ngay trong tab (nút 🔑), lưu băm SHA-256+salt tại `/data/attMeta/pw`.

@@ -1,0 +1,93 @@
+/* Tổng quan — giao diện ERP/MES sáng, ĐỒNG BỘ Design System chung (tokens.css) — v2.9.2.
+   Nạp SAU dashboard-sf.css: chỉ đổi MÀU / NỀN / ĐỔ BÓNG / TƯƠNG TÁC; không đổi bố cục, dữ liệu, công thức hay biểu đồ.
+   Mọi luật nằm dưới .sf-wrap / body[data-tab=dashboard] nên KHÔNG ảnh hưởng tab khác.
+   Nhóm màu nhận diện (dùng thống nhất toàn hệ thống): xanh dương = đơn hàng · xanh lá = sản lượng · tím = kế hoạch
+   · cam = chất lượng · xanh ngọc = giao hàng · đỏ = quá hạn/lỗi. */
+
+/* 1. Nền giống các tab khác (body var(--bg)) — bỏ nền navy riêng của Tổng quan */
+body[data-tab="dashboard"] .main-wrap{background:transparent}
+
+/* 2. Biến màu: chuyển .sf-wrap từ nền tối sang nền sáng bằng token chung */
+.sf-wrap{--p:var(--card);--pb:var(--border);--tx:var(--text);--tx2:var(--text3);--ok:var(--green);--warn:var(--amber);--bad:var(--red);--ac:var(--brand);
+  --blue:#2856D6;--blue-l:#E8EEFD;--teal:#0891B2;--teal-l:#E0F4F8;--grn:#0C7A54;--grn-l:#E3F5EE;--pur:#6C5CE0;--pur-l:#EEECFC;--org:#C2700A;--org-l:#FCF0DE;--rd:#9C2E27;--rd-l:#FBEAE8;
+  color:var(--text)}
+.sf-wrap small{color:var(--text3)}
+.sf-na{color:var(--text4)}
+
+/* 3. Banner: giữ khối nhận diện thương hiệu (xanh navy → xanh brand) với chữ sáng — chỉ đổi biến trong banner */
+.sf-banner{color:#fff;--tx:#fff;--tx2:#cfdcff;--pb:rgba(255,255,255,.2);background:linear-gradient(100deg,var(--navy),var(--navy-l) 55%,var(--brand2));border:1px solid rgba(255,255,255,.12);box-shadow:var(--sh2)}
+.sf-banner small{color:#cfdcff}
+.sf-clock{background:rgba(255,255,255,.12)}
+.sf-chip.ok{color:#86efac}.sf-chip.warn{color:#fde68a}.sf-chip.bad{color:#fecaca}
+
+/* 4. Bộ lọc / nút / ô chọn */
+.sf-filters{background:var(--card);border:1px solid var(--border);box-shadow:var(--sh)}
+.sf-seggrp,.sf-tabs{background:var(--slate-l)}
+.sf-seg,.sf-tabs button{color:var(--text2)}
+.sf-seg.on,.sf-tabs .on{background:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.15)}
+.sf-date,.sf-ib,.sf-btn,.sf-sel{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.sf-btn.ghost{background:transparent}
+.sf-btn:hover,.sf-ib:hover,.sf-seg:hover,.sf-date:hover{border-color:var(--brand);background:var(--bg2)}
+.sf-sel option{color:var(--text)}
+.sf-note,.sf-state{background:var(--card);border:1px solid var(--border);color:var(--text2)}
+.sf-state.bad{background:var(--red-l);border-color:rgba(214,71,60,.35);color:var(--red)}
+.sf-state.warn{background:var(--amber-l);border-color:rgba(208,138,31,.4);color:var(--amber)}
+.sf-link{color:var(--brand)}
+.sf-wrap :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* 5. Thẻ KPI — thẻ trắng, vạch màu nhận diện bên trái, icon nền nhạt cùng tông, chữ đậm dễ đọc */
+.sf-kpi{--kc:var(--blue);--kt:var(--blue-l);color:var(--text);background:var(--card);border:1px solid var(--border);border-left:4px solid var(--kc);box-shadow:var(--sh);
+  transition:transform .15s,box-shadow .15s,border-color .15s}
+.sf-kpi.k1{--kc:var(--blue);--kt:var(--blue-l);background:var(--card)}
+.sf-kpi.k2{--kc:var(--grn);--kt:var(--grn-l);background:var(--card)}
+.sf-kpi.k3{--kc:var(--pur);--kt:var(--pur-l);background:var(--card)}
+.sf-kpi.k4{--kc:var(--org);--kt:var(--org-l);background:var(--card)}
+.sf-kpi.k5{--kc:var(--teal);--kt:var(--teal-l);background:var(--card)}
+.sf-kpi:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--kc);border-left-color:var(--kc)}
+.sf-kpi:active{transform:translateY(0);box-shadow:var(--sh)}
+.sf-kpi-ic{background:var(--kt);color:var(--kc);border:1px solid color-mix(in srgb,var(--kc) 22%,transparent)}
+.sf-kpi small,.sf-kpi .sf-na{color:var(--text3)}
+.sf-kpi-l{color:var(--text2)}
+.sf-kpi-v{color:var(--kc)}
+.sf-kpi-v small{color:var(--text3)}
+.sf-kpi-s{opacity:1;color:var(--text2)}
+.sf-kpi-s b{color:var(--text)}
+.sf-kpi .sf-bad{color:var(--red);text-decoration:none;font-weight:700}
+.sf-dl.up{color:var(--green)}.sf-dl.dn{color:var(--red)}.sf-dl.flat{color:var(--text3);opacity:1}
+.sf-spark{opacity:1}
+
+/* 6. Khung widget */
+.sf-panel{background:var(--card);border:1px solid var(--border);box-shadow:var(--sh);backdrop-filter:none}
+.sf-panel h2{color:var(--text)}
+.sf-badge{background:var(--amber-l);color:var(--amber)}
+.sf-h3{color:var(--text3)}
+.sf-ax{fill:var(--text3)}
+.sf-bk:hover rect:first-child,.sf-bk:focus rect:first-child{fill:rgba(40,86,214,.06)}
+.sf-lg:hover,.sf-mrow:hover{background:var(--bg2)}
+.sf-alertbar{background:var(--amber-l);border:1px solid rgba(208,138,31,.4);color:var(--text)}
+.sf-alertbar span{color:var(--brand)}
+.sf-stage,.sf-al,.sf-q3>*,.sf-tile{background:var(--bg2);border:1px solid var(--border)}
+.sf-stage:hover{border-color:var(--brand)}
+.sf-al:hover{background:var(--slate-l)}
+.sf-al.o{border-left-color:var(--org)}.sf-al.y{border-left-color:var(--amber-m)}.sf-al.r{border-left-color:var(--red-m)}
+.sf-mbar,.sf-pb,.sf-split{background:var(--slate-l)}
+.sf-mbar i,.sf-pb i{background:linear-gradient(90deg,var(--brand),var(--green-m))}
+.sf-bars i{background:var(--brand3)}.sf-bars.dim i{background:#c3cad8}
+.sf-t th{color:var(--text3);border-bottom:1px solid var(--border)}
+.sf-t td{border-bottom:1px solid var(--border)}
+.sf-t tbody tr:hover{background:var(--bg2)}
+.sf-tag{background:var(--blue-l);color:var(--blue)}.sf-tag.warn{background:var(--amber-l);color:var(--amber)}
+.sf-shift.sel{outline-color:var(--brand)}
+.sf-act .ov-activity-item{border-bottom:1px solid var(--border)}
+.sf-act .ov-activity-av{background:var(--brand);color:#fff}
+.sf-skg i{background:linear-gradient(90deg,var(--slate-l),var(--bg2),var(--slate-l));background-size:200% 100%}
+.sf-tvx{background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:var(--sh2);opacity:.6}
+.sf-tvx:hover{opacity:1}
+
+/* 7. Chữ trạng thái đủ tương phản trên nền sáng */
+.ok,.sf-ok,.sf-checks li.ok i{color:var(--green)}.bad,.sf-bad,.sf-checks li.no i{color:var(--red)}.warn,.sf-warn{color:var(--amber)}
+
+/* 8. Màn hình lớn (TV): chữ lớn theo .sf-wrap.tv, nền sáng giữ độ tương phản; thẻ KPI to hơn */
+.sf-wrap.tv .sf-kpi{border-left-width:.35em}
+.sf-wrap.tv .sf-kpi-l,.sf-wrap.tv .sf-kpi-s{color:var(--text)}
+@media print{.sf-kpi{box-shadow:none}}

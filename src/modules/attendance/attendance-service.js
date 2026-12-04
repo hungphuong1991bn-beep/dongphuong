@@ -98,8 +98,35 @@ function _attApplyOpLocal(op){
     if(op.v === null) delete DB.attMeta.holidays[op.key]; else DB.attMeta.holidays[op.key] = String(op.v);
   } else if(typeof schApplyOpLocal === 'function') schApplyOpLocal(op);   // [GĐ2] phân ca / tăng ca / danh mục ca
 }
+// ── [v2.9.2] Chặn dữ liệu "sống lại" sau khi Admin xoá 1 tháng (xem attendance-purge-core.js) ─────────
+// Thao tác chưa gửi (tạo TRƯỚC lúc xoá) thuộc tháng đã xoá → bỏ khỏi hàng đợi và gỡ khỏi bộ nhớ.
+// Thao tác tạo SAU lúc xoá (người dùng cố ý nhập lại) → giữ nguyên.
+function _attPurgeStaleOutbox(){
+  if(typeof attPurgeIsStaleOp !== 'function') return;
+  var changed = false;
+  Object.keys(_attOutbox).forEach(function(k){
+    var op = _attOutbox[k];
+    if(!attPurgeIsStaleOp(op, DB.attMeta)) return;
+    delete _attOutbox[k]; changed = true;
+    if(op.kind === 'cell') _attApplyCellLocal(op.ym, op.wid, op.day, null);
+    else if(op.kind === 'note'){ var mm = _attMetaMonth(op.ym, false); if(mm && mm.notes) delete mm.notes[op.wid]; }
+  });
+  if(changed){ _attSaveOutbox(); _attNotify(); }
+}
+// Đọc dấu "đã xoá" từ SERVER (nhỏ) trước khi gửi hàng đợi / bổ sung ô cũ: máy vừa online lại có thể chưa kịp
+// nhận dấu này qua đồng bộ, nên không được tin vào bản cục bộ. Lỗi mạng → ném lỗi (flush tự thử lại), KHÔNG gửi mù.
+var _attPurgedFetchedAt = 0;
+async function _attRefreshPurgedMarkers(force){
+  if(!fbOk()) return;
+  if(!force && Date.now() - _attPurgedFetchedAt < 5000) return;
+  var p = await fbRead('/data/attMeta/purged');
+  if(!DB.attMeta) DB.attMeta = {};
+  DB.attMeta.purged = (p && typeof p === 'object') ? p : {};
+  _attPurgedFetchedAt = Date.now();
+}
 // Áp lại MỌI thao tác chưa gửi lên dữ liệu vừa nhận từ server → không bao giờ bị bản cũ ghi đè.
 function attReapplyOutbox(){
+  _attPurgeStaleOutbox();
   Object.keys(_attOutbox).forEach(function(k){ _attApplyOpLocal(_attOutbox[k]); });
 }
 function _attQueue(op){
@@ -131,6 +158,10 @@ function attFlush(){
         if(!keys.length) break;
         if(!fbOk()){ _attOutbox = {}; _attSaveOutbox(); break; }       // chế độ chỉ-cục-bộ: không có gì để đồng bộ
         if(typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
+        await _attRefreshPurgedMarkers();                 // [v2.9.2] đừng gửi ô của tháng đã bị Admin xoá
+        _attPurgeStaleOutbox();
+        keys = Object.keys(_attOutbox);
+        if(!keys.length) break;
         _attSetState('sending');
         var groups = {};
         keys.forEach(function(k){ var op = _attOutbox[k]; (groups[op.path] = groups[op.path] || []).push({k:k, seq:op.seq, key:op.key, v:op.v}); });
@@ -321,6 +352,13 @@ async function attUnlockMonth(ym, reason){
 // Trả true nếu dữ liệu hiển thị thay đổi.
 function attOnSnapshot(data){
   var changed = false; if(!data) return false;
+  // [v2.9.2] attMeta TRƯỚC attendance: phải biết tháng nào đã bị xoá trước khi áp lại hàng đợi lên dữ liệu mới.
+  if(data.attMeta !== undefined){
+    var before = JSON.stringify(DB.attMeta || {});
+    DB.attMeta = data.attMeta || {};
+    attReapplyOutbox();
+    if(JSON.stringify(DB.attMeta) !== before){ changed = true; _attSaveMeta(); }
+  }
   if(data.attendance !== undefined && data.attendance !== null){
     var norm = attNormalize(data.attendance);
     var prevFlat = flattenAttendance(DB.attendance);
@@ -328,12 +366,6 @@ function attOnSnapshot(data){
     var fa = flattenAttendance(DB.attendance);
     if(!attFlatEqual(fa, prevFlat)) changed = true;
     _lastSyncedAttendanceSnapshot = fa;
-  }
-  if(data.attMeta !== undefined){
-    var before = JSON.stringify(DB.attMeta || {});
-    DB.attMeta = data.attMeta || {};
-    attReapplyOutbox();
-    if(JSON.stringify(DB.attMeta) !== before){ changed = true; _attSaveMeta(); }
   }
   if(typeof schOnSnapshot === 'function' && schOnSnapshot(data)) changed = true;   // [GĐ2]
   return changed;
@@ -379,11 +411,13 @@ function saveAttendance(){ if(guardViewer()) return; lsSave(); attFlush(); }
 async function mergeAndSaveAttendance(){
   try{
     var serverRaw = await fbRead('/data/attendance');
+    await _attRefreshPurgedMarkers(true);               // [v2.9.2] dấu "đã xoá" lấy từ SERVER, không tin cache cục bộ
     var sf = flattenAttendance(attNormalize(serverRaw || {})), lf = flattenAttendance(DB.attendance);
     Object.keys(lf).forEach(function(k){
       if(k in sf) return;
       var i = k.indexOf('|'), j = k.lastIndexOf('|');
       var ym = k.slice(0,i), wid = k.slice(i+1,j), d = k.slice(j+1);
+      if(typeof attPurgeBlocksLocalCell === 'function' && attPurgeBlocksLocalCell(DB.attMeta, ym)) return;   // tháng đã bị Admin xoá → không bổ sung ô cũ
       _attQueue({kind:'cell', path:'/data/attendance/' + ym + '/' + wid, key:d, v:lf[k], ym:ym, wid:wid, day:parseInt(d,10)});
     });
   }catch(e){}

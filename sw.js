@@ -14,7 +14,7 @@
 
 // Đổi số này mỗi khi deploy bản mới (hoặc để build pipeline tự thay) —
 // tên cache đổi theo giúp bước 'activate' dọn sạch mọi cache cũ.
-const CACHE = 'sx-thanh-cai-v36'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
+const CACHE = 'sx-thanh-cai-v37'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
 // Danh sách này PHẢI khớp các <script src>/<link href> trong index.html (kiểm tra bởi tests/static/verify-sw.js).
 const ASSETS = [
   './index.html',
@@ -64,6 +64,7 @@ const ASSETS = [
   './src/services/storage.js',
   './src/modules/attendance/attendance-core.js',
   './src/modules/attendance/attendance-service.js',
+  './src/modules/attendance/attendance-purge-core.js',
   './src/modules/checklist/checklist-service.js',
   './src/modules/inventory/inventory-service.js',
   './src/modules/qr/qr-service.js',
@@ -129,6 +130,7 @@ const ASSETS = [
   './src/modules/hr/hr-workers.js',
   './src/modules/attendance/attendance-view.js',
   './src/modules/attendance/attendance-gate.js',
+  './src/modules/attendance/attendance-purge.js',
   './src/modules/hr/hr-view.js',
   './src/modules/hr/hr-leave-discipline.js',
   './src/modules/attendance/attendance-export.js',
@@ -241,11 +243,13 @@ const ASSETS = [
   './src/styles/design-system.css',
   './src/modules/dashboard/dashboard-factory.css',
   './src/modules/dashboard/dashboard-sf.css',
+  './src/modules/dashboard/dashboard-erp.css',
   './src/styles/modules-insight.css',
   './src/styles/header-erp.css',
   './src/styles/responsive-b2.css',
   './src/modules/planning/planning-cardpro.css',
   './src/styles/attendance.css',
+  './src/styles/attendance-purge.css',
   './src/styles/schedule.css',
   './src/modules/production/production-dh4.css'
 ];

@@ -25,6 +25,7 @@ node tests/static/dp-step3.test.js
 node tests/static/machine-assign.test.js
 node tests/static/attendance-data.test.js   # GĐ1: dữ liệu chấm công (Firebase giả lập, 2 thiết bị, mất mạng, khoá kỳ)
 node tests/static/attendance-view.test.js   # GĐ1: giao diện chấm công
+node tests/static/attendance-purge.test.js  # v2.9.2: Admin xoá dữ liệu chấm công theo tháng (phạm vi, quyền, nguyên tử, chống sống lại, sao lưu)
 node tests/static/hr-delete-sync.test.js    # GĐ1: xoá nhân viên giữ lịch sử + lỗi xoá sống lại
 node tests/static/schedule-data.test.js     # GĐ2: dữ liệu lịch theo ngày (ca, nhân lực, hàng loạt, 2 thiết bị, mất mạng)
 node tests/static/schedule-view.test.js     # GĐ2: giao diện lịch ngày/tuần/tháng/ca
@@ -39,3 +40,4 @@ node tests/static/trace-history.test.js     # v2.14.0: bảng truy xuất sản 
 node tests/e2e/runctl-ui.js "$ROOT"
 node tests/static/dashboard-sf.test.js   # v2.8.51: Tổng quan Smart Factory — quy tắc dữ liệu
 node tests/e2e/dashboard-sf.js "$ROOT" /tmp/sf-shots   # Tổng quan Smart Factory: 6 kích thước màn hình, lọc, drawer, TV, offline
+node tests/e2e/attendance-purge-ui.js "$ROOT" /tmp/attp-shots   # v2.9.2: giao diện thật — Admin xoá tháng, nhân viên bị chặn, điện thoại
