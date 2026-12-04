@@ -354,7 +354,6 @@ const AI_NAV_MAP = [
   {tab:'dorDang', re:/\bmo\b.*(don dang lam|don hang|quan ly don)/},
   {tab:'keHoach', re:/\bmo\b.*(ke hoach)/},
   {tab:'hoanThanh', re:/\bmo\b.*(don hoan thanh|hoan thanh)/},
-  {tab:'baoCao', re:/\bmo\b.*(bao cao)/},
   {tab:'nhanSu', re:/\bmo\b.*(nhan su|danh sach nhan vien|ky luat|nghi phep)/},
   {tab:'chamCong', re:/\bmo\b.*(cham cong)/},
   {tab:'baoTriMay', re:/\bmo\b.*(bao tri|may moc)/},
@@ -366,7 +365,7 @@ const AI_NAV_MAP = [
 function aiHandleNavigate(normText){
   const hit = AI_NAV_MAP.find(x=>x.re.test(normText));
   if(!hit) return null;
-  const titles = {dashboard:'Tổng quan',dorDang:'Đơn Hàng',keHoach:'Kế hoạch SX',hoanThanh:'Đơn hoàn thành',baoCao:'Báo cáo',nhanSu:'Quản lý nhân sự',chamCong:'Chấm công',baoTriMay:'Bảo trì máy',lichLamViec:'Lịch làm việc',nhatKy:'Nhật ký thao tác',settings:'Cài đặt',qrCode:'Quản lý mã QR'};
+  const titles = {dashboard:'Tổng quan',dorDang:'Đơn Hàng',keHoach:'Kế hoạch SX',hoanThanh:'Đơn hoàn thành',nhanSu:'Quản lý nhân sự',chamCong:'Chấm công',baoTriMay:'Bảo trì máy',lichLamViec:'Lịch làm việc',nhatKy:'Nhật ký thao tác',settings:'Cài đặt',qrCode:'Quản lý mã QR'};
   closeAiChatWindow();
   goTab(hit.tab);
   return {text:`✅ Đã mở "${titles[hit.tab]||hit.tab}" cho bạn.`};

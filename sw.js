@@ -14,7 +14,7 @@
 
 // Đổi số này mỗi khi deploy bản mới (hoặc để build pipeline tự thay) —
 // tên cache đổi theo giúp bước 'activate' dọn sạch mọi cache cũ.
-const CACHE = 'sx-thanh-cai-v35'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
+const CACHE = 'sx-thanh-cai-v36'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
 // Danh sách này PHẢI khớp các <script src>/<link href> trong index.html (kiểm tra bởi tests/static/verify-sw.js).
 const ASSETS = [
   './index.html',
@@ -81,6 +81,8 @@ const ASSETS = [
   './src/services/sync-status.js',
   './src/styles/sync-status.css',
   './src/styles/hr-pro.css',
+  './src/styles/action-menu.css',
+  './src/styles/hr-leave.css',
   './src/core/permissions.js',
   './src/modules/account/account-menu.js',
   './src/services/presence.js',
@@ -120,7 +122,6 @@ const ASSETS = [
   './src/modules/quality/cp-master.js',
   './src/modules/quality/cp-reports.js',
   './src/modules/quality/cp-export.js',
-  './src/modules/reports/reports-view.js',
   './src/modules/customers/customers-view.js',
   './src/modules/audit/audit-view.js',
   './src/modules/settings/settings-version.js',
@@ -143,6 +144,7 @@ const ASSETS = [
   './src/modules/hr/hr-dashboard.js',
   './src/modules/hr/hr-profile-ext.js',
   './src/modules/hr/hr-leave-ext.js',
+  './src/modules/hr/hr-leave-ui.js',
   './src/modules/hr/hr-pro-ui.js',
   './src/modules/hr/hr-insight.js',
   './src/modules/hr/hr-raise.js',

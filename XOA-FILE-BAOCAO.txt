@@ -1,0 +1,2 @@
+XOA FILE NAY KHI UP GITHUB (tab Bao cao da go bo):
+src/modules/reports/reports-view.js

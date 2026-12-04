@@ -9,7 +9,7 @@ const { seedData, T0 } = require('./seed');
 const root = path.resolve(process.argv[2]); const out = path.resolve(process.argv[3]);
 fs.mkdirSync(out, {recursive:true});
 const { MockDb, startServer, stubExternal, FB_PREFIX } = require('./mock-firebase');
-const TABS = ['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','baoCao','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings'];
+const TABS = ['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings'];
 const VIEWPORTS = {desktop:{width:1440,height:900}, tablet:{width:820,height:1180}, mobile:{width:390,height:844}};
 
 // Chuẩn hoá DOM để so sánh: bỏ <script>/<link stylesheet>/<style>, giữ nguyên mọi thứ còn lại

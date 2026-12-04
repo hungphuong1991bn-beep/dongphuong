@@ -5,40 +5,45 @@
 function parseCongValNum(s){ const n=parseFloat(s); return isNaN(n)?0:n; }
 
 let _npEditId = null; // id đơn nghỉ phép đang SỬA (null = đang thêm mới)
-// Bộ lọc danh sách đơn nghỉ phép (v2.9.0)
-let _npFilter = {status:'all', month:'', q:''};
-function npRefreshList(){ const el=document.getElementById('nghiPhepList'); if(el) el.innerHTML = renderNghiPhepList(); }
-function npSetFilter(k, v){ _npFilter[k] = v; npRefreshList(); }
-function npResetFilter(){
-  _npFilter = {status:'all', month:'', q:''};
-  const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v; };
-  set('npFilterQ',''); set('npFilterStatus','all'); set('npFilterMonth','');
-  npRefreshList();
+// Bộ lọc danh sách đơn nghỉ phép (v2.9.0; v2.16: thêm phòng ban, khoảng ngày, "đang nghỉ"). month giữ lại để tương thích.
+function npFilterDefault(){ return {status:'all', month:'', q:'', dept:'all', from:'', to:'', now:false}; }
+let _npFilter = npFilterDefault();
+function npFilterIsDefault(){ const F=_npFilter; return F.status==='all' && !F.month && !(F.q||'').trim() && (!F.dept||F.dept==='all') && !F.from && !F.to && !F.now; }
+// Vẽ lại danh sách + thẻ KPI/ô lọc (hrLeaveKpiRefresh nằm ở hr-leave-ui.js) theo bộ lọc hiện tại
+function npRefreshList(){
+  const el=document.getElementById('nghiPhepList'); if(el && typeof renderNghiPhepList==='function') el.innerHTML = renderNghiPhepList();
+  if(typeof hrLeaveKpiRefresh==='function') hrLeaveKpiRefresh();
 }
+function npSetFilter(k, v){ _npFilter[k] = v; npRefreshList(); }
+function npResetFilter(){ _npFilter = npFilterDefault(); npRefreshList(); }
 function npSetFormMode(edit){
   const t=document.getElementById('npFormTitle'), b=document.getElementById('npSaveBtn');
-  if(t) t.textContent = edit ? '✏️ Sửa đơn nghỉ phép' : '📝 Đơn xin nghỉ phép';
-  if(b) b.textContent = edit ? '💾 Cập nhật đơn' : '💾 Lưu đơn';
+  if(t) t.textContent = edit ? 'Chỉnh sửa đơn nghỉ phép' : 'Tạo đơn nghỉ phép';
+  if(b) b.textContent = edit ? 'Lưu thay đổi' : 'Lưu đơn';
+}
+// Báo lỗi nhập liệu: toast (như cũ) + dòng lỗi ngay trong cửa sổ nhập (nếu đang mở)
+function npFail(msg){
+  showToast('⚠️ '+msg, true);
+  const e=document.getElementById('npFormErr'); if(e){ e.textContent=msg; e.classList.add('show'); }
 }
 function openNghiPhepForm(){if(guardViewer())return;
-  const f=document.getElementById('nghiPhepForm');
+  if(typeof npFormEnsure==='function') npFormEnsure();
   _npEditId=null; npSetFormMode(false);
   const setV=(id,v)=>{const e=document.getElementById(id); if(e) e.value=v;};
   setV('np_worker',''); setV('np_loai','Nghỉ phép năm'); setV('np_from',todayStr()); setV('np_to',todayStr()); setV('np_lydo',''); setV('np_status','Chờ duyệt');
-  if(f){f.style.display='block';f.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(typeof npFormShow==='function') npFormShow();
 }
 function closeNghiPhepForm(){
-  const f=document.getElementById('nghiPhepForm');
-  if(f) f.style.display='none';
+  if(typeof npFormHide==='function') npFormHide();
   _npEditId=null; npSetFormMode(false);
 }
 function editNghiPhep(id){if(guardViewer())return;
   const rec=(DB.nghiPhep||[]).find(k=>k.id===id);
   if(!rec){ showToast('⚠️ Không tìm thấy đơn nghỉ phép', true); return; }
   if(!isAdmin() && !(typeof npOwnPending==='function' && npOwnPending(rec))){ showToast('🔒 Bạn chỉ được sửa đơn đang chờ duyệt do chính mình tạo', true); return; }
-  const f=document.getElementById('nghiPhepForm'); if(!f) return;
-  const sel=document.getElementById('np_worker');
-  if(sel && rec.workerId && ![...sel.options].some(o=>o.value===rec.workerId)){
+  if(typeof npFormEnsure==='function') npFormEnsure();
+  const sel=document.getElementById('np_worker'); if(!sel) return;
+  if(rec.workerId && ![...sel.options].some(o=>o.value===rec.workerId)){
     const op=document.createElement('option'); op.value=rec.workerId; op.textContent=(rec.workerName||'(Nhân viên đã xoá)'); sel.appendChild(op);
   }
   const setV=(i,v)=>{const e=document.getElementById(i); if(e) e.value=v;};
@@ -46,7 +51,7 @@ function editNghiPhep(id){if(guardViewer())return;
   setV('np_from',rec.fromDate||todayStr()); setV('np_to',rec.toDate||todayStr());
   setV('np_lydo',rec.lydo||''); setV('np_status',rec.status||'Chờ duyệt');
   _npEditId=id; npSetFormMode(true);
-  f.style.display='block'; f.scrollIntoView({behavior:'smooth',block:'start'});
+  if(typeof npFormShow==='function') npFormShow();
 }
 function saveNghiPhep(){if(guardViewer())return;
   const workerId = document.getElementById('np_worker').value;
@@ -55,13 +60,15 @@ function saveNghiPhep(){if(guardViewer())return;
   const to       = document.getElementById('np_to').value;
   const lydo     = document.getElementById('np_lydo').value.trim();
   let status   = document.getElementById('np_status').value;
-  if(!workerId){ showToast('⚠️ Vui lòng chọn nhân viên', true); return; }
+  const _err=document.getElementById('npFormErr'); if(_err){ _err.textContent=''; _err.classList.remove('show'); }
+  if(!workerId){ npFail('Vui lòng chọn nhân viên'); return; }
   if(!isAdmin()){   // v2.15.0: không phải Admin → chỉ được gửi đơn CHỜ DUYỆT cho người trong phạm vi của mình
     if(typeof hrCan!=='function' || !hrCan('leave','create',workerId)){ showToast('🔒 Bạn không có quyền tạo đơn nghỉ cho nhân viên này', true); return; }
     status = 'Chờ duyệt';
   }
-  if(!from||!to){ showToast('⚠️ Vui lòng nhập ngày', true); return; }
-  if(to<from){ showToast('⚠️ Ngày kết thúc phải sau ngày bắt đầu', true); return; }
+  if(!from||!to){ npFail('Vui lòng nhập ngày'); return; }
+  if(to<from){ npFail('Ngày kết thúc phải sau ngày bắt đầu'); return; }
+  if(lydo.length>500){ npFail('Lý do tối đa 500 ký tự'); return; }
   if(!DB.nghiPhep) DB.nghiPhep=[];
   const _dup = nsFindLeaveOverlap(workerId, from, to, _npEditId);
   if(_dup){
@@ -100,7 +107,8 @@ function _saveNghiPhepNow(workerId, loai, from, to, lydo, status){
 function deleteNghiPhep(id){if(guardViewer())return;
   const _npDel=(DB.nghiPhep||[]).find(k=>k.id===id);
   if(!isAdmin() && !(typeof npOwnPending==='function' && npOwnPending(_npDel))){ showToast('🔒 Bạn chỉ được xóa đơn đang chờ duyệt do chính mình tạo', true); return; }
-  confirm2('Xóa đơn','Xác nhận xóa đơn nghỉ phép này?',()=>{
+  const _what = _npDel ? ` của "${_npDel.workerName||'nhân viên'}" (${_npDel.loai||'Nghỉ phép'}, ${fmtDate(_npDel.fromDate)} → ${fmtDate(_npDel.toDate||_npDel.fromDate)})` : '';
+  confirm2('Xóa đơn nghỉ phép',`Xác nhận xóa đơn nghỉ phép${_what}? Thao tác này không thể hoàn tác.`,()=>{
     DB.nghiPhep=(DB.nghiPhep||[]).filter(k=>k.id!==id);
     if(typeof hrAudit==='function' && _npDel) hrAudit('Xóa','Đơn nghỉ phép',id,_npDel.workerName,_npDel,null);
     lsSave();
@@ -109,13 +117,16 @@ function deleteNghiPhep(id){if(guardViewer())return;
     renderNhanSu();
   });
 }
-function approveNghiPhep(id, status){if(guardViewer())return;
+// note (tuỳ chọn): lý do từ chối — chỉ dùng khi status === 'Từ chối', lưu cùng đơn (rejectReason). Quyền/ghi nhật ký/đồng bộ giữ nguyên.
+function approveNghiPhep(id, status, note){if(guardViewer())return;
   const rec=(DB.nghiPhep||[]).find(k=>k.id===id);
-  if(!rec) return;
+  if(!rec){ showToast('⚠️ Không tìm thấy đơn nghỉ phép', true); return; }
   if(!isAdmin() && (typeof hrCan!=='function' || !hrCan('leave','approve',rec.workerId))){ showToast('🔒 Bạn không có quyền duyệt đơn này (chỉ Admin hoặc Trưởng phòng đúng phạm vi, không tự duyệt đơn của mình)', true); return; }
   const _prev=rec.status;
   rec.status=status; rec.approvedBy=(typeof currentUser!=='undefined'&&currentUser)?(currentUser.name||currentUser.username||currentUser.id):''; rec.approvedAt=Date.now();
-  if(typeof hrAudit==='function') hrAudit(status==='Đã duyệt'?'Phê duyệt':'Từ chối','Đơn nghỉ phép',id,rec.workerName,{status:_prev},{status:status});
+  const _reason = status==='Từ chối' ? String(note==null?'':note).trim() : '';
+  if(_reason) rec.rejectReason=_reason; else delete rec.rejectReason;   // duyệt lại / từ chối không lý do → bỏ lý do cũ
+  if(typeof hrAudit==='function') hrAudit(status==='Đã duyệt'?'Phê duyệt':'Từ chối','Đơn nghỉ phép',id,rec.workerName,{status:_prev},_reason?{status:status,rejectReason:_reason}:{status:status});
   lsSave();
   syncArrFieldToServer('nghiPhep', '/data/nghiPhep');
   showToast(status==='Đã duyệt'?'✅ Đã duyệt đơn':'❌ Đã từ chối đơn');
@@ -124,47 +135,36 @@ function approveNghiPhep(id, status){if(guardViewer())return;
   // bảng danh sách đơn nghỉ phép.
   renderNhanSu();
 }
+// Bỏ dấu + chữ thường để tìm "nguyen van an" ra "Nguyễn Văn An"
+function npNorm(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'); }
+function npWorkerMap(){ const m=new Map(); (DB.workers||[]).forEach(w=>m.set(w.id,w)); return m; }
+function npIsOnLeaveNow(k, today){ return k.status==='Đã duyệt' && (k.fromDate||'')<=today && today<=(k.toDate||k.fromDate||''); }
 function npFilteredList(){
-  const q=(_npFilter.q||'').trim().toLowerCase();
+  const F=_npFilter, q=npNorm((F.q||'').trim()), wm=npWorkerMap(), today=todayStr();
+  let from=F.from||'', to=F.to||''; if(from && to && from>to){ const t=from; from=to; to=t; }   // nhập ngược → tự đảo
   return (DB.nghiPhep||[]).filter(k=>{
-    if(_npFilter.status!=='all' && (k.status||'Chờ duyệt')!==_npFilter.status) return false;
-    if(_npFilter.month && !(k.fromDate||'').startsWith(_npFilter.month)) return false;
-    if(q && !((k.workerName||'')+' '+(k.lydo||'')+' '+(k.loai||'')).toLowerCase().includes(q)) return false;
+    const w=wm.get(k.workerId)||{};
+    if(F.status!=='all' && (k.status||'Chờ duyệt')!==F.status) return false;
+    if(F.now && !npIsOnLeaveNow(k, today)) return false;
+    if(F.dept && F.dept!=='all' && (w.boPhan||'').trim()!==F.dept) return false;
+    if(F.month && !(k.fromDate||'').startsWith(F.month)) return false;
+    const a=k.fromDate||'', b=k.toDate||k.fromDate||'';
+    if(from && b<from) return false;   // đơn nghỉ giao với khoảng [từ…đến]
+    if(to && a>to) return false;
+    if(q && !npNorm((k.workerName||w.name||'')+' '+(w.maNV||'')+' '+(k.lydo||'')+' '+(k.loai||'')).includes(q)) return false;
     return true;
   }).slice().sort((a,b)=>String(b.fromDate||'').localeCompare(String(a.fromDate||'')));
 }
-function renderNghiPhepList(){
-  const all=(DB.nghiPhep||[]);
-  if(all.length===0) return `<div style="text-align:center;color:var(--text4);padding:18px;font-size:13px">Chưa có đơn nghỉ phép nào</div>`;
-  const list=npFilteredList();
-  if(list.length===0) return `<div style="text-align:center;color:var(--text4);padding:18px;font-size:13px">Không có đơn nào khớp bộ lọc</div>`;
-  const admin=isAdmin();
-  const showActs = admin || (typeof hrLeaveShowActions==='function' && hrLeaveShowActions());
-  const stColor={'Chờ duyệt':'#f59e0b','Đã duyệt':'#22c55e','Từ chối':'#ef4444'};
-  const today=todayStr();
-  const daysApproved=list.filter(k=>k.status==='Đã duyệt').reduce((s,k)=>s+nsLeaveDays(k),0);
-  const nCho=list.filter(k=>(k.status||'Chờ duyệt')==='Chờ duyệt').length;
-  return `<div style="font-size:12px;color:var(--text3);margin-bottom:8px">${list.length} đơn${list.length!==all.length?' / '+all.length:''} · ${nCho} chờ duyệt · <b>${daysApproved}</b> ngày nghỉ đã duyệt</div>
-  <div style="overflow-x:auto"><table class="ns-table" style="min-width:700px">
-    <thead><tr>
-      <th>Nhân viên</th><th>Loại nghỉ</th><th>Từ ngày</th><th>Đến ngày</th><th style="text-align:center">Số ngày</th><th>Lý do</th><th style="text-align:center">Trạng thái</th>
-      ${showActs?'<th style="width:130px"></th>':''}
-    </tr></thead>
-    <tbody>
-      ${list.map(k=>{
-        const nowOn = k.status==='Đã duyệt' && (k.fromDate||'')<=today && today<=(k.toDate||k.fromDate||'');
-        return `<tr>
-        <td style="font-weight:600">${nsEsc(k.workerName||'')}${nowOn?' <span class="ns-badge" style="background:#cffafe;color:#0e7490;font-size:10px;padding:1px 7px">đang nghỉ</span>':''}</td>
-        <td>${nsEsc(k.loai||'')}</td>
-        <td style="white-space:nowrap">${nsEsc(k.fromDate||'')}</td>
-        <td style="white-space:nowrap">${nsEsc(k.toDate||'')}</td>
-        <td style="text-align:center;font-weight:700">${nsLeaveDays(k)||'—'}</td>
-        <td style="max-width:200px;color:var(--text3)">${nsEsc(k.lydo||'')}</td>
-        <td style="text-align:center"><span class="ns-badge" style="color:#fff;background:${stColor[k.status]||'#6b7280'}">${nsEsc(k.status||'Chờ duyệt')}</span></td>
-        ${showActs?(typeof hrLeaveActionsCell==='function'?hrLeaveActionsCell(k):''):''}
-      </tr>`;}).join('')}
-    </tbody>
-  </table></div>`;
+// Quyền thao tác trên TỪNG đơn — một nơi duy nhất cho menu ⋮ và cửa sổ chi tiết. Quy tắc nghiệp vụ giữ nguyên như bản trước:
+//  • Duyệt: người có quyền duyệt, đơn chưa ở trạng thái "Đã duyệt"; Từ chối: đơn chưa "Từ chối"
+//  • Sửa/Xóa: Admin, hoặc chủ đơn khi đơn còn "Chờ duyệt"
+//  • Tài khoản chỉ xem: không có thao tác ghi
+function npRowPerms(k){
+  const admin=isAdmin(), st=(k&&k.status)||'Chờ duyệt';
+  const ro = typeof isViewer==='function' && isViewer();
+  const canAp = admin || (typeof hrCan==='function' && hrCan('leave','approve',k.workerId));
+  const mine = admin || npOwnPending(k);
+  return {view:true, approve:!ro && !!canAp && st!=='Đã duyệt', reject:!ro && !!canAp && st!=='Từ chối', edit:!ro && !!mine, del:!ro && !!mine};
 }
 
 // ── Kỷ luật (v2.9.0: thêm SỬA bản ghi + bộ lọc) ──

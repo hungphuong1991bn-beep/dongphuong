@@ -109,7 +109,6 @@ Sinh bởi `tools/refactor/inventory.js`. Danh sách đường dẫn Firebase/kh
 | `src/modules/quality/quality-detail-modal.js` | 17 | 0 | 0 |
 | `src/modules/quality/quality-export.js` | 91 | 3 | 0 |
 | `src/modules/quality/quality-view.js` | 391 | 17 | 13 |
-| `src/modules/reports/reports-view.js` | 172 | 6 | 0 |
 | `src/modules/settings/settings-version.js` | 273 | 12 | 5 |
 | `src/modules/settings/settings-view.js` | 106 | 1 | 0 |
 | `src/modules/tv-mode/tv-mode.js` | 190 | 9 | 2 |

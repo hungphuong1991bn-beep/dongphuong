@@ -34,7 +34,7 @@ const AI_TOOLS = [
   { name:'broadcast_notification', description:'Gửi thông báo cho cả nhóm/toàn hệ thống.',
     input_schema:{type:'object', properties:{ message:{type:'string'} }, required:['message']} },
   { name:'navigate_tab', description:'Mở 1 màn hình/tab trong ứng dụng.',
-    input_schema:{type:'object', properties:{ tab:{type:'string', enum:['dashboard','dorDang','keHoach','hoanThanh','baoCao','nhanSu','chamCong','baoTriMay','lichLamViec','nhatKy','settings','qrCode']} }, required:['tab']} },
+    input_schema:{type:'object', properties:{ tab:{type:'string', enum:['dashboard','dorDang','keHoach','hoanThanh','nhanSu','chamCong','baoTriMay','lichLamViec','nhatKy','settings','qrCode']} }, required:['tab']} },
   { name:'list_customers_with_active_orders', description:'Liệt kê các khách hàng đang có đơn chạy.', input_schema:{type:'object', properties:{}} },
 ];
 

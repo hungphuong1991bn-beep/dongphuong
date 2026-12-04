@@ -211,7 +211,7 @@ const ev=(p,f,a)=>p.evaluate(f,a);
   T('13 UI','điện thoại: form không tràn ngang', await ev(M.page,()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2), await ev(M.page,()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]));
   T('13 UI','nút bấm đủ lớn cho cảm ứng (≥40px)', await ev(M.page,()=>{ const b=document.querySelector('#cpEd .cp-seg button'); return b&&b.getBoundingClientRect().height>=40; }), await ev(M.page,()=>{ const b=document.querySelector('#cpEd .cp-seg button'); return b&&b.getBoundingClientRect().height; }));
   await pg.evaluate(()=>{ cpGo('home'); }); await pg.setViewportSize({width:1440,height:900}); await pg.screenshot({path:path.join(out,'desktop-home.png')});
-  const oldTabs=['dashboard','dorDang','keHoach','hoanThanh','baoCao','truyXuat','qrCode','soLieu','nhatKy','settings'];
+  const oldTabs=['dashboard','dorDang','keHoach','hoanThanh','truyXuat','qrCode','soLieu','nhatKy','settings'];
   const e0=A.errs.length;
   for(const t of oldTabs){ await ev(pg,(t)=>goTab(t),t); await pg.waitForTimeout(250); }
   T('13 Hồi quy','các tab cũ vẫn mở bình thường, không lỗi JS', A.errs.length===e0, A.errs.slice(e0));

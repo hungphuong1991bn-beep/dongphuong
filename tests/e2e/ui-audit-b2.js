@@ -10,7 +10,7 @@ const { MockDb, startServer, stubExternal, FB_PREFIX } = require('./mock-firebas
 
 const root = path.resolve(process.argv[2] || '.');
 const outFile = process.argv[3] ? path.resolve(process.argv[3]) : null;
-const TABS = ['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','baoCao','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings','controlPlan','truyXuat'];
+const TABS = ['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings','controlPlan','truyXuat'];
 const VIEWPORTS = {w320:{width:320,height:640},w360:{width:360,height:740},w375:{width:375,height:812},w390:{width:390,height:844},w430:{width:430,height:932},w768:{width:768,height:1024},w1024:{width:1024,height:768},w1366:{width:1366,height:768},w1440:{width:1440,height:900},w1920:{width:1920,height:1080}};
 
 (async()=>{

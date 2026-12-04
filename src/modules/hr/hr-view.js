@@ -299,62 +299,9 @@ function renderNhanSu(){
       </div>
     </div>
 
-    <!-- ══════════ PANEL: NGHỈ PHÉP ══════════ -->
+    <!-- ══════════ PANEL: NGHỈ PHÉP (giao diện ở hr-leave-ui.js) ══════════ -->
     <div class="ns-panel${_nsTab==='nghiphep'?' active':''}" data-tab="nghiphep">
-      <div class="card" style="padding:14px">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-          <div style="font-weight:700;font-size:15px;color:var(--brand)">🏖️ Quản lý nghỉ phép</div>
-          ${leaveForm?`<button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;background:var(--brand);color:#fff;font-weight:700;border:none;cursor:pointer" onclick="openNghiPhepForm()">➕ Thêm đơn nghỉ phép</button>`:''}
-        </div>
-        ${leaveForm?`<div id="nghiPhepForm" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
-          <div id="npFormTitle" style="font-weight:700;font-size:13px;margin-bottom:10px">📝 Đơn xin nghỉ phép</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Nhân viên *</label>
-              <select id="np_worker" class="field-inp" style="width:100%">
-                <option value="">-- Chọn nhân viên --</option>
-                ${admin||typeof hrLeaveWorkerOptionsHtml!=='function' ? workers.map(w=>`<option value="${w.id}">${w.name||'(Chưa đặt tên)'}</option>`).join('') : hrLeaveWorkerOptionsHtml(workers)}
-              </select></div>
-            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Loại nghỉ *</label>
-              <select id="np_loai" class="field-inp" style="width:100%">
-                <option value="Nghỉ phép năm">Nghỉ phép năm</option>
-                <option value="Nghỉ ốm">Nghỉ ốm</option>
-                <option value="Nghỉ việc riêng">Nghỉ việc riêng</option>
-                <option value="Nghỉ thai sản">Nghỉ thai sản</option>
-                <option value="Nghỉ không lương">Nghỉ không lương</option>
-                <option value="Khác">Khác</option>
-              </select></div>
-            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Từ ngày *</label>
-              <input type="date" id="np_from" class="field-inp" style="width:100%" value="${todayStr()}"></div>
-            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Đến ngày *</label>
-              <input type="date" id="np_to" class="field-inp" style="width:100%" value="${todayStr()}"></div>
-            <div style="grid-column:1/-1"><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Lý do</label>
-              <textarea id="np_lydo" class="field-inp" style="width:100%;min-height:55px;resize:vertical" placeholder="Lý do xin nghỉ..."></textarea></div>
-            <div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px">Trạng thái</label>
-              <select id="np_status" class="field-inp" style="width:100%">
-                <option value="Chờ duyệt">Chờ duyệt</option>
-                <option value="Đã duyệt">Đã duyệt</option>
-                <option value="Từ chối">Từ chối</option>
-              </select></div>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:12px">
-            <button class="set-btn" style="width:auto;padding:9px 18px;background:var(--brand);color:#fff;font-weight:700;border:none;cursor:pointer" id="npSaveBtn" onclick="saveNghiPhep()">💾 Lưu đơn</button>
-            <button class="set-btn" style="width:auto;padding:9px 14px;border:none;cursor:pointer" onclick="closeNghiPhepForm()">✕ Hủy</button>
-          </div>
-        </div>`:''}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
-          <input id="npFilterQ" class="field-inp" style="flex:1;min-width:160px" placeholder="🔍 Tìm tên nhân viên, lý do..." value="${nsEsc(_npFilter.q)}" oninput="npSetFilter('q', this.value)">
-          <select id="npFilterStatus" class="field-inp" style="width:auto" onchange="npSetFilter('status', this.value)">
-            <option value="all" ${_npFilter.status==='all'?'selected':''}>Tất cả trạng thái</option>
-            <option value="Chờ duyệt" ${_npFilter.status==='Chờ duyệt'?'selected':''}>🟡 Chờ duyệt</option>
-            <option value="Đã duyệt" ${_npFilter.status==='Đã duyệt'?'selected':''}>🟢 Đã duyệt</option>
-            <option value="Từ chối" ${_npFilter.status==='Từ chối'?'selected':''}>🔴 Từ chối</option>
-          </select>
-          <input id="npFilterMonth" type="month" class="field-inp" style="width:auto" value="${nsEsc(_npFilter.month)}" onchange="npSetFilter('month', this.value)" title="Lọc theo tháng bắt đầu nghỉ (bỏ trống = tất cả)">
-          <button class="ns-chip" onclick="npResetFilter()">✕ Xoá lọc</button>
-        </div>
-        <div id="hrLeaveSummary"></div>
-        <div id="nghiPhepList">${renderNghiPhepList()}</div>
-      </div>
+      ${typeof hrLeavePanelHtml==='function'?hrLeavePanelHtml({leaveForm}):''}
     </div>
 
     <!-- ══════════ PANEL: KỶ LUẬT ══════════ -->

@@ -23,10 +23,6 @@ document.write(`  <!-- Sidebar Overlay -->
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
         Tổng quan
       </button>
-      <button class="sb-item" title="Báo cáo" data-g="dieuHanh" id="sbi-baoCao" onclick="goTab('baoCao')">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        Báo cáo
-      </button>
       <div class="sb-section" data-g="kinhDoanh">Đơn hàng</div>
       <button class="sb-item" title="Đơn Hàng 0" data-g="kinhDoanh" id="sbi-dorDang" onclick="goTab('dorDang')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>

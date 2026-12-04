@@ -23,10 +23,6 @@ document.write(`    <nav class="bottom-nav" id="bottomNav">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         Đơn hoàn thành
       </button>
-      <button class="bn" id="bn-baoCao" onclick="goTab('baoCao')">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        Báo cáo
-      </button>
       <!-- Tab "Khách hàng" chỉ dành riêng cho Admin (đồng bộ đúng logic với
            .sb-item#sbi-khachHang trong sidebar) — mặc định ẩn, được bật ở
            updateTopbarProfile() nếu isAdmin(). -->

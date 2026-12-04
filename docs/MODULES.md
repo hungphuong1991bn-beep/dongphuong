@@ -209,11 +209,10 @@ Mọi file là `<script>` thường dùng chung phạm vi toàn cục (xem ARCHI
 - `quality-view.js`
 - `quality.css`
 
-### `src/modules/reports/` — Báo cáo
+### `src/modules/reports/` — CSS dùng chung (tab Báo cáo đã gỡ ở v2.16.0)
 
-- `reports-charts.css`
-- `reports-view.js`
-- `reports.css`
+- `reports-charts.css` — thanh tiến độ, stage-tracker, mat-chip… (Đơn hàng/Kế hoạch/Dashboard dùng)
+- `reports.css` — `.rpt-*` (tab Khách hàng), `.chart-*`, `.hbar-row*` (Dashboard)
 
 ### `src/modules/settings/` — Cài đặt, phiên bản & cập nhật, cấu hình Firebase
 

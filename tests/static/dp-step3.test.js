@@ -9,8 +9,8 @@ function parseNav(html){ const d=new JSDOM('<body>'+html+'</body>').window.docum
 // ── Sidebar
 const html=sidebarHTML(R('src/components/Sidebar.js')); const doc=parseNav(html);
 const items=[...doc.querySelectorAll('.sb-item')];
-assert.strictEqual(items.length,19); ok('Sidebar: còn đủ 19 mục (không mất tab nào)');
-const ids=items.map(i=>i.id); assert.strictEqual(new Set(ids).size,19);
+assert.strictEqual(items.length,18); ok('Sidebar: còn đủ 18 mục (đã gỡ tab Báo cáo, không mất tab nào khác)');
+const ids=items.map(i=>i.id); assert.strictEqual(new Set(ids).size,18);
 items.forEach(i=>assert.strictEqual(i.getAttribute('onclick'),`goTab('${i.id.slice(4)}')`)); ok('Mỗi mục vẫn gọi đúng goTab(<id>) và giữ id sbi-*');
 let cur=null,groups=[],bad=0; [...doc.querySelector('.sb-nav').children].forEach(c=>{ if(c.classList.contains('sb-section')){ cur=c.getAttribute('data-g'); groups.push([cur,c.textContent.trim(),[]]); } else if(c.classList.contains('sb-item')){ if(c.getAttribute('data-g')!==cur) bad++; groups[groups.length-1][2].push(c.id.slice(4)); } });
 assert.strictEqual(bad,0); ok('Mỗi mục nằm dưới tiêu đề đúng nhóm (data-g khớp)');

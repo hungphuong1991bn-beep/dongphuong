@@ -4,7 +4,7 @@ const {chromium}=require(T+'node_modules/playwright'); const {seedData}=require(
 const {MockDb,startServer,stubExternal,FB_PREFIX}=require(T+'e2e/mock-firebase');
 const root=path.resolve(process.argv[2]);
 const VPS={desktop:[1440,900],laptop:[1024,768],tablet:[820,1180],mobile:[390,844],small:[360,640]};
-const TABS=['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','baoCao','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings','truyXuat','controlPlan'];
+const TABS=['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings','truyXuat','controlPlan'];
 (async()=>{const b=await chromium.launch(); const rep={errors:[],cases:{}};
  for(const [vn,[w,h]] of Object.entries(VPS)){
   const db=new MockDb(seedData); const {server,port}=await startServer(root,db);

@@ -575,7 +575,7 @@ function dhTopKpisV3HTML(){
     {ic:'📋',col:'#5d9cff',lbl:'Kế hoạch SX',val:fmt(perf.planned)+' <small>thanh</small>',delta:'tổng đơn đang chạy',cls:'flat',click:"goToKeHoachFilter('running')"},
     {ic:'✅',col:'#4ade80',lbl:'Đã sản xuất',val:fmt(perf.actual)+' <small>thanh</small>',delta:perf.pct+'% kế hoạch',cls:'up',click:"goToKeHoachFilter('running')"},
     {ic:'⏳',col:'#fbbf24',lbl:'Còn lại',val:fmt(remain)+' <small>thanh</small>',delta:(perf.planned?Math.round(remain/perf.planned*1000)/10:0)+'% kế hoạch',cls:'flat',click:"goToKeHoachFilter('running')"},
-    {ic:'📈',col:'#22d3ee',lbl:'Tiến độ',val:perf.pct+'%',delta:'đã SX / kế hoạch',cls:'up',click:"goTab('baoCao')"},
+    {ic:'📈',col:'#22d3ee',lbl:'Tiến độ',val:perf.pct+'%',delta:'đã SX / kế hoạch',cls:'up',click:"goTab('keHoach')"},
     {ic:'🏭',col:'#4ade80',lbl:'Máy đang chạy',val:mCnt.run+'<small>/'+MACHINES.length+'</small>',delta:mCnt.cho+' chờ · '+mCnt.sang+' rảnh',cls:'flat',click:"goTab('baoTriMay')"},
     {ic:'🛑',col:'#ff5c5c',lbl:'Máy dừng',val:String(mCnt.sc),delta:mCnt.bt+' đang bảo trì',cls:mCnt.sc>0?'warn':'flat',click:"goTab('baoTriMay')"},
     {ic:'🧾',col:'#a78bfa',lbl:'Đơn đang SX',val:String(running),delta:total?Math.round(running/total*100)+'% tổng đơn':'',cls:'flat',click:"goToKeHoachFilter('running')"},

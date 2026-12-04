@@ -34,6 +34,8 @@ function slToggleSettings(){
 }
 function defaultTabFor(){ if(soLieuLocked()) return 'soLieu'; return dhTvLocked() ? 'dieuHanh' : 'dashboard'; }
 function goTab(tab){
+  // Tab "Báo cáo" đã bị gỡ khỏi hệ thống — mọi lời gọi/đường dẫn cũ còn sót (thiết bị chạy bản cũ, nhớ tab cũ…) được đưa về trang mặc định, không để trang trống.
+  if(tab==='baoCao') tab = defaultTabFor();
   // Tab "Khách hàng" — Admin và Nhân viên SX đều được phép mở (isStaff()),
   // chặn cả khi bị gọi trực tiếp, chỉ Chỉ xem/Số liệu mới bị ép về tab khác.
   if(tab==='khachHang' && !isStaff()) tab = defaultTabFor();
@@ -67,7 +69,7 @@ function goTab(tab){
   document.querySelectorAll('.bn').forEach(x=>x.classList.remove('active'));
   const bn=$('bn-'+tab); if(bn) bn.classList.add('active');
   // Title
-  const titles={controlPlan:'🛡️ ControlPlan – Chất lượng',dashboard:'Tổng quan',dorDang:'Đơn Hàng',keHoach:'Kế hoạch SX',dieuHanh:'🏭 Điều hành SX',hoanThanh:'Đơn hoàn thành',baoCao:'Báo cáo',khachHang:'🧑\u200d🤝\u200d🧑 Khách hàng',nhanSu:'Quản lý nhân sự',chamCong:'Chấm công',baoTriMay:'Bảo trì máy',khuon:'Quản lý Khuôn',checkSheet:'📋 Check Sheet Thiết bị',lichLamViec:'Lịch làm việc',nhatKy:'Nhật ký thao tác',settings:'Cài đặt',qrCode:'Quản lý mã QR',soLieu:'📊 Nhật ký đùn, rút, đánh bóng',truyXuat:'🔎 Truy xuất & Khiếu nại'};
+  const titles={controlPlan:'🛡️ ControlPlan – Chất lượng',dashboard:'Tổng quan',dorDang:'Đơn Hàng',keHoach:'Kế hoạch SX',dieuHanh:'🏭 Điều hành SX',hoanThanh:'Đơn hoàn thành',khachHang:'🧑\u200d🤝\u200d🧑 Khách hàng',nhanSu:'Quản lý nhân sự',chamCong:'Chấm công',baoTriMay:'Bảo trì máy',khuon:'Quản lý Khuôn',checkSheet:'📋 Check Sheet Thiết bị',lichLamViec:'Lịch làm việc',nhatKy:'Nhật ký thao tác',settings:'Cài đặt',qrCode:'Quản lý mã QR',soLieu:'📊 Nhật ký đùn, rút, đánh bóng',truyXuat:'🔎 Truy xuất & Khiếu nại'};
   $('pageTitle').textContent=titles[tab]||tab;
   { const _pm=$('pageTitleMobile'); if(_pm) _pm.textContent=titles[tab]||tab; } // tên tab trên Global Header mobile
   // Badge "Realtime" + nút "Làm mới" trên Global Header: chỉ hiện ở tab
@@ -108,6 +110,6 @@ function goTab(tab){
 // RENDER
 // ════════════════════════════════════════════════════════════
 function renderTab(tab){
-  const fns={controlPlan:renderControlPlan,dashboard:renderDashboard,dorDang:renderDorDang,keHoach:renderKeHoach,dieuHanh:renderDieuHanh,hoanThanh:renderHoanThanh,baoCao:renderBaoCao,khachHang:renderKhachHang,nhanSu:renderNhanSu,chamCong:renderChamCong,baoTriMay:renderBaoTriMay,khuon:renderKhuon,checkSheet:renderCheckSheet,lichLamViec:renderLichLamViec,nhatKy:renderNhatKy,settings:renderSettings,qrCode:renderQR,soLieu:renderSoLieu,truyXuat:renderTraceTab};
+  const fns={controlPlan:renderControlPlan,dashboard:renderDashboard,dorDang:renderDorDang,keHoach:renderKeHoach,dieuHanh:renderDieuHanh,hoanThanh:renderHoanThanh,khachHang:renderKhachHang,nhanSu:renderNhanSu,chamCong:renderChamCong,baoTriMay:renderBaoTriMay,khuon:renderKhuon,checkSheet:renderCheckSheet,lichLamViec:renderLichLamViec,nhatKy:renderNhatKy,settings:renderSettings,qrCode:renderQR,soLieu:renderSoLieu,truyXuat:renderTraceTab};
   if(fns[tab]) fns[tab]();
 }

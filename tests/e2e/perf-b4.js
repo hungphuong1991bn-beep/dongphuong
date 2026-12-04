@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
 const {seedData}=require('./seed');
 const {MockDb,startServer,stubExternal,FB_PREFIX}=require('./mock-firebase');
 const root=path.resolve(process.argv[2]||'.'), outFile=process.argv[3]?path.resolve(process.argv[3]):null;
-const TABS=['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','baoCao','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings','controlPlan','truyXuat'];
+const TABS=['dashboard','dorDang','keHoach','dieuHanh','hoanThanh','khachHang','qrCode','nhanSu','lichLamViec','chamCong','baoTriMay','khuon','checkSheet','soLieu','nhatKy','settings','controlPlan','truyXuat'];
 const CYCLES=+(process.env.CYCLES||4);
 (async()=>{
   const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--headless=new','--disable-gpu','--enable-precise-memory-info','--js-flags=--expose-gc']});

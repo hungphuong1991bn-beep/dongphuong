@@ -2,7 +2,6 @@
 // Đơn vẫn nằm ở DB.nghiPhep (đồng bộ như cũ). Phần này chỉ bổ sung: kiểm quyền (hr-perm), dấu người duyệt/giờ duyệt, số dư phép, lịch tháng.
 const HR_LEAVE_DEFAULT_DAYS = 12;   // số ngày phép năm mặc định; ghi đè riêng từng người ở ô "Ngày phép năm" trong hồ sơ
 function hrLeaveFormAllowed(){ const r = hrRoleOf(); return r === 'admin' || r === 'manager' || r === 'employee'; }
-function hrLeaveShowActions(){ return hrLeaveFormAllowed(); }
 function hrLeaveWorkerOptionsHtml(workers){
   const ok = workers.filter(w => hrIsAdminUser() || hrCan('leave', 'create', w));
   return ok.map(w => '<option value="' + hrEsc(w.id) + '">' + hrEsc(w.name || '(Chưa đặt tên)') + '</option>').join('');
@@ -19,15 +18,7 @@ function hrLeaveBalance(workerId, year){
   (DB.nghiPhep || []).forEach(k => { if(k.workerId !== workerId || k.loai !== 'Nghỉ phép năm') return; const d = hrLeaveDaysInYear(k, year); if(k.status === 'Đã duyệt') used += d; else if((k.status || 'Chờ duyệt') === 'Chờ duyệt') pending += d; });
   return {allow: allow, used: used, pending: pending, left: allow - used};
 }
-function hrLeaveActionsCell(k){
-  const admin = isAdmin(), me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : '';
-  const canAp = admin || hrCan('leave', 'approve', k.workerId), own = !!me && k.createdBy === me && (k.status || 'Chờ duyệt') === 'Chờ duyệt';
-  const id = hrEsc(k.id), btn = (c, bg, fg, label, fn) => '<button class="chip" style="font-size:11px;padding:3px 7px;background:' + bg + ';color:' + fg + ';border:none;cursor:pointer;border-radius:5px" onclick="' + fn + '">' + label + '</button> ';
-  return '<td style="text-align:center;white-space:nowrap">' +
-    (canAp && k.status !== 'Đã duyệt' ? btn('', '#dcfce7', '#166534', '✓ Duyệt', "approveNghiPhep('" + id + "','Đã duyệt')") : '') +
-    (canAp && k.status !== 'Từ chối' ? btn('', '#fee2e2', '#dc2626', '✗ Từ chối', "approveNghiPhep('" + id + "','Từ chối')") : '') +
-    (admin || own ? '<button class="icon-btn" onclick="editNghiPhep(\'' + id + '\')" title="Sửa đơn" style="font-size:13px">✏️</button><button class="icon-btn del" onclick="deleteNghiPhep(\'' + id + '\')" title="Xóa" style="font-size:13px">🗑</button>' : '') + '</td>';
-}
+// (v2.16.0) Nút thao tác từng đơn nay là menu ⋮ — quyền tính ở npRowPerms() (hr-leave-discipline.js), giao diện ở hr-leave-ui.js.
 let _hrLeaveCal = '';
 function hrLeaveCalSet(v){ _hrLeaveCal = v; const e = document.getElementById('hrLeaveCalBody'); if(e) e.innerHTML = hrLeaveCalHtml(); }
 function hrLeaveCalHtml(){
@@ -47,6 +38,5 @@ function hrLeaveSummaryHtml(){
     '<details class="hr-fold"><summary>🗓️ Lịch nghỉ theo tháng</summary><div class="hr-toolbar"><input type="month" class="field-inp" style="width:auto" value="' + hrEsc(_hrLeaveCal || curYM()) + '" onchange="hrLeaveCalSet(this.value)"></div><div id="hrLeaveCalBody">' + hrLeaveCalHtml() + '</div></details>';
 }
 function hrLeaveAfterRender(){
-  const st = document.getElementById('np_status'); if(st && !isAdmin()){ const f = st.closest('div'); if(f) f.style.display = 'none'; st.value = 'Chờ duyệt'; }
   const host = document.getElementById('hrLeaveSummary'); if(host) host.innerHTML = hrLeaveSummaryHtml();
 }

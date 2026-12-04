@@ -6,6 +6,14 @@
 
 # CHANGELOG
 
+## [2.16.0] Nghỉ phép giao diện ERP + gỡ tab Báo cáo
+- **Nghỉ phép (tab Nhân sự):** thiết kế lại — 5 thẻ KPI (Tổng · Chờ duyệt · Đã duyệt · Từ chối · Đang nghỉ; số liệu thật, bấm để lọc), bộ lọc (tên/mã NV không dấu, phòng ban, trạng thái, khoảng ngày, Xóa bộ lọc), bảng 11 cột (điện thoại: mỗi đơn là một thẻ, không cuộn ngang).
+- **Cụm thao tác:** mỗi dòng một nút ⋮ → menu có icon/phân cách (Xem chi tiết · Chỉnh sửa · Duyệt đơn · Từ chối · Xóa), chỉ hiện thao tác hợp lệ theo trạng thái + quyền (quy tắc nghiệp vụ/phân quyền GIỮ NGUYÊN, tính ở `npRowPerms`). Điện thoại: bảng trượt từ đáy.
+- **Hộp thoại:** chi tiết (4 nhóm thông tin), chỉnh sửa/tạo đơn (modal, báo lỗi ngay trong modal, hiện số ngày), xác nhận Duyệt, Từ chối (lý do không bắt buộc, lưu `rejectReason`), Xóa (xác nhận như cũ, nêu rõ đơn).
+- **Dùng chung:** `dpActionMenu()` trong `components/shared/ActionMenu.js` + `styles/action-menu.css` (các menu ⋯ cũ không đổi).
+- **Mới:** `hr-leave-ui.js`, `hr-leave.css`, `action-menu.css`, `tests/static/hr-leave-ui.test.js`. Không đổi cấu trúc DB (chỉ thêm trường tuỳ chọn `rejectReason` vào đơn nghỉ).
+- **Gỡ tab Báo cáo:** bỏ khỏi Sidebar/BottomNav/router/AI/nút nhanh Dashboard; xóa `reports-view.js`. GIỮ `rptStatusOf` (chuyển sang `customers-view.js`), CSS dùng chung, Dashboard/KPI, dữ liệu. `goTab('baoCao')` cũ tự về trang mặc định. sw cache v36.
+
 ## [2.15.0] Trung tâm trạng thái đồng bộ + Phân hệ Nhân sự mở rộng
 - **Đồng bộ:** bảng trạng thái ở chấm đồng bộ Global Header (đang đồng bộ / đã đồng bộ / mất kết nối / số mục chờ / lỗi + nguyên nhân / lần cuối / Thử lại ngay), dò kết nối thật + tự gửi lại, nhật ký lỗi (lọc token), `doPoll` chống đọc trùng. Thuật toán đồng bộ lõi giữ nguyên.
 - **Nhân sự:** tab Tổng quan (KPI + biểu đồ), Tổ chức (phòng ban/chức vụ/sơ đồ/điều chuyển), Hợp đồng & hồ sơ, Năng lực & đánh giá, Nhật ký; ảnh đại diện, email, người quản lý, ngày phép năm; phân trang; nhập Excel có kiểm tra; in hồ sơ; nghỉ phép có quy trình gửi/duyệt + số dư + lịch tháng; phân quyền Trưởng phòng/Nhân viên.

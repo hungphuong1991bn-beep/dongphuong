@@ -41,7 +41,7 @@ function deviceInfo(type){
 
 const TAB_LABEL = {
   dashboard:'Tổng quan', dorDang:'Đơn Hàng', keHoach:'Kế hoạch SX',
-  hoanThanh:'Đơn hoàn thành', baoCao:'Báo cáo', nhatKy:'Nhật ký thao tác',
+  hoanThanh:'Đơn hoàn thành', nhatKy:'Nhật ký thao tác',
   nhanSu:'Quản lý nhân sự', chamCong:'Chấm công', baoTriMay:'Bảo trì máy', lichLamViec:'Lịch làm việc', settings:'Cài đặt'
 };
 // Đếm nhanh số lượng theo từng vai trò để hiện dòng tóm tắt gọn

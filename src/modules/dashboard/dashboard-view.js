@@ -457,7 +457,6 @@ function renderDashboardClassic(){  // giao diện Tổng quan cũ — giữ ngu
             <button class="dash-qa-btn" onclick="goTab('keHoach')"><div class="dash-qa-ic" style="background:#dbeafe;color:#1d4ed8">📋</div><div class="dash-qa-lbl">Kế hoạch SX</div></button>
             <button class="dash-qa-btn" onclick="goTab('qrCode')"><div class="dash-qa-ic" style="background:#f0fdf4;color:#0C7A54">📷</div><div class="dash-qa-lbl">Quét QR</div></button>
             <button class="dash-qa-btn" onclick="goTab('chamCong')"><div class="dash-qa-ic" style="background:#fef3c7;color:#b45309">🕐</div><div class="dash-qa-lbl">Chấm công</div></button>
-            <button class="dash-qa-btn" onclick="goTab('baoCao')"><div class="dash-qa-ic" style="background:#f3f4f6;color:#374151">📊</div><div class="dash-qa-lbl">Báo cáo</div></button>
             <button class="dash-qa-btn" onclick="openAiChatWindow()"><div class="dash-qa-ic" style="background:#f5f3ff;color:#7c3aed">🤖</div><div class="dash-qa-lbl">AI Copilot</div></button>
           </div>
         </div>

@@ -9,6 +9,9 @@
 // số liệu được TÍNH TRỰC TIẾP từ DB.orders (tab Đơn hàng) mỗi lần render,
 // nên luôn khớp 100% với dữ liệu đơn hàng, không lưu trùng ở đâu khác.
 // ════════════════════════════════════════════════════════════
+// Chuẩn hoá trạng thái đơn ('cutting' cũ ≡ 'running'; thiếu trạng thái ≡ 'pending').
+// Trước đây nằm trong reports-view.js (tab Báo cáo đã gỡ) — giữ nguyên tên/hành vi vì tab này đang dùng.
+function rptStatusOf(o){ return o.status==='cutting'?'running':(o.status||'pending'); }
 let khcSearchQ = '';       // ô tìm kiếm theo tên khách hàng
 let khcFilter  = 'all';    // all | active | overdue | done
 let khcSort    = 'recent'; // recent | orders | kg | name

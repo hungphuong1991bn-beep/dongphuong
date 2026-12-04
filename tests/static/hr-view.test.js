@@ -34,7 +34,7 @@ function setup(user, workers, extra = {}){
   ['src/core/permissions.js', 'src/utils/date.js'].forEach(f => run(rd(f)));
   run(`todayStr=function(d){ if(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } return '${TODAY}'; }; function esc(s){return s==null?'':String(s).replace(/</g,'&lt;').replace(/"/g,'&quot;');}`);
   ['src/modules/attendance/attendance-core.js', 'src/modules/attendance/attendance-view.js', 'src/modules/hr/hr-service.js', 'src/modules/hr/hr-salary.js',
-   'src/modules/hr/hr-insight.js', 'src/modules/hr/hr-raise.js', 'src/modules/hr/hr-view.js', 'src/modules/hr/hr-leave-discipline.js', 'src/modules/hr/hr-workers.js'].forEach(f => run(rd(f)));
+   'src/modules/hr/hr-insight.js', 'src/modules/hr/hr-raise.js', 'src/modules/hr/hr-view.js', 'src/modules/hr/hr-leave-discipline.js', 'src/modules/hr/hr-leave-ui.js', 'src/modules/hr/hr-workers.js'].forEach(f => run(rd(f)));
   run(`_attYM='2026-11'`);
   return {ctx, run, document, toasts, confirms, exported, logs};
 }
