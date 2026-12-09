@@ -17,7 +17,7 @@ async function ddExportExcel(){
   const rows = ids.map(id=>DB.orders.find(o=>o.id===id)).filter(Boolean);
   const now = new Date(); const pad=n=>String(n).padStart(2,'0');
   const stamp = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}`;
-  const sorted = rows.slice().sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+  const sorted = (typeof ddSmartSort==='function') ? ddSmartSort(rows) : rows.slice().sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
   const data = sorted.map((o,i)=>{
     const meta = ddStatusMeta(o);
     const doneUnit = o.isCoil?'cuộn':(o.isRound?'cây':'thanh');

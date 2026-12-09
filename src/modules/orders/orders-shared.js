@@ -65,6 +65,15 @@ function priColor(pri){
   return PRI_COLOR[pri]||'#64748b';
 }
 
+
+// ── Thứ hạng ưu tiên: "GẤP 1" → 1 (khẩn nhất) … "GẤP 8" → 8. Đơn chưa đặt mức
+// ưu tiên (hoặc giá trị lạ) → 99 để luôn nằm cuối danh sách. ──
+function ddPriNum(o){
+  const m = String((o&&o.priority)||'').match(/\d+/);
+  const n = m ? parseInt(m[0],10) : NaN;
+  return isFinite(n) ? n : 99;
+}
+
 // Kế hoạch SX
 // Spec string: thanh tròn "Φ6×300mm" hoặc thanh dẹt "12×50×4000mm"
 function specStr(o){
