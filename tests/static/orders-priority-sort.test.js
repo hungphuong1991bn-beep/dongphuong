@@ -7,7 +7,7 @@ vm.createContext(ctx);
 vm.runInContext(R('src/modules/orders/orders-shared.js').replace(/function priColor[\s\S]*?\n}\n/,''),ctx);
 const v=R('src/modules/orders/orders-view.js');
 // chỉ nạp các hàm thuần túy cần test
-vm.runInContext(v.slice(v.indexOf('function ddSmartSort'), v.indexOf('function ddResetFilters')),ctx);
+vm.runInContext(v.slice(v.indexOf('function ddIsProducing'), v.indexOf('function ddResetFilters')),ctx);
 let n=0; const ok=m=>{n++;console.log('✓',m);};
 
 const L=[
@@ -32,4 +32,16 @@ assert.strictEqual(ids(L2),'cdbgafe'.replace('cdb','cdb')); ok('đơn đổi san
 // nhóm
 const html=ctx.ddRenderGrouped(ctx.ddSmartSort(L),(o,i)=>`[${i}:${o.id}]`,(k,c)=>`<${k||'none'}:${c}>`);
 assert.strictEqual(html,'<GẤP 1:2>[1:d][2:b]<GẤP 2:2>[3:g][4:a]<GẤP 8:1>[5:c]<GẤP 10:1>[6:f]<none:1>[7:e]'); ok('chia nhóm + STT liên tục');
+// ── đơn đang sản xuất nhảy lên trước
+const P=[
+ {id:'a',priority:'GẤP 1',createdAt:100},
+ {id:'b',priority:'GẤP 5',createdAt:50,status:'running'},
+ {id:'c',priority:'GẤP 2',createdAt:300,status:'cutting'},
+ {id:'d',priority:'GẤP 3',createdAt:20,status:'running'},
+ {id:'e',priority:'GẤP 2',createdAt:10,status:'paused'},
+];
+assert.strictEqual(ids(P),'cdbae'); ok('đang SX (running/cutting) lên trước, trong nhóm theo GẤP; phần còn lại theo GẤP');
+const h2=ctx.ddRenderGrouped(ctx.ddSmartSort(P),(o,i)=>`[${o.id}]`,(k,c)=>`<${k}:${c}>`);
+assert.strictEqual(h2,'<__producing__:3>[c][d][b]<GẤP 1:1>[a]<GẤP 2:1>[e]'); ok('nhóm Đang sản xuất riêng, rồi các nhóm GẤP');
+assert.ok(ctx.ddPriGroupLabel('__producing__').includes('Đang sản xuất')); ok('nhãn nhóm đang SX');
 console.log(`\n${n} kiểm thử đạt`);

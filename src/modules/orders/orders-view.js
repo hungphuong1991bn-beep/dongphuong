@@ -74,23 +74,35 @@ function ddInRange(ts, from, to){
   return true;
 }
 
-// Sắp xếp theo MỨC ƯU TIÊN: GẤP 1 lên đầu, rồi GẤP 2, GẤP 3 … (đơn chưa đặt mức
-// ưu tiên nằm cuối). Trong CÙNG một mức, đơn mới nhập xếp trước (createdAt giảm dần).
-// Đổi mức ưu tiên của đơn (sửa đơn / AI / điều hành) → lần vẽ lại kế tiếp tự nhảy
-// đúng vị trí, không cần thao tác thêm.
+// Sắp xếp tab Đơn hàng:
+//   1) Đơn ĐANG SẢN XUẤT luôn nhảy lên trước (nhóm riêng "⚙️ Đang sản xuất");
+//   2) Các đơn còn lại xếp theo MỨC ƯU TIÊN: GẤP 1 → GẤP 2 … (chưa đặt mức nằm cuối).
+// Trong cùng nhóm, đơn nhỏ mức gấp hơn đứng trước; cùng mức thì đơn mới nhập trước.
+// Đơn bắt đầu chạy / đổi mức ưu tiên → lần vẽ lại kế tiếp tự nhảy đúng vị trí.
+function ddIsProducing(o){ return o.status==='running' || o.status==='cutting'; }
 function ddSmartSort(list){
   return [...list].sort((a,b)=>{
+    const p = (ddIsProducing(b)?1:0) - (ddIsProducing(a)?1:0);
+    if(p) return p;
     const d = ddPriNum(a) - ddPriNum(b);
     if(d) return d;
     return (b.createdAt||0)-(a.createdAt||0);
   });
 }
 
-// Nhãn + màu của nhóm ưu tiên (dùng cho thanh chia nhóm trong bảng / thẻ mobile)
-function ddPriGroupKey(o){ return ddPriNum(o)===99 ? '' : String(o.priority||'').trim(); }
-function ddPriGroupLabel(key){ return key ? key : 'Chưa đặt mức ưu tiên'; }
+// Nhãn + màu của nhóm (dùng cho thanh chia nhóm trong bảng / thẻ mobile)
+const DD_GRP_PRODUCING = '__producing__';
+function ddPriGroupKey(o){
+  if(ddIsProducing(o)) return DD_GRP_PRODUCING;
+  return ddPriNum(o)===99 ? '' : String(o.priority||'').trim();
+}
+function ddPriGroupLabel(key){
+  if(key===DD_GRP_PRODUCING) return '⚙️ Đang sản xuất';
+  return key ? '🚩 '+key : '🚩 Chưa đặt mức ưu tiên';
+}
+function ddPriGroupColor(key){ return key===DD_GRP_PRODUCING ? '#C2700A' : (PRI_COLOR[key]||'#64748b'); }
 
-// Chèn thanh tiêu đề nhóm "🚩 GẤP 1 · 3 đơn" mỗi khi mức ưu tiên đổi.
+// Chèn thanh tiêu đề nhóm mỗi khi nhóm đổi.
 // mk(o,stt) vẽ 1 đơn; head(key,count,color) vẽ thanh nhóm.
 function ddRenderGrouped(list, mk, head){
   const counts = {};
@@ -98,16 +110,16 @@ function ddRenderGrouped(list, mk, head){
   let prev = null, out = '';
   list.forEach((o,i)=>{
     const k = ddPriGroupKey(o);
-    if(k!==prev){ out += head(k, counts[k], PRI_COLOR[k]||'#64748b'); prev = k; }
+    if(k!==prev){ out += head(k, counts[k], ddPriGroupColor(k)); prev = k; }
     out += mk(o, i+1);
   });
   return out;
 }
 function ddGroupHeadRow(key, count, color){
-  return `<tr class="dd-pri-group" style="--pg:${color}"><td colspan="13"><span class="dd-pri-group-chip">🚩 ${ddPriGroupLabel(key)}</span><span class="dd-pri-group-cnt">${count} đơn</span></td></tr>`;
+  return `<tr class="dd-pri-group" style="--pg:${color}"><td colspan="13"><span class="dd-pri-group-chip">${ddPriGroupLabel(key)}</span><span class="dd-pri-group-cnt">${count} đơn</span></td></tr>`;
 }
 function ddGroupHeadMob(key, count, color){
-  return `<div class="dd-pri-group dd-pri-group-mob" style="--pg:${color}"><span class="dd-pri-group-chip">🚩 ${ddPriGroupLabel(key)}</span><span class="dd-pri-group-cnt">${count} đơn</span></div>`;
+  return `<div class="dd-pri-group dd-pri-group-mob" style="--pg:${color}"><span class="dd-pri-group-chip">${ddPriGroupLabel(key)}</span><span class="dd-pri-group-cnt">${count} đơn</span></div>`;
 }
 
 function ddResetFilters(){
@@ -519,7 +531,7 @@ function renderDorDang(){
     ${!list.length
       ? `<div class="ord-empty">${emptyMsg}</div>`
       : `<div class="ord-list-toolbar">
-          <span class="ord-list-count">Hiển thị ${list.length} / ${total} đơn hàng</span><span class="ord-list-sortnote">⇅ Xếp theo mức ưu tiên: GẤP 1 → GẤP 8</span>
+          <span class="ord-list-count">Hiển thị ${list.length} / ${total} đơn hàng</span><span class="ord-list-sortnote">⇅ Đang sản xuất lên trước, rồi xếp theo mức ưu tiên GẤP 1 → GẤP 8</span>
         </div>
         <div class="dd-scrolltop" id="ddScrollTop"><div class="dd-scrolltop-inner" id="ddScrollTopInner"></div></div>
         <div class="dd-table-wrap" id="ddTableWrap"><table class="dd-table" id="ddTable"><thead><tr>
