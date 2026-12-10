@@ -66,7 +66,7 @@ document.write(`    <div class="topbar">
           <span class="sync-time" id="syncTimeAgo">--</span>
         </span>
       </div>
-      <button type="button" class="shub-btn" id="shubBtn" onclick="shubToggle(event)" aria-haspopup="dialog" aria-expanded="false" aria-controls="shubPanel" title="AOMAGA SMART HUB — Quét QR · Đang truy cập · Thêm đơn · Trợ lý AI" aria-label="AOMAGA Smart Hub">
+      <button type="button" class="shub-btn" id="shubBtn" onclick="shubToggle(event)" aria-haspopup="dialog" aria-expanded="false" aria-controls="shubPanel" title="ĐÔNG PHƯƠNG SMART HUB — Quét QR · Đang truy cập · Thêm đơn · Trợ lý AI" aria-label="Đông Phương Smart Hub">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><circle cx="17.25" cy="17.25" r="3.75"/></svg>
         <span class="shub-btn-label">Smart Hub</span>
         <span class="shub-btn-badge" id="shubBtnBadge" style="display:none">0</span>

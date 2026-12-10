@@ -1,4 +1,4 @@
-// src/modules/smart-hub/smart-hub.js — AOMAGA SMART HUB (v2.9.0)
+// src/modules/smart-hub/smart-hub.js — ĐÔNG PHƯƠNG SMART HUB (v2.9.0)
 // ════════════════════════════════════════════════════════════════════
 // MỘT trung tâm điều khiển duy nhất thay cho các bong bóng nổi cũ:
 //   📷 Quét mã QR  ·  👥 Đang truy cập  ·  ➕ Thêm đơn  ·  🤖 Trợ lý AI
@@ -17,6 +17,7 @@ const _shub = {
   scan: null,            // {tong, homNay, donhang, chamcong, lichlamviec}
   scanAt: 0,
   scanBusy: false,
+  detail: null, detailAt: 0, detailBusy: false, detailErr: false,
   built: false,
   onDocDown: null,
   onKey: null
@@ -63,21 +64,28 @@ function shubInit(){
   host.id = 'shubRoot';
   host.innerHTML = `
   <div class="shub-backdrop" id="shubBackdrop" onclick="shubClose()"></div>
-  <div class="shub-panel" id="shubPanel" role="dialog" aria-label="AOMAGA Smart Hub" aria-hidden="true">
+  <div class="shub-panel" id="shubPanel" role="dialog" aria-label="Đông Phương Smart Hub" aria-hidden="true">
     <div class="shub-grab" aria-hidden="true"></div>
     <div class="shub-head">
       <span class="shub-head-ic">${SHUB_ICONS.hub}</span>
-      <div class="shub-head-tx"><div class="shub-head-title" id="shubTitle">AOMAGA SMART HUB</div><div class="shub-head-sub" id="shubHeadSub">Trung tâm điều khiển</div></div>
+      <div class="shub-head-tx"><div class="shub-head-title" id="shubTitle">ĐÔNG PHƯƠNG SMART HUB</div><div class="shub-head-sub" id="shubHeadSub">Trung tâm điều khiển</div></div>
       <button type="button" class="shub-x" onclick="shubClose()" aria-label="Đóng Smart Hub" title="Đóng">${SHUB_ICONS.close}</button>
     </div>
     <div class="shub-body">
       <div class="shub-view shub-home" id="shubHome" role="menu">
         <div class="shub-grid">
-          ${shubTile('qr','shub-t-qr',SHUB_ICONS.qr,'Quét mã QR','shubSub-qr','Camera · tra cứu truy xuất')}
+          ${shubTile('qr','shub-t-qr',SHUB_ICONS.qr,'Quét mã QR','shubSub-qr','Xem chi tiết các lượt quét')}
           ${shubTile('online','shub-t-online',SHUB_ICONS.online,'Đang truy cập','shubSub-online','Đang tải…','<span class="shub-badge shub-badge-green" id="shubBadge-online" style="display:none">0</span>')}
           ${shubTile('order','shub-t-order',SHUB_ICONS.order,'Thêm đơn','shubSub-order','Tạo đơn hàng mới')}
           ${shubTile('ai','shub-t-ai',SHUB_ICONS.ai,'Trợ lý AI','shubSub-ai','Hỏi · ra lệnh bằng tiếng Việt','<span class="shub-dot" id="shubDot-ai" style="display:none"></span>')}
         </div>
+      </div>
+      <div class="shub-view shub-onl" id="shubQrView" style="display:none">
+        <div class="shub-onl-bar">
+          <button type="button" class="shub-back" onclick="shubShowView('home')" aria-label="Quay lại Smart Hub">${SHUB_ICONS.back}<span>Quay lại</span></button>
+          <button type="button" class="shub-cam" onclick="shubAction('qrcam')">${SHUB_ICONS.qr}<span>Mở camera quét</span></button>
+        </div>
+        <div class="shub-qr-list" id="shubQrList"></div>
       </div>
       <div class="shub-view shub-onl" id="shubOnlineView" style="display:none">
         <div class="shub-onl-bar">
@@ -148,12 +156,14 @@ function shubClose(){
 // ── Chuyển giữa màn hình chính và danh sách "Đang truy cập" ────────
 function shubShowView(v, silent){
   _shub.view = v;
-  const home = document.getElementById('shubHome'), onl = document.getElementById('shubOnlineView');
-  if(!home || !onl) return;
+  const home = document.getElementById('shubHome'), onl = document.getElementById('shubOnlineView'), qr = document.getElementById('shubQrView');
+  if(!home || !onl || !qr) return;
   home.style.display = v==='home' ? '' : 'none';
   onl.style.display  = v==='online' ? '' : 'none';
+  qr.style.display   = v==='qr' ? '' : 'none';
   const t = document.getElementById('shubHeadSub');
-  if(t) t.textContent = v==='online' ? 'Đang truy cập' : 'Trung tâm điều khiển';
+  if(t) t.textContent = v==='online' ? 'Đang truy cập' : v==='qr' ? 'Chi tiết lượt quét mã QR' : 'Trung tâm điều khiển';
+  if(v==='qr'){ shubRenderQrDetail(); shubLoadScanDetail(!silent); }
   if(v==='online'){
     shubRenderOnline();
     if(!silent && typeof refreshOnlineListOnly==='function'){ try{ refreshOnlineListOnly(); }catch(e){} }  // làm mới nhẹ (CHỈ ĐỌC /presence, không ghi heartbeat) khi mở danh sách
@@ -168,8 +178,9 @@ function shubAction(act){
   };
   if(!shubCan(act)){ if(typeof showToast==='function') showToast(lockedMsg[act]||'🔒 Không có quyền', true); return; }
   if(act==='online'){ shubShowView('online'); return; }
+  if(act==='qr'){ shubShowView('qr'); return; }      // bấm ô QR → xem chi tiết các lượt quét (không tự mở camera)
   shubClose();
-  if(act==='qr')    return shubOpenQr();
+  if(act==='qrcam') return shubOpenQr();             // nút "Mở camera quét" trong màn chi tiết
   if(act==='order') return shubOpenOrder();
   if(act==='ai')    return shubOpenAi();
 }
@@ -241,9 +252,69 @@ function shubRenderQrSub(){
     el.textContent = `Tổng lượt quét: ${s.tong} · hôm nay ${s.homNay}`;
     if(t) t.title = `Tổng lượt quét mã QR: ${s.tong} (hôm nay ${s.homNay})\n📦 Đơn hàng: ${s.donhang?.total||0}\n🗓️ Chấm công: ${s.chamcong?.total||0}\n📅 Lịch làm việc: ${s.lichlamviec?.total||0}`;
   } else {
-    el.textContent = 'Camera · tra cứu truy xuất';
-    if(t) t.title = 'Quét mã QR bằng camera';
+    el.textContent = 'Xem chi tiết các lượt quét';
+    if(t) t.title = 'Xem chi tiết các lượt quét mã QR';
   }
+}
+
+// ── 📷 Chi tiết lượt quét theo từng mục (đọc /data/scanStats/{loại} — dữ liệu thật, chỉ đọc) ──
+const SHUB_SCAN_TYPES = [
+  ['donhang','📦','Thông tin đơn hàng'], ['chamcong','🗓️','Chấm công'], ['lichlamviec','📅','Lịch làm việc'],
+  ['khuon','🧩','Tổng hợp Khuôn'], ['nhansu','👥','Danh sách nhân sự']
+];
+async function shubFetchScanRaw(type){
+  try{
+    const dbUrl = fbUrl(); if(!dbUrl) return null;
+    const r = await fetch(await fbAppendAuth(dbUrl.replace(/\/$/,'') + '/data/scanStats/' + type + '.json'), {cache:'no-store'});
+    if(!r.ok) return null;
+    return (await r.json()) || {};
+  }catch(e){ return null; }
+}
+async function shubLoadScanDetail(force){
+  if(typeof isAdmin!=='function' || !isAdmin() || typeof fbOk!=='function' || !fbOk()) return;
+  const now = Date.now();
+  if(!force && _shub.detail && (now-_shub.detailAt)<30000) return;
+  if(_shub.detailBusy) return;
+  _shub.detailBusy = true; _shub.detailErr = false; shubRenderQrDetail();
+  try{
+    const res = await Promise.all(SHUB_SCAN_TYPES.map(t=>shubFetchScanRaw(t[0])));
+    _shub.detail = {}; SHUB_SCAN_TYPES.forEach((t,i)=>{ _shub.detail[t[0]] = res[i]; });
+    _shub.detailErr = res.every(x=>x===null);
+    _shub.detailAt = Date.now();
+  }catch(e){ _shub.detailErr = true; }
+  finally{ _shub.detailBusy = false; shubRenderQrDetail(); }
+}
+function shubScanAgo(ts){
+  if(!ts) return 'chưa có';
+  const d = new Date(Number(ts)); if(isNaN(d)) return 'chưa có';
+  const p = n=>String(n).padStart(2,'0');
+  return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+function shubRenderQrDetail(){
+  const box = document.getElementById('shubQrList'); if(!box) return;
+  if(typeof isAdmin!=='function' || !isAdmin()){
+    box.innerHTML = '<div class="shub-empty">🔒 Chi tiết lượt quét chỉ dành cho Quản trị viên. Bạn vẫn có thể bấm "Mở camera quét" để quét mã.</div>'; return;
+  }
+  if(typeof fbOk!=='function' || !fbOk()){
+    box.innerHTML = '<div class="shub-empty">⚠️ Chưa bật Firebase Sync — không có nguồn dữ liệu lượt quét.</div>'; return;
+  }
+  const dt = _shub.detail;
+  if(!dt){ box.innerHTML = `<div class="shub-empty">${_shub.detailBusy?'Đang tải…':(_shub.detailErr?'Không tải được dữ liệu lượt quét':'Đang tải…')}</div>`; return; }
+  if(_shub.detailErr){ box.innerHTML = '<div class="shub-empty">Không tải được dữ liệu lượt quét. Kiểm tra kết nối mạng.</div>'; return; }
+  const todayK = (typeof todayStr==='function') ? todayStr() : new Date().toISOString().slice(0,10);
+  const sum7 = days=>{ let n=0; const base=new Date(); for(let i=0;i<7;i++){ const d=new Date(base.getTime()-i*86400000); const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); n+=Number((days||{})[k])||0; } return n; };
+  let tong=0, homNay=0;
+  const rows = SHUB_SCAN_TYPES.map(([k,ic,label])=>{
+    const v = dt[k] || {};
+    const total = Number(v.total)||0, today = Number((v.days||{})[todayK])||0;
+    tong += total; homNay += today;
+    return `<div class="shub-qr-row${total?'':' zero'}">
+      <span class="shub-qr-ic">${ic}</span>
+      <div class="shub-qr-body"><div class="shub-qr-name">${shubEsc(label)}</div>
+        <div class="shub-qr-meta">Hôm nay <b>${today}</b> · 7 ngày <b>${sum7(v.days)}</b> · Gần nhất: ${shubEsc(shubScanAgo(v.lastAt))}</div></div>
+      <div class="shub-qr-total" title="Tổng lượt quét">${total}</div></div>`;
+  }).join('');
+  box.innerHTML = `<div class="shub-qr-sum"><div><div class="shub-qr-sum-n">${tong}</div><div class="shub-qr-sum-l">Tổng lượt quét</div></div><div class="shub-qr-sum-t">hôm nay ${homNay}</div></div>${rows}`;
 }
 
 // ── 👥 Đang truy cập — presence.js đẩy dữ liệu vào đây (giữ nguyên cơ chế realtime) ──

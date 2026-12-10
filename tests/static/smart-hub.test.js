@@ -1,4 +1,4 @@
-// v2.9.0 — AOMAGA SMART HUB (jsdom, KHÔNG phải trình duyệt thật). Mã THẬT đọc từ file nguồn.
+// v2.9.0 — ĐÔNG PHƯƠNG SMART HUB (jsdom, KHÔNG phải trình duyệt thật). Mã THẬT đọc từ file nguồn.
 // Kiểm: chỉ 1 Hub · đủ 4 chức năng · đã gỡ bong bóng/FAB cũ + 2 khối Sidebar · phân quyền · QR/Online/Thêm đơn/AI
 //       hoạt động đúng · đóng bằng X / bấm ngoài / Esc · không dựng lại khi đổi tab · AI giữ hội thoại khi đóng.
 const path=require('path'),fs=require('fs'),vm=require('vm'),assert=require('assert'),{JSDOM}=require('jsdom');
@@ -95,10 +95,20 @@ login('admin','Quản Trị','admin'); calls.length=0; w.__fb=true; w.eval('_shu
 assert(calls.filter(c=>c[0]==='scanStats').length===3); assert(/Tổng lượt quét: 17 · hôm nay 3/.test(d.getElementById('shubSub-qr').textContent)); ok('Admin: ô QR hiện "Tổng lượt quét" (đơn hàng+chấm công+lịch) — dữ liệu chuyển từ Sidebar vào Hub');
 w.eval('shubClose(); shubOpen()'); await new Promise(r=>setTimeout(r,10)); assert.strictEqual(calls.filter(c=>c[0]==='scanStats').length,3); ok('Thống kê quét cache 30s — mở lại không gọi API lặp');
 login('staff','NV','nv1'); w.eval('_shub.scan=null; shubRefresh()'); calls.length=0; w.eval('shubOpen()'); await new Promise(r=>setTimeout(r,10)); assert(!calls.some(c=>c[0]==='scanStats')); assert(!/Tổng lượt quét/.test(d.getElementById('shubSub-qr').textContent)); ok('Không phải Admin: không gọi/hiện thống kê lượt quét (giữ quyền như cũ)');
-w.eval('shubClose()'); calls.length=0; w.eval(`currentTab='dashboard'; shubOpen(); shubAction('qr')`); assert(!isOpen()); assert.strictEqual(JSON.stringify(calls.filter(c=>c[0]==='goTab')),'[["goTab","truyXuat"]]');
-await new Promise(r=>setTimeout(r,400)); assert(calls.some(c=>c[0]==='trStartScan')); ok('Bấm Quét mã QR → đóng Hub, mở tab Truy xuất và bật camera (trStartScan có sẵn)');
-calls.length=0; w.eval(`currentTab='truyXuat'; shubAction('qr')`); await new Promise(r=>setTimeout(r,400)); assert(!calls.some(c=>c[0]==='goTab')); assert(calls.some(c=>c[0]==='trStartScan')); ok('Đang ở tab Truy xuất: bật camera ngay, không điều hướng lại');
-
+// dữ liệu thật /data/scanStats/{loại}
+w.eval(`window.__raw={donhang:{total:10,days:{[todayStr()]:2},lastAt:1700000000000},chamcong:{total:5,days:{},lastAt:0},lichlamviec:{total:2},khuon:{total:7,days:{[todayStr()]:1}},nhansu:null};
+ function todayStr(){return '2026-12-10';} function fbAppendAuth(u){return u;} fetch=async function(u){ var k=u.split('scanStats/')[1].split('.json')[0]; var v=window.__raw[k]; return {ok:true,json:async function(){return v;}}; };`);
+login('admin','Quản Trị','admin'); w.eval('shubClose()'); calls.length=0; w.eval(`currentTab='dashboard'; shubOpen(); shubAction('qr')`);
+assert(isOpen()); assert.strictEqual(d.getElementById('shubQrView').style.display,''); assert(!calls.some(c=>c[0]==='goTab')); assert(!calls.some(c=>c[0]==='trStartScan')); ok('Bấm ô Quét mã QR → mở màn CHI TIẾT lượt quét (KHÔNG chuyển sang Truy xuất, không tự bật camera)');
+await new Promise(r=>setTimeout(r,60));
+const qt=d.getElementById('shubQrList').textContent; 
+['Thông tin đơn hàng','Chấm công','Lịch làm việc','Tổng hợp Khuôn','Danh sách nhân sự','Tổng lượt quét','Hôm nay','7 ngày','Gần nhất'].forEach(k=>assert(qt.includes(k),k));
+assert(d.querySelectorAll('.shub-qr-row').length===5); assert(/24/.test(d.querySelector('.shub-qr-sum-n').textContent)); ok('Chi tiết liệt kê 5 mục (đơn hàng · chấm công · lịch · khuôn · nhân sự): tổng, hôm nay, 7 ngày, lần quét gần nhất — tổng 24');
+click('.shub-qr-body'); assert(isOpen()); ok('Bấm vào dòng chi tiết không đóng Hub');
+click('#shubQrView .shub-back'); assert.strictEqual(d.getElementById('shubHome').style.display,''); ok('Quay lại → về 4 ô');
+w.eval('shubShowView("qr")'); calls.length=0; click('#shubQrView .shub-cam'); assert(!isOpen()); assert.strictEqual(JSON.stringify(calls.filter(c=>c[0]==='goTab')),'[["goTab","truyXuat"]]'); await new Promise(r=>setTimeout(r,400)); assert(calls.some(c=>c[0]==='trStartScan')); ok('Nút "Mở camera quét" trong màn chi tiết → mở tab Truy xuất và bật camera như cũ');
+login('staff','NV','nv1'); w.eval('shubOpen(); shubAction("qr")'); assert(/chỉ dành cho Quản trị viên/.test(d.getElementById('shubQrList').textContent)); assert(d.querySelector('#shubQrView .shub-cam')); ok('Không phải Admin: không xem chi tiết lượt quét, vẫn có nút mở camera');
+w.eval('shubClose()'); assert(/ĐÔNG PHƯƠNG SMART HUB/.test(d.getElementById('shubTitle').textContent)&&!/AOMAGA/i.test(d.getElementById('shubPanel').outerHTML)); ok('Tên hiển thị: ĐÔNG PHƯƠNG SMART HUB (không còn AOMAGA)');
 // ── 9. 👥 Đang truy cập ──
 w.__fb=false; login('admin','Quản Trị','admin');
 const now=Date.now();

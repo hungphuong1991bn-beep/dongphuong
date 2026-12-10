@@ -109,7 +109,7 @@ document.write(`  <!-- Sidebar Overlay -->
 
 
 // ── v2.9.0: khối "📷 Tổng lượt quét mã QR" và "🟢 Đang truy cập" đã được GỠ khỏi Sidebar.
-// Hai chức năng này vẫn hoạt động đầy đủ bên trong AOMAGA SMART HUB (src/modules/smart-hub/smart-hub.js):
+// Hai chức năng này vẫn hoạt động đầy đủ bên trong ĐÔNG PHƯƠNG SMART HUB (src/modules/smart-hub/smart-hub.js):
 //   • Thống kê lượt quét: shubLoadScanStats() (vẫn dùng fetchScanStats — dữ liệu /data/scanStats giữ nguyên)
 //   • Đang truy cập: renderPresenceLists() / presenceAvatarHTML() nay nằm ở smart-hub.js (presence realtime giữ nguyên)
 

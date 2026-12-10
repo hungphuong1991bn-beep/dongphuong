@@ -1,7 +1,7 @@
-## [Smart Hub] AOMAGA SMART HUB — gộp bong bóng nổi + gọn Sidebar
-- Mới: **AOMAGA SMART HUB** — MỘT nút duy nhất ở góc phải Global Header (cạnh Thông báo/Tài khoản), mở bảng 4 chức năng: 📷 Quét mã QR · 👥 Đang truy cập (badge số người online) · ➕ Thêm đơn · 🤖 Trợ lý AI. Desktop/Tablet = Popover, Mobile = Bottom Sheet; đóng bằng nút X / bấm ra ngoài / Esc; ẩn ở TV Mode và màn hình Số liệu.
+## [Smart Hub] ĐÔNG PHƯƠNG SMART HUB — gộp bong bóng nổi + gọn Sidebar
+- Mới: **ĐÔNG PHƯƠNG SMART HUB** — MỘT nút duy nhất ở góc phải Global Header (cạnh Thông báo/Tài khoản), mở bảng 4 chức năng: 📷 Quét mã QR · 👥 Đang truy cập (badge số người online) · ➕ Thêm đơn · 🤖 Trợ lý AI. Desktop/Tablet = Popover, Mobile = Bottom Sheet; đóng bằng nút X / bấm ra ngoài / Esc; ẩn ở TV Mode và màn hình Số liệu.
   - Mới: `src/modules/smart-hub/smart-hub.js`, `src/modules/smart-hub/smart-hub.css`, `tests/static/smart-hub.test.js`, `docs/UPGRADE-SMART-HUB.md`.
-  - Quét QR: dùng nguyên `trStartScan()` (tab Truy xuất & Khiếu nại) — quét xong tra cứu như cũ. Thêm đơn: gọi `openAddOrder()` (giữ `guardViewer`/`guardCreateOrder`, chỉ Admin). Trợ lý AI: dùng lại cửa sổ AI hiện có, nay có Thu nhỏ / Mở rộng / Đóng; đóng rồi mở lại không mất hội thoại.
+  - Quét QR: bấm ô → xem chi tiết lượt quét từng mục (đơn hàng/chấm công/lịch/khuôn/nhân sự); nút "Mở camera quét" dùng nguyên `trStartScan()` (tab Truy xuất & Khiếu nại). Thêm đơn: gọi `openAddOrder()` (giữ `guardViewer`/`guardCreateOrder`, chỉ Admin). Trợ lý AI: dùng lại cửa sổ AI hiện có, nay có Thu nhỏ / Mở rộng / Đóng; đóng rồi mở lại không mất hội thoại.
   - Đang truy cập: hiện tên · tài khoản · vai trò · trạng thái (tab đang xem, thiết bị, thời gian); vẫn nhận realtime từ `presence.js` (Firebase heartbeat + SSE) — không đổi cơ chế.
 - Xoá: nút nổi "+" (`#fab`) và bong bóng AI (`#aiBubbleWrap`).
 - Xoá khỏi **Sidebar trái**: khối "📷 Tổng lượt quét mã QR" và "🟢 Đang truy cập". KHÔNG xoá dữ liệu `/data/scanStats`, `/presence`, `fetchScanStats`, `pubTrackScan`; thống kê lượt quét (Admin) nay hiển thị ở ô "Quét mã QR" trong Smart Hub.

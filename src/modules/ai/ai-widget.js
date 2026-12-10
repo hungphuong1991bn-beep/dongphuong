@@ -1,7 +1,7 @@
 // src/modules/ai/ai-widget.js  — tách nguyên văn từ index.html gốc (v2.5.141), KHÔNG đổi logic
 // Markup bên dưới được document.write đúng tại vị trí cũ trong DOM (xem index.html).
 // ───────────── (hết phần mô tả — bên dưới là mã GỐC, chuyển nguyên văn) ─────────────
-document.write(`<!-- v2.9.0: bong bóng AI nổi đã được gộp vào AOMAGA SMART HUB (Global Header) — chỉ còn cửa sổ chat, mở từ Smart Hub -->
+document.write(`<!-- v2.9.0: bong bóng AI nổi đã được gộp vào ĐÔNG PHƯƠNG SMART HUB (Global Header) — chỉ còn cửa sổ chat, mở từ Smart Hub -->
 <!-- Cửa sổ AI Trợ lý nổi (chỉ Admin) -->
 <div class="ai-float-window" id="aiFloatWindow" role="dialog" aria-label="AI Trợ lý">
   <div class="ai-float-header" id="aiFloatHeader" onclick="aiHeaderClick(event)">

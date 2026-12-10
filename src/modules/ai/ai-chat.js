@@ -67,7 +67,7 @@ function aiCacheSave(){
   try{ localStorage.setItem(AI_CHAT_KEY, JSON.stringify(aiChatMessages.slice(-200))); }catch(e){}
 }
 
-// v2.9.0: bong bóng AI nổi đã được gộp vào AOMAGA SMART HUB. Giữ nguyên TÊN hàm này vì login.js/app.js
+// v2.9.0: bong bóng AI nổi đã được gộp vào ĐÔNG PHƯƠNG SMART HUB. Giữ nguyên TÊN hàm này vì login.js/app.js
 // vẫn gọi sau khi đăng nhập — nay chỉ làm mới trạng thái Smart Hub (ô "Trợ lý AI" khoá/mở theo quyền Admin).
 function updateAiBubble(){
   if(!isAdmin() && aiChatWindowOpen) closeAiChatWindow();   // đổi sang tài khoản không phải Admin → không để cửa sổ AI sót lại
