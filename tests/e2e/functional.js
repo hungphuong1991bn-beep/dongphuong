@@ -32,7 +32,7 @@ const state = page => page.evaluate(() => ({
   appActive: document.getElementById('appScreen').classList.contains('active'),
   loginActive: document.getElementById('loginScreen').classList.contains('active'),
   tab: currentTab, user: currentUser && currentUser.username, role: currentUser && currentUser.role,
-  fab: document.getElementById('fab').classList.contains('show'),
+  shub: (()=>{ const b=document.getElementById('shubBtn'); return !!b && b.style.display!=='none'; })(),
   slFull: document.body.classList.contains('sl-fullscreen'),
   sidebarItems: [...document.querySelectorAll('.sb-item')].filter(x => x.style.display !== 'none').map(x => x.id).join(','),
 }));
@@ -53,13 +53,13 @@ const serverOrders = db => Object.values(db.get('/data/orders') || {}).map(o => 
     let s = await state(d.page); rec('login.saiMatKhau.vanOLogin', s.loginActive && !s.appActive);
     rec('login.saiMatKhau.thongBao', await d.page.evaluate(() => document.getElementById('loginErr').textContent));
     await login(d.page, 'admin', 'admin123'); s = await state(d.page);
-    rec('login.admin', {app: s.appActive, tab: s.tab, role: s.role, fab: s.fab});
+    rec('login.admin', {app: s.appActive, tab: s.tab, role: s.role, shub: s.shub});
     await d.page.evaluate(() => doLogout()); await d.page.waitForTimeout(400); s = await state(d.page);
     rec('logout.veLogin', s.loginActive && !s.appActive && s.user === null);
     await d.page.evaluate(() => { localStorage.removeItem('sx_login_lock'); });
     await d.page.reload(); await d.page.waitForTimeout(500);
     await login(d.page, 'nhanvien', 'nv123'); s = await state(d.page);
-    rec('login.nhanVien', {app: s.appActive, role: s.role, fab: s.fab});
+    rec('login.nhanVien', {app: s.appActive, role: s.role, shub: s.shub});
     await d.page.evaluate(() => { openAddOrder(); }); await d.page.waitForTimeout(300);
     rec('nhanVien.khongMoDuocFormTaoDon', !(await d.page.evaluate(() => document.getElementById('orderModal').classList.contains('open'))));
     await d.page.evaluate(() => goTab('khachHang')); await d.page.waitForTimeout(300);

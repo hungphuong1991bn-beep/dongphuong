@@ -278,17 +278,7 @@
 /* legacy chip kept for compatibility */
 .online-chip{font-size:11.5px;background:#fff;color:#166534;border:1px solid #86efac;padding:2px 8px;border-radius:20px;font-weight:600}
 
-/* ── SIDEBAR ONLINE PANEL ── */
-.sb-online-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:#166534;margin-bottom:6px;font-size:11.5px}
-.sb-online-breakdown{font-weight:700;color:var(--text3);font-size:10px}
-.sb-online-me{font-size:8.5px;font-weight:800;background:#dbeafe;color:var(--brand);padding:0 5px;border-radius:8px;vertical-align:middle}
+/* ── Cảnh báo chưa bật Firebase Sync ở dải "Đang truy cập" (Tổng quan). Khối Đang truy cập ở Sidebar đã gỡ (v2.9.0) — nay nằm trong Smart Hub. ── */
 .sb-online-offline{font-size:11px;font-weight:600;color:var(--amber-m);background:var(--amber-l);border-radius:8px;padding:6px 8px;line-height:1.4}
-.sb-online-list{display:flex;flex-direction:column;gap:4px}
-.sb-online-row{display:flex;align-items:center;gap:7px;padding:4px 2px}
-.sb-online-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;overflow:hidden}
-.online-avatar-sm img,.online-avatar img,.sb-online-avatar img,.dh3-tb-account-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.sb-online-avatar::after{content:'';position:absolute;bottom:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:var(--green-m);border:1.5px solid #fff}
-.sb-online-body{min-width:0;flex:1}
-.sb-online-name{font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-online-tab{font-size:10px;color:var(--text4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online-avatar-sm img,.online-avatar img,.dh3-tb-account-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 

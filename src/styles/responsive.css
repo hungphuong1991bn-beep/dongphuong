@@ -9,7 +9,6 @@
   .main-wrap{padding-bottom:24px}
   .main-content{max-width:900px;margin:0 auto;padding:20px 24px}
   .main-content > * + *{margin-top:14px}
-  #fab{bottom:28px;right:28px;width:60px;height:60px;font-size:28px;box-shadow:0 6px 24px rgba(30,64,175,.45)}
   .ann-write-btn .ann-btn-text{display:inline}
   .stat-num{font-size:30px}
   .stat-icon-wrap{width:48px;height:48px;border-radius:13px;font-size:22px}

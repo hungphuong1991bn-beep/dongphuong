@@ -19,6 +19,7 @@ Mọi file là `<script>` thường dùng chung phạm vi toàn cục (xem ARCHI
 - `firebase.js`
 - `notification.js`
 - `presence.js`
+- `smart-hub/smart-hub.js` + `smart-hub.css` — AOMAGA SMART HUB (QR · Đang truy cập · Thêm đơn · Trợ lý AI); nhận presence qua `renderPresenceLists()`
 - `storage.js`
 - `sync-realtime.js`
 - `sync.js`

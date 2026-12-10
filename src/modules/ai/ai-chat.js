@@ -12,6 +12,8 @@
 const AI_CHAT_KEY = 'sx_ai_chat_v1';
 let aiChatMessages = [];   // [{id,role:'user'|'bot',text,html,ts}]
 let aiChatWindowOpen = false;
+let aiChatWindowMin = false;   // đang thu nhỏ (chỉ còn thanh tiêu đề)
+let aiChatWindowMax = false;   // đang mở rộng
 
 // ── NGỮ CẢNH HỘI THOẠI: nhớ đơn/khách hàng vừa nhắc tới + luồng nhiều lượt
 // (VD: đang chờ Admin điền nốt thông tin để tạo đơn mới) ──
@@ -65,10 +67,11 @@ function aiCacheSave(){
   try{ localStorage.setItem(AI_CHAT_KEY, JSON.stringify(aiChatMessages.slice(-200))); }catch(e){}
 }
 
-// Hiện/ẩn bong bóng AI: chỉ Admin mới thấy, kể cả trước khi mở cửa sổ
+// v2.9.0: bong bóng AI nổi đã được gộp vào AOMAGA SMART HUB. Giữ nguyên TÊN hàm này vì login.js/app.js
+// vẫn gọi sau khi đăng nhập — nay chỉ làm mới trạng thái Smart Hub (ô "Trợ lý AI" khoá/mở theo quyền Admin).
 function updateAiBubble(){
-  const wrap = $('aiBubbleWrap');
-  if(wrap) wrap.classList.toggle('show', isAdmin());
+  if(!isAdmin() && aiChatWindowOpen) closeAiChatWindow();   // đổi sang tài khoản không phải Admin → không để cửa sổ AI sót lại
+  if(typeof shubRefresh==='function') shubRefresh();
 }
 
 const AI_WELCOME =
@@ -107,20 +110,59 @@ function openAiChatWindow(){
   if(!aiChatMessages.length) aiCacheLoad();
   const win = $('aiFloatWindow');
   if(win) win.classList.add('open');
+  setAiWindowMin(false);
   if(!aiChatMessages.length){
     aiChatMessages.push({id:'a0', role:'bot', text:AI_WELCOME, ts:Date.now()});
     aiCacheSave();
   }
   renderAiMessages();
   aiScrollBottom();
+  aiSyncHub();
 }
+// Đóng cửa sổ: chỉ ẨN — aiChatMessages (+ localStorage) và ô nhập được giữ nguyên,
+// mở lại từ Smart Hub là thấy tiếp đúng cuộc trò chuyện đang dở.
 function closeAiChatWindow(){
   aiChatWindowOpen = false;
   const win = $('aiFloatWindow');
   if(win) win.classList.remove('open');
+  setAiWindowMin(false);
+  aiSyncHub();
 }
-function minimizeAiChatWindow(){ closeAiChatWindow(); }
+// Thu nhỏ: chỉ còn thanh tiêu đề neo ở góc dưới (không che nội dung làm việc), bấm vào thanh để mở lại.
+function setAiWindowMin(on){
+  aiChatWindowMin = !!on;
+  const win = $('aiFloatWindow');
+  if(win) win.classList.toggle('min', aiChatWindowMin);
+  const b = $('aiMinBtn');
+  if(b){ b.title = aiChatWindowMin ? 'Mở lại' : 'Thu nhỏ'; b.setAttribute('aria-label', aiChatWindowMin ? 'Mở lại cửa sổ AI' : 'Thu nhỏ cửa sổ AI'); }
+}
+function minimizeAiChatWindow(){
+  if(!aiChatWindowOpen) return;
+  setAiWindowMin(!aiChatWindowMin);
+  if(!aiChatWindowMin){ aiScrollBottom(); }
+  aiSyncHub();
+}
+function restoreAiChatWindow(){
+  if(!aiChatWindowOpen){ openAiChatWindow(); return; }
+  if(aiChatWindowMin){ setAiWindowMin(false); aiScrollBottom(); }
+  aiSyncHub();
+  try{ const i=$('aiInputEl'); i && i.focus({preventScroll:true}); }catch(e){}
+}
+function toggleAiChatExpand(){
+  aiChatWindowMax = !aiChatWindowMax;
+  const win = $('aiFloatWindow');
+  if(win) win.classList.toggle('max', aiChatWindowMax);
+  if(aiChatWindowMin) setAiWindowMin(false);
+  aiScrollBottom();
+}
+// Bấm vào thanh tiêu đề khi đang thu nhỏ → mở lại (không bắt nút bên trong)
+function aiHeaderClick(e){
+  if(!aiChatWindowMin) return;
+  if(e && e.target && e.target.closest && e.target.closest('.ai-float-icon-btn')) return;
+  restoreAiChatWindow();
+}
 function toggleAiChatWindow(){ aiChatWindowOpen ? closeAiChatWindow() : openAiChatWindow(); }
+function aiSyncHub(){ if(typeof shubRefresh==='function') shubRefresh(); }
 
 function aiFillPrompt(text){
   if(!aiChatWindowOpen) openAiChatWindow();

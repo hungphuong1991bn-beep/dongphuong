@@ -66,6 +66,11 @@ document.write(`    <div class="topbar">
           <span class="sync-time" id="syncTimeAgo">--</span>
         </span>
       </div>
+      <button type="button" class="shub-btn" id="shubBtn" onclick="shubToggle(event)" aria-haspopup="dialog" aria-expanded="false" aria-controls="shubPanel" title="AOMAGA SMART HUB — Quét QR · Đang truy cập · Thêm đơn · Trợ lý AI" aria-label="AOMAGA Smart Hub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><circle cx="17.25" cy="17.25" r="3.75"/></svg>
+        <span class="shub-btn-label">Smart Hub</span>
+        <span class="shub-btn-badge" id="shubBtnBadge" style="display:none">0</span>
+      </button>
       <button type="button" class="topbar-bell" id="bellBtn" onclick="openNotifPanel()" title="Trung tâm thông báo" aria-label="Thông báo">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
         <span class="topbar-bell-badge" id="bellBadge">0</span>

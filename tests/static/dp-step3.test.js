@@ -17,8 +17,9 @@ assert.strictEqual(bad,0); ok('Mỗi mục nằm dưới tiêu đề đúng nhó
 assert.strictEqual(groups.map(g=>g[1]).join('|'),'Tổng quan|Đơn hàng|Sản xuất|Số liệu và kho|Chất lượng|Khuôn, thiết bị và bảo trì|Nhân sự|Quản trị hệ thống');
 assert(groups.every(g=>g[2].length>=1)); ok('8 nhóm theo nghiệp vụ, không nhóm rỗng');
 // phần còn lại của template (badge id, nút thu gọn, đăng xuất) không đổi so với bản gốc
-const keep=['sbBadge','sbKhcBadge','sbBtmBadge','sbKhuonBadge','sbLogBadge','sbVerBadge','sbCollapseBtn','sbOverlay','sbOnline','sbScanStats'];
+const keep=['sbBadge','sbKhcBadge','sbBtmBadge','sbKhuonBadge','sbLogBadge','sbVerBadge','sbCollapseBtn','sbOverlay'];
 keep.forEach(k=>assert(doc.getElementById(k),k)); assert(doc.querySelector('.sb-logout[onclick="doLogout()"]')); ok('Huy hiệu, nút thu gọn, overlay Drawer, đăng xuất vẫn còn');
+['sbOnline','sbScanStats'].forEach(k=>assert(!doc.getElementById(k),k+' phải đã gỡ khỏi Sidebar (v2.9.0: chuyển vào Smart Hub)')); assert(!/Tổng lượt quét mã QR|Đang truy cập/.test(html.replace(/<[^>]+>/g,' '))); ok('v2.9.0: Sidebar KHÔNG còn "Tổng lượt quét mã QR" và "Đang truy cập"');
 if(BASE){ const b=parseNav(sidebarHTML(R('src/components/Sidebar.js',BASE)));
   const sig=d=>[...d.querySelectorAll('.sb-item')].map(i=>i.id+'|'+i.getAttribute('onclick')+'|'+i.getAttribute('title')+'|'+i.querySelector('svg').outerHTML+'|'+i.textContent.replace(/\s+/g,' ').trim()+'|'+(i.getAttribute('style')||'')).sort().join('\n');
   assert.strictEqual(sig(doc),sig(b)); ok('Đối chiếu bản gốc: biểu tượng, nhãn, tooltip, style từng mục giống hệt (chỉ đổi nhóm/thứ tự)'); }

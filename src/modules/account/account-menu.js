@@ -10,7 +10,7 @@ function updateTopbarProfile(user){
   const sbR=$('sbRole'); if(sbR) sbR.textContent=roleIcon(user.role)+' '+roleLabel(user.role);
   const abName=$('abName'); if(abName) abName.textContent=user.name;
   const abRole=$('abRole'); if(abRole) abRole.textContent=user.position||roleLabel(user.role);
-  const _fab=$('fab'); if(_fab) _fab.classList.toggle('show', user.role==='admin');
+  if(typeof shubRefresh==='function') shubRefresh();   // v2.9.0: Smart Hub (thay nút nổi +) hiển thị theo quyền
   renderAvatarInto($('avatarBtnImg'), $('abInitials'), user);
   // Tab "Khách hàng": trước đây chỉ Admin xem được, nay mở thêm cho tài
   // khoản Nhân viên SX cùng xem/sử dụng (dùng isStaff() = admin||staff),

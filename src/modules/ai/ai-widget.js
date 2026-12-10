@@ -1,28 +1,22 @@
 // src/modules/ai/ai-widget.js  — tách nguyên văn từ index.html gốc (v2.5.141), KHÔNG đổi logic
 // Markup bên dưới được document.write đúng tại vị trí cũ trong DOM (xem index.html).
 // ───────────── (hết phần mô tả — bên dưới là mã GỐC, chuyển nguyên văn) ─────────────
-document.write(`<!-- Bong bóng AI Trợ lý — chỉ Admin nhìn thấy -->
-<div class="ai-bubble-wrap" id="aiBubbleWrap">
-  <button class="ai-bubble-btn" id="aiBubbleBtn" onclick="toggleAiChatWindow()" title="AI Trợ lý">
-    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <rect x="6" y="7" width="12" height="10" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5c.7.6 1.6 1 2.5 1s1.8-.4 2.5-1"/><path d="M3 11h1M20 11h1"/>
-    </svg>
-    <span class="ai-bubble-badge" id="aiBubbleBadge"></span>
-  </button>
-</div>
-
+document.write(`<!-- v2.9.0: bong bóng AI nổi đã được gộp vào AOMAGA SMART HUB (Global Header) — chỉ còn cửa sổ chat, mở từ Smart Hub -->
 <!-- Cửa sổ AI Trợ lý nổi (chỉ Admin) -->
-<div class="ai-float-window" id="aiFloatWindow">
-  <div class="ai-float-header">
+<div class="ai-float-window" id="aiFloatWindow" role="dialog" aria-label="AI Trợ lý">
+  <div class="ai-float-header" id="aiFloatHeader" onclick="aiHeaderClick(event)">
     <div>
       <div class="ai-float-header-title">🤖 AI Trợ lý</div>
       <div class="ai-float-header-sub">Đổi ưu tiên · Tìm đơn / khách hàng</div>
     </div>
     <div class="ai-float-header-actions">
-      <button class="ai-float-icon-btn" onclick="minimizeAiChatWindow()" title="Thu nhỏ">
+      <button class="ai-float-icon-btn" id="aiMaxBtn" onclick="toggleAiChatExpand()" title="Mở rộng / thu hẹp" aria-label="Mở rộng cửa sổ AI">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+      <button class="ai-float-icon-btn" id="aiMinBtn" onclick="minimizeAiChatWindow()" title="Thu nhỏ" aria-label="Thu nhỏ cửa sổ AI">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
-      <button class="ai-float-icon-btn" onclick="closeAiChatWindow()" title="Đóng">
+      <button class="ai-float-icon-btn" onclick="closeAiChatWindow()" title="Đóng (nội dung hội thoại được giữ lại)" aria-label="Đóng cửa sổ AI">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>

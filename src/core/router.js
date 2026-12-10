@@ -77,10 +77,10 @@ function goTab(tab){
   const tlb=$('topbarLiveBadge'), trb=$('topbarRefreshBtn');
   if(tlb) tlb.style.display = (tab==='dashboard') ? '' : 'none';
   if(trb) trb.style.display = (tab==='dashboard') ? '' : 'none';
-  // FAB: admin mới thấy nút thêm đơn
-  // FAB: admin thấy nút + ở tất cả các tab
-  const fabEl=$('fab');
-  if(fabEl){ fabEl.classList.toggle('show', isAdmin() && tab!=='truyXuat'); }
+  // v2.9.0: nút nổi "+" Thêm đơn đã gộp vào AOMAGA SMART HUB — chỉ cần đóng bảng Hub khi đổi tab
+  // (Hub được dựng 1 lần, KHÔNG dựng lại mỗi lần chuyển tab) và làm mới trạng thái quyền.
+  if(typeof shubClose==='function') shubClose();
+  if(typeof shubRefresh==='function') shubRefresh();
   // Nút bánh răng nổi (chỉ tài khoản Số liệu): đổi icon tuỳ tab đang mở —
   // ⚙️ để mở Cài đặt, ✕ để đóng Cài đặt quay lại Số liệu.
   slSyncFullscreenClass();

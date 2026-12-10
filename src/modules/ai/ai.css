@@ -1,12 +1,7 @@
 /* ▸ src/modules/ai/ai.css — đoạn LIÊN TIẾP dòng 3042–3083 của CSS gốc; thứ tự nạp = thứ tự cascade, KHÔNG đổi thứ tự ◂ */
 /* ── AI Trợ lý (chỉ Admin) ── */
-.ai-bubble-wrap{position:fixed;right:20px;bottom:calc(var(--nav) + var(--safe-b) + 14px + 140px);z-index:640;display:none}
-.ai-bubble-wrap.show{display:flex}
-.ai-bubble-btn{position:relative;width:56px;height:56px;border-radius:50%;border:none;padding:0;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:0 4px 20px rgba(124,58,237,.45);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s;-webkit-tap-highlight-color:transparent}
-.ai-bubble-btn:active{transform:scale(.92)}
-.ai-bubble-badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:var(--red-m);color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid var(--bg)}
-.ai-bubble-badge.show{display:flex}
-.ai-float-window{position:fixed;right:20px;bottom:calc(var(--nav) + var(--safe-b) + 14px + 140px);width:min(380px,92vw);height:min(560px,74vh);background:var(--card);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;z-index:650;transform:translateY(16px) scale(.97);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.4,0,.2,1),opacity .18s}
+/* v2.9.0: không còn bong bóng — cửa sổ AI neo góc dưới phải, mở từ AOMAGA SMART HUB (không che Global Header) */
+.ai-float-window{position:fixed;right:16px;bottom:calc(var(--safe-b) + 16px);width:min(400px,92vw);height:min(600px,calc(100dvh - var(--top) - var(--safe-t) - 32px));background:var(--card);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden;z-index:650;transform:translateY(16px) scale(.97);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.4,0,.2,1),opacity .18s,height .18s,width .18s}
 .ai-float-window.open{display:flex;transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
 .ai-float-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;flex-shrink:0}
 .ai-float-header-title{font-size:14px;font-weight:800}
@@ -36,8 +31,14 @@
 .ai-send-btn{width:36px;height:36px;border-radius:50%;border:none;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .ai-hint-row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;flex-shrink:0}
 .ai-hint-chip{font-size:11px;background:#ede9fe;color:#6d28d9;border:1px solid #ddd6fe;border-radius:20px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+/* Mở rộng / thu nhỏ */
+.ai-float-window.max{width:min(760px,96vw);height:calc(100dvh - var(--top) - var(--safe-t) - 32px)}
+.ai-float-window.min{height:auto!important;width:min(300px,92vw)}
+.ai-float-window.min .ai-msgs,.ai-float-window.min .ai-hint-row,.ai-float-window.min .ai-inputbar{display:none}
+.ai-float-window.min .ai-float-header{cursor:pointer}
 @media (max-width:480px){
-  .ai-float-window{right:8px;left:8px;bottom:calc(var(--nav) + var(--safe-b) + 8px);width:auto;height:min(78vh,640px)}
-  .ai-bubble-wrap{right:12px}
+  .ai-float-window{right:8px;left:8px;bottom:calc(var(--nav) + var(--safe-b) + 8px);width:auto;height:min(78dvh,640px)}
+  .ai-float-window.max{width:auto;height:calc(100dvh - var(--top) - var(--safe-t) - var(--nav) - 24px)}
+  .ai-float-window.min{left:auto;width:min(280px,calc(100vw - 16px))}
 }
 

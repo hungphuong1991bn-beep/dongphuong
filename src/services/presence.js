@@ -86,10 +86,7 @@ function presenceOnlineList(p){
 }
 
 function showFbNotConfigured(){
-  const ss0 = document.getElementById('sbScanStats');
-  if(ss0){ ss0.style.display='none'; ss0.innerHTML=''; }
-  const sb0 = document.getElementById('sbOnline');
-  if(sb0) sb0.innerHTML = `<div class="sb-online-offline">⚠️ Chưa bật Firebase Sync (Cài đặt) — không thể xem ai đang truy cập</div>`;
+  if(typeof shubSetOnlineUnavailable==='function') shubSetOnlineUnavailable();   // v2.9.0: thông báo hiển thị trong Smart Hub (trước đây ở Sidebar)
   const el0 = document.getElementById('onlineEl');
   if(el0) el0.innerHTML = `<div class="sb-online-offline" style="margin-bottom:10px;cursor:pointer" onclick="goTab('settings')">⚠️ Thiết bị này chưa cấu hình Firebase Sync — bấm để vào Cài đặt bật lên, nếu không sẽ không thấy được ai đang truy cập</div>`;
 }

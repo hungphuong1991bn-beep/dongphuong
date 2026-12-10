@@ -100,8 +100,6 @@ document.write(`  <!-- Sidebar Overlay -->
       </button>
     </div>
     <div class="sb-footer">
-      <div class="sb-scanstats" id="sbScanStats" style="display:none"></div>
-      <div class="sb-online" id="sbOnline"></div>
       <button class="sb-logout" onclick="doLogout()">
         <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
         Đăng xuất
@@ -110,91 +108,10 @@ document.write(`  <!-- Sidebar Overlay -->
   </div>`);
 
 
-// ── Tổng lượt quét mã QR (đơn hàng + chấm công/lịch làm việc), hiển thị ở
-// đầu khung "Đang truy cập" trong sidebar — CHỈ ADMIN xem được, giúp quản lý
-// nắm được mức độ dùng mã QR dán ở xưởng/trên tem sản phẩm mà không cần mở
-// riêng modal tạo mã QR. Có cache 30s để không gọi Firebase liên tục mỗi lần
-// danh sách "Đang truy cập" được vẽ lại (~mỗi 20s heartbeat).
-let _scanStatsLastFetch = 0;
-let _scanStatsCache = null;
-async function renderSidebarScanStats(force){
-  const box = document.getElementById('sbScanStats');
-  if(!box) return;
-  if(!isAdmin() || !fbOk()){ box.style.display='none'; box.innerHTML=''; return; }
-  const now = Date.now();
-  if(!force && _scanStatsCache && (now-_scanStatsLastFetch)<30000){
-    box.style.display='';
-    box.innerHTML = scanStatsSidebarHtml(_scanStatsCache);
-    return;
-  }
-  _scanStatsLastFetch = now;
-  try{
-    const [donhang, chamcong, lichlamviec] = await Promise.all([
-      fetchScanStats('donhang'), fetchScanStats('chamcong'), fetchScanStats('lichlamviec')
-    ]);
-    const stats = {donhang, chamcong, lichlamviec};
-    _scanStatsCache = stats;
-    const box2 = document.getElementById('sbScanStats');
-    if(!box2) return; // sidebar đã đổi trong lúc tải
-    box2.style.display='';
-    box2.innerHTML = scanStatsSidebarHtml(stats);
-  }catch(e){ /* im lặng bỏ qua — không ảnh hưởng phần còn lại của sidebar */ }
-}
-function scanStatsSidebarHtml(s){
-  const tong = (s.donhang?.total||0) + (s.chamcong?.total||0) + (s.lichlamviec?.total||0);
-  const homNay = (s.donhang?.today||0) + (s.chamcong?.today||0) + (s.lichlamviec?.today||0);
-  return `<div class="sb-scanstats-hd">📷 Tổng lượt quét mã QR</div>
-    <div class="sb-scanstats-total">${tong}<span class="sb-scanstats-today">hôm nay ${homNay}</span></div>
-    <div class="sb-scanstats-rows">
-      <span title="Tra cứu đơn hàng">📦 ${s.donhang?.total||0}</span>
-      <span title="Chấm công">🗓️ ${s.chamcong?.total||0}</span>
-      <span title="Lịch làm việc">📅 ${s.lichlamviec?.total||0}</span>
-    </div>`;
-}
-
-// Tra avatar THẬT của 1 người trong danh sách "Đang truy cập" — presence
-// (nhịp tim online) chỉ gửi tên/vai trò để nhẹ, KHÔNG gửi kèm ảnh avatar mỗi
-// 20s; avatar luôn được lấy tươi từ DB.users (đã đồng bộ Firebase) theo
-// "uid" (username) gửi kèm presence, fallback so tên nếu thiết bị cũ chưa
-// gửi uid. Nhờ vậy khi 1 người đổi avatar, MỌI nơi hiển thị người đó —
-// kể cả trên thiết bị khác — tự cập nhật theo, không cần sửa gì thêm.
-function presenceAvatarHTML(u){
-  const match = (typeof DB!=='undefined' && DB.users)
-    ? DB.users.find(x=>(u.uid && x.username===u.uid) || x.name===u.name)
-    : null;
-  const avatar = match && match.avatar;
-  return avatar ? `<img src="${avatar}" alt="avatar">` : userInitials(u.name);
-}
-function renderPresenceLists(online){
-  renderSidebarScanStats();
-  const sb = document.getElementById('sbOnline');
-  if(sb){
-    sb.innerHTML = online.length>0
-      ? `<div class="sb-online-hd"><span>🟢 Đang truy cập (${online.length})</span><span class="sb-online-breakdown">${roleBreakdownTxt(online)}</span></div>
-         <div class="sb-online-list">${online.map(u=>{
-           const isMe = u._id===_devId;
-           const d = deviceInfo(u.device);
-           const tabTxt = TAB_LABEL[u.tab]||u.tab||'—';
-           const durTxt = u.since ? fmtOnlineDuration(u.since) : onlineTimeAgo(u.ts);
-           const tip = `${u.name} · ${roleLabel(u.role)} · Đang xem: ${tabTxt} · ${d.label} · Online ${durTxt}`.replace(/"/g,'&quot;');
-           return `
-           <div class="sb-online-row" title="${tip}">
-             <div class="sb-online-avatar" style="box-shadow:0 0 0 2px ${roleColor(u.role)}">${presenceAvatarHTML(u)}</div>
-             <div class="sb-online-body">
-               <div class="sb-online-name">${u.name}${isMe?' <span class="sb-online-me">Bạn</span>':''}</div>
-               <div class="sb-online-tab">${roleIcon(u.role)} ${d.icon} ${tabTxt} · ⏱ ${durTxt}</div>
-             </div>
-           </div>`;
-         }).join('')}</div>`
-      : '';
-  }
-  // Đồng bộ luôn khối chi tiết trên Dashboard (nếu đang mở) để số liệu
-  // luôn mới — không cần rời tab rồi quay lại mới thấy cập nhật.
-  if(document.getElementById('onlineEl')){
-    _lastOnlineList = online;
-    renderOnlineStrip();
-  }
-}
+// ── v2.9.0: khối "📷 Tổng lượt quét mã QR" và "🟢 Đang truy cập" đã được GỠ khỏi Sidebar.
+// Hai chức năng này vẫn hoạt động đầy đủ bên trong AOMAGA SMART HUB (src/modules/smart-hub/smart-hub.js):
+//   • Thống kê lượt quét: shubLoadScanStats() (vẫn dùng fetchScanStats — dữ liệu /data/scanStats giữ nguyên)
+//   • Đang truy cập: renderPresenceLists() / presenceAvatarHTML() nay nằm ở smart-hub.js (presence realtime giữ nguyên)
 
 // ── Thanh cuộn ngang ở TRÊN bảng (đơn hàng / hoàn thành) ─────────────
 // Giúp kéo xem hết các cột mà không cần cuộn xuống dưới cùng của bảng

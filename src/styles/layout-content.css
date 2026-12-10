@@ -32,10 +32,6 @@
 .bottom-nav::before{left:0;background:linear-gradient(90deg,var(--card),transparent)}
 .bottom-nav::after{right:0;background:linear-gradient(270deg,var(--card),transparent)}
 
-/* ── FAB ── */
-#fab{position:fixed;right:20px;bottom:calc(var(--nav) + var(--safe-b) + 14px);width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 6px 18px rgba(11,95,203,.35);display:none;align-items:center;justify-content:center;z-index:150;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#fab.show{display:flex !important}
-#fab:active{transform:scale(.92)}
 
 /* ── CARDS ── */
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;border:1px solid var(--border)}

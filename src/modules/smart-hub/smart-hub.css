@@ -1,0 +1,117 @@
+/* ▸ src/modules/smart-hub/smart-hub.css — AOMAGA SMART HUB (v2.9.0)
+   Nút #shubBtn trong Global Header + bảng điều khiển #shubPanel (Popover desktop/tablet, Bottom Sheet mobile).
+   NẠP SAU header-erp.css để sắp thứ tự nút trong Header. Chỉ dùng token màu sẵn có của app. */
+
+/* ── Nút mở Smart Hub (Global Header, góc phải) ── */
+.shub-btn{position:relative;display:flex;align-items:center;gap:7px;flex-shrink:0;height:36px;padding:0 12px 0 10px;border-radius:11px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#3730a3;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.2px;cursor:pointer;box-shadow:0 1px 2px rgba(55,48,163,.12);transition:background .15s,box-shadow .15s,transform .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.shub-btn:hover{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);box-shadow:0 2px 8px rgba(55,48,163,.2)}
+.shub-btn:active{transform:scale(.96)}
+.shub-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.shub-btn.active{background:linear-gradient(135deg,#4f46e5,#3730a3);color:#fff;border-color:#3730a3}
+.shub-btn svg{flex-shrink:0}
+.shub-btn-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--card,#fff)}
+
+/* Desktop ≥1024px: cụm [Smart Hub][Thông báo][Tài khoản] dạt về góc phải */
+@media (min-width:1024px){
+  .topbar > .shub-btn{order:7;margin-left:auto}
+  .topbar > .topbar-bell{order:8;margin-left:0}
+  .topbar > .avatar-btn{order:9}
+  .topbar > .acc-dd{order:10}
+}
+/* Tablet 641–1023px: nằm cạnh Thông báo/Tài khoản, ô tìm kiếm vẫn ở hàng riêng (order:10) */
+@media (min-width:641px) and (max-width:1023px){
+  .topbar > .shub-btn{order:5}
+}
+/* Mobile ≤640px: chỉ icon (cùng cỡ các icon khác của Global Header) */
+@media (max-width:640px){
+  .topbar > .shub-btn{order:3;width:34px;height:34px;padding:0;justify-content:center;margin-top:0;border-radius:10px}
+  .shub-btn-label{display:none}
+  .shub-btn-badge{top:-4px;right:-4px}
+}
+
+/* ── Bảng điều khiển ── */
+.shub-backdrop{position:fixed;inset:0;z-index:659;background:rgba(15,23,42,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility 0s linear .18s}
+.shub-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s ease}
+@media (min-width:641px){ .shub-backdrop{display:none} }   /* desktop/tablet: popover, không làm tối nền */
+
+.shub-panel{position:fixed;z-index:660;width:min(344px,calc(100vw - 16px));max-height:calc(100dvh - 90px);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--text,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:16px;box-shadow:0 18px 48px rgba(15,23,42,.22),0 2px 8px rgba(15,23,42,.08);overflow:hidden;
+  top:64px;right:12px;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.98);transform-origin:top right;
+  transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1),visibility 0s linear .18s;will-change:transform,opacity}
+.shub-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+
+.shub-grab{display:none}
+.shub-head{display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;flex-shrink:0}
+.shub-head-ic{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.shub-head-tx{flex:1;min-width:0}
+.shub-head-title{font-size:13px;font-weight:800;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shub-head-sub{font-size:11px;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shub-x{width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .12s}
+.shub-x:hover{background:rgba(255,255,255,.28)}
+.shub-x:focus-visible,.shub-tile:focus-visible,.shub-back:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+
+.shub-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
+.shub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.shub-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:104px;padding:12px;border-radius:13px;border:1px solid var(--border,#e2e8f0);background:var(--bg,#f8fafc);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .15s,border-color .15s,background .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.shub-tile:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,.1);background:var(--card,#fff)}
+.shub-tile:active{transform:scale(.97)}
+.shub-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.shub-t-qr .shub-ic{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+.shub-t-online .shub-ic{background:linear-gradient(135deg,#22c55e,#15803d)}
+.shub-t-order .shub-ic{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.shub-t-ai .shub-ic{background:linear-gradient(135deg,#7c3aed,#4f46e5)}
+.shub-tx{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}
+.shub-name{font-size:13px;font-weight:800;color:var(--text,#0f172a);line-height:1.25}
+.shub-sub{font-size:10.5px;line-height:1.35;color:var(--text3,#64748b);display:flex;align-items:center;gap:3px;flex-wrap:wrap;word-break:break-word}
+.shub-tile.is-locked{opacity:.55;cursor:not-allowed}
+.shub-tile.is-locked:hover{transform:none;box-shadow:none;background:var(--bg,#f8fafc)}
+.shub-badge{position:absolute;top:9px;right:9px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;font-size:11.5px;font-weight:800;line-height:22px;text-align:center;color:#fff}
+.shub-badge-green{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.shub-dot{position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.2)}
+
+/* ── Danh sách đang truy cập ── */
+.shub-onl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border,#e2e8f0);position:sticky;top:0;background:var(--card,#fff);z-index:1}
+.shub-back{display:flex;align-items:center;gap:4px;border:none;background:var(--bg,#f1f5f9);color:var(--text2,#334155);font:inherit;font-size:12px;font-weight:700;padding:6px 10px 6px 6px;border-radius:8px;cursor:pointer}
+.shub-onl-count{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#166534}
+.shub-onl-bd{font-size:10.5px;font-weight:700;color:var(--text3,#64748b)}
+.shub-live{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;display:inline-block}
+.shub-onl-list{display:flex;flex-direction:column;padding:6px 8px 10px;max-height:min(52vh,380px);overflow-y:auto}
+.shub-onl-row{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:10px}
+.shub-onl-row:hover{background:var(--bg,#f8fafc)}
+.shub-onl-row.me{background:rgba(79,70,229,.06)}
+.shub-onl-av{position:relative;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
+.shub-onl-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.shub-onl-av::after{content:'';position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid var(--card,#fff)}
+.shub-onl-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.shub-onl-name{font-size:13px;font-weight:800;color:var(--text,#0f172a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shub-me{font-size:9px;font-weight:800;background:#dbeafe;color:var(--brand,#1d4ed8);padding:1px 6px;border-radius:8px;vertical-align:middle}
+.shub-onl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.shub-onl-acc{font-size:11px;color:var(--text3,#64748b);font-weight:600}
+.shub-onl-role{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:8px;white-space:nowrap}
+.shub-onl-st{font-size:10.5px;color:var(--text4,#94a3b8);line-height:1.4;word-break:break-word}
+.shub-empty{margin:8px 6px;padding:14px 12px;border-radius:10px;background:var(--bg,#f8fafc);color:var(--text3,#64748b);font-size:12px;font-weight:600;line-height:1.45;text-align:center}
+
+/* ── Tablet: tự co theo bề ngang, không tràn ── */
+@media (min-width:641px) and (max-width:1023px){
+  .shub-panel{width:min(360px,calc(100vw - 24px))}
+}
+
+/* ── Mobile: Bottom Sheet ── */
+@media (max-width:640px){
+  .shub-panel{top:auto!important;left:0!important;right:0!important;bottom:0;width:100%;max-height:min(82dvh,620px);border-radius:20px 20px 0 0;border-bottom:none;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(100%);transform-origin:bottom center;box-shadow:0 -12px 40px rgba(15,23,42,.28)}
+  .shub-panel.open{transform:none}
+  .shub-grab{display:block;width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.55);margin:7px auto 0;position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2}
+  .shub-head{padding-top:16px}
+  .shub-grid{gap:9px;padding:12px 12px 14px}
+  .shub-tile{min-height:98px}
+  .shub-onl-list{max-height:min(54dvh,420px)}
+}
+
+/* ── Ẩn hoàn toàn ở TV Mode / màn hình Số liệu toàn màn hình (không che máy móc, sản lượng) ── */
+body.dh-tv-fullscreen .shub-btn,body.dh-tv-fullscreen #shubRoot,
+body.sl-fullscreen .shub-btn,body.sl-fullscreen #shubRoot,
+body.sf-tv .shub-btn,body.sf-tv #shubRoot{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .shub-panel,.shub-backdrop,.shub-tile,.shub-btn{transition:none!important}
+}

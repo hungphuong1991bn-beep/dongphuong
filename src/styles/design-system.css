@@ -126,7 +126,7 @@
   body.sb-collapsed .sb-collapse-btn{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:-13px}
   body.sb-collapsed .sb-collapse-btn svg{transform:rotate(180deg)}
   body.sb-collapsed .sb-header{padding:16px 0 22px;justify-content:center}
-  body.sb-collapsed .sb-brand-name,body.sb-collapsed .sb-scanstats,body.sb-collapsed .sb-online{display:none!important}
+  body.sb-collapsed .sb-brand-name{display:none!important}
   body.sb-collapsed .sb-section{font-size:0!important;height:1px;margin:10px 16px 6px;padding:0!important;background:rgba(255,255,255,.1)}
   body.sb-collapsed .sb-section::before{display:none}
   body.sb-collapsed .sb-item{font-size:0!important;justify-content:center;padding:9px 0;gap:0}

@@ -126,7 +126,7 @@ function doLogout(){
   currentUser=null; currentTab='dashboard';
   document.body.classList.remove('sl-fullscreen');
   closeAiChatWindow();
-  const abw=$('aiBubbleWrap'); if(abw) abw.classList.remove('show');
+  try{ if(typeof shubRefresh==='function') shubRefresh(); }catch(e){}   // v2.9.0: ẩn Smart Hub + đóng bảng khi đăng xuất
   try{ localStorage.removeItem('sx_session_uid'); }catch(e){}
   // Ẩn nút announce khi logout
   const wb=$('annWriteBtn'); if(wb) wb.style.display='none';

@@ -1,3 +1,12 @@
+## [Smart Hub] AOMAGA SMART HUB — gộp bong bóng nổi + gọn Sidebar
+- Mới: **AOMAGA SMART HUB** — MỘT nút duy nhất ở góc phải Global Header (cạnh Thông báo/Tài khoản), mở bảng 4 chức năng: 📷 Quét mã QR · 👥 Đang truy cập (badge số người online) · ➕ Thêm đơn · 🤖 Trợ lý AI. Desktop/Tablet = Popover, Mobile = Bottom Sheet; đóng bằng nút X / bấm ra ngoài / Esc; ẩn ở TV Mode và màn hình Số liệu.
+  - Mới: `src/modules/smart-hub/smart-hub.js`, `src/modules/smart-hub/smart-hub.css`, `tests/static/smart-hub.test.js`, `docs/UPGRADE-SMART-HUB.md`.
+  - Quét QR: dùng nguyên `trStartScan()` (tab Truy xuất & Khiếu nại) — quét xong tra cứu như cũ. Thêm đơn: gọi `openAddOrder()` (giữ `guardViewer`/`guardCreateOrder`, chỉ Admin). Trợ lý AI: dùng lại cửa sổ AI hiện có, nay có Thu nhỏ / Mở rộng / Đóng; đóng rồi mở lại không mất hội thoại.
+  - Đang truy cập: hiện tên · tài khoản · vai trò · trạng thái (tab đang xem, thiết bị, thời gian); vẫn nhận realtime từ `presence.js` (Firebase heartbeat + SSE) — không đổi cơ chế.
+- Xoá: nút nổi "+" (`#fab`) và bong bóng AI (`#aiBubbleWrap`).
+- Xoá khỏi **Sidebar trái**: khối "📷 Tổng lượt quét mã QR" và "🟢 Đang truy cập". KHÔNG xoá dữ liệu `/data/scanStats`, `/presence`, `fetchScanStats`, `pubTrackScan`; thống kê lượt quét (Admin) nay hiển thị ở ô "Quét mã QR" trong Smart Hub.
+- Sửa: `GlobalHeader.js`, `Sidebar.js`, `FloatingButtons.js`, `ai-widget.js`, `ai-chat.js`, `ai.css`, `presence.js`, `router.js`, `login.js`, `account-menu.js`, CSS dọn selector cũ (`layout-content/responsive/qr/design-system/redesign-2026/dashboard/tv-mode`), `index.html`, `sw.js` (CACHE v38), `tests/static/dp-step3.test.js`, `tests/e2e/functional.js`.
+
 ## 2.9.2
 - Mới: **Quản lý dữ liệu chấm công theo tháng** (chỉ Admin) — danh sách tháng (nhân viên · bản ghi · dung lượng), sao lưu Excel/JSON, xoá tháng đã kết thúc (xác nhận 2 bước + mật khẩu, nguyên tử, ghi nhật ký). Xem `docs/ATTENDANCE-PURGE.md`.
   - Mới: `attendance-purge-core.js`, `attendance-purge.js`, `src/styles/attendance-purge.css`, `tests/static/attendance-purge.test.js`, `tests/e2e/attendance-purge-ui.js`.

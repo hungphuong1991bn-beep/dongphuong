@@ -14,7 +14,7 @@
 
 // Đổi số này mỗi khi deploy bản mới (hoặc để build pipeline tự thay) —
 // tên cache đổi theo giúp bước 'activate' dọn sạch mọi cache cũ.
-const CACHE = 'sx-thanh-cai-v37'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
+const CACHE = 'sx-thanh-cai-v38'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
 // Danh sách này PHẢI khớp các <script src>/<link href> trong index.html (kiểm tra bởi tests/static/verify-sw.js).
 const ASSETS = [
   './index.html',
@@ -87,6 +87,7 @@ const ASSETS = [
   './src/core/permissions.js',
   './src/modules/account/account-menu.js',
   './src/services/presence.js',
+  './src/modules/smart-hub/smart-hub.js',
   './src/components/shared/Modal.js',
   './src/components/shared/dp-ui.js',
   './src/components/shared/dp-table.js',
@@ -246,6 +247,7 @@ const ASSETS = [
   './src/modules/dashboard/dashboard-erp.css',
   './src/styles/modules-insight.css',
   './src/styles/header-erp.css',
+  './src/modules/smart-hub/smart-hub.css',
   './src/styles/responsive-b2.css',
   './src/modules/planning/planning-cardpro.css',
   './src/styles/attendance.css',
