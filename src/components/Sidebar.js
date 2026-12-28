@@ -50,6 +50,7 @@ document.write(`  <!-- Sidebar Overlay -->
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 15l4-4 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Nhật ký đùn, rút, đánh bóng
       </button>
+      <button class="sb-item" title="Báo cáo sản lượng tháng" data-g="kho" id="sbi-bcSanLuong" onclick="goTab('bcSanLuong')">📊 Báo cáo sản lượng tháng</button>
       <div class="sb-section" data-g="chatLuong">Chất lượng</div>
       <button class="sb-item" title="Truy xuất &amp; Khiếu nại" data-g="chatLuong" id="sbi-truyXuat" onclick="goTab('truyXuat')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>

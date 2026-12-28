@@ -42,6 +42,7 @@ document.write(`    <nav class="bottom-nav" id="bottomNav">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/><path d="M9 16l1.5 1.5L15 13" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Chấm công
       </button>
+      <button class="bn" id="bn-bcSanLuong" onclick="goTab('bcSanLuong')">📊<span>BC tháng</span></button>
       <button class="bn" id="bn-nhatKy" onclick="goTab('nhatKy')">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         Nhật ký
