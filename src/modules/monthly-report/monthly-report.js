@@ -74,6 +74,8 @@ const BSL_COLS=[['date','Ngày SX'],['po','Mã đơn (PO)'],['customer','Khách 
 const bslTable=(h,r)=>`<div class="bsl-scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(v=>`<td>${bslF(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Không có dữ liệu trong kỳ</td></tr>`}</table></div>`;
 const bslBars=(title,data)=>{ const max=Math.max(1,...data.map(d=>d[1])); return `${title?`<section><h3>${title}</h3>`:''}${data.filter(d=>d[1]).map(d=>`<div class="bsl-bar"><span>${bslE(d[0])}</span><i><b style="width:${d[1]/max*100}%"></b></i><em>${bslF(+d[1].toFixed(2))}</em></div>`).join('')||'<p>Chưa có dữ liệu trong kỳ</p>'}${title?'</section>':''}`; };
 
+const bslCols=data=>{ const d=data.filter(x=>x[1]), max=Math.max(1,...d.map(x=>x[1])); return d.length?`<div class="bsl-cols">${d.map(x=>`<div title="${bslE(x[0])}: ${bslF(+x[1].toFixed(2))} kg"><em>${bslF(Math.round(x[1]))}</em><i style="height:${x[1]/max*110}px"></i><span>${bslE(x[0])}</span></div>`).join('')}</div>`:'<p class="bsl-empty">Chưa có đơn hoàn thành trong kỳ</p>'; };
+
 function renderBaoCaoSL(){
   const mc=$('mc'); if(!mc) return;
   if(!$('bslRoot')) mc.innerHTML='<div id="bslRoot"></div>';
@@ -100,7 +102,7 @@ function renderBaoCaoSL(){
   const vn=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):'…';
   let body='';
   if(tab==='tongQuan') body=`<div class="bsl-grid">
-    <section class="bsl-wide"><div class="bsl-title"><h3>Kg hoàn thành${by==='month'?' (toàn nhà máy)':''}</h3><div class="bsl-seg">${seg}</div></div>${bslBars('',trend[by][1]())}</section>
+    <section class="bsl-wide"><div class="bsl-title"><h3>Kg hoàn thành${by==='month'?' (toàn nhà máy)':''}</h3><div class="bsl-seg">${seg}</div></div>${bslCols(trend[by][1]())}</section>
     ${bslBars('Kg hoàn thành theo khách hàng',sumBy(D.rows,r=>r.customer,r=>r.doneKg).sort((x,z)=>z[1]-x[1]))}
     <section><h3>Phế liệu</h3><div class="bsl-scrap"><div><strong>${num(k.tong)} <u>kg</u></strong><small>Tổng phế liệu</small></div><div><strong>${num(k.rate)} <u>%</u></strong><small>Trên ${num(k.input)} kg nguyên liệu nạp đùn</small></div></div>
     ${[['Phoi','phoi'],['Phế','phe'],['Đầu mẩu','dauMau']].map(([t,x])=>{const pc=k.tong?k[x]/k.tong*100:0;return `<div class="bsl-bar"><span>${t}</span><i><b style="width:${pc}%"></b></i><em>${num(k[x])} kg</em></div>`}).join('')}</section></div>`;
