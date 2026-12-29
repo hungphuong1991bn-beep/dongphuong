@@ -237,3 +237,10 @@ html,body{max-width:100vw}
   .sidebar,.topbar,#bottomNav,.sidebar-overlay{display:none!important}
   .main-wrap{overflow:visible!important;background:#fff}
 }
+
+/* Thanh bên: xanh sáng hơn */
+.sidebar{background:linear-gradient(180deg,#24498c 0%,#1b3970 55%,#162f5e 100%)!important;border-right:1px solid rgba(255,255,255,.12)}
+.sidebar .sb-section{color:#c3d5fa!important}
+.sidebar .sb-item:hover{background:rgba(255,255,255,.11)!important}
+.sidebar .sb-item.active{background:rgba(255,255,255,.18)!important}
+.sidebar .sb-item.active::before{background:#8fbaff}
