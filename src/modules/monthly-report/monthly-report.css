@@ -62,3 +62,9 @@
 .bsl-scroll th,.bsl-scroll td{padding:7px 10px}
 .bsl-note{margin:8px 2px}
 @media(max-width:900px){.bsl-grid{grid-template-columns:1fr}.bsl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bsl-kpis>div:first-child{grid-column:1/-1}}
+
+.bsl-sum{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 10px;font-size:13px;font-weight:700}
+.bsl-up{color:#c62f35}.bsl-down{color:#157a46}
+.bsl-cols .hi i{background:#d93b41}.bsl-cols .lo i{background:#1e9a5a}
+.bsl-cols+.bsl-scroll{margin-top:10px}
+tr.hi{background:#fdeeee}tr.lo{background:#eaf7f0}

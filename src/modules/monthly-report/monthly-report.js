@@ -70,11 +70,36 @@ function bslLogAgg(D,key){
   return bslGroup(D.logs,key,[g=>g.length,g=>bslSum(g,'soThanh'),g=>g.reduce((s,r)=>s+kg(r),0),g=>bslSum(g.filter(r=>r.stage==='Đùn'),'soLuong'),g=>g.filter(r=>r.stage==='Đùn').reduce((s,r)=>s+bslScrap(r).tong,0)]);
 }
 const BSL_AGG=['Số dòng NK','Thanh ghi NK','Kg quy đổi','Kg NL nạp (đùn)','Phế liệu (kg)'];
-const BSL_COLS=[['date','Ngày SX'],['po','Mã đơn (PO)'],['customer','Khách hàng'],['product','Sản phẩm'],['material','Nguyên liệu'],['spec','Quy cách'],['plan','KH (thanh)'],['ran','Thực chạy (thanh)'],['done','Hoàn thành (thanh)'],['doneKg','Kg hoàn thành'],['phoi','Phoi'],['phe','Phế'],['dauMau','Đầu mẩu'],['scrap','Tổng PL'],['rate','Tỷ lệ PL %'],['stage','Công đoạn'],['machine','Máy'],['status','Trạng thái']];
+const BSL_COLS=[['date','Ngày SX'],['po','Mã đơn (PO)'],['customer','Khách hàng'],['product','Sản phẩm'],['material','Nguyên liệu'],['spec','Quy cách'],['plan','KH (thanh)'],['ran','Thực chạy (thanh)'],['done','Hoàn thành (thanh)'],['doneKg','Kg hoàn thành'],['phoi','Phoi'],['phe','Phế'],['dauMau','Đầu mẩu'],['scrap','Tổng PL'],['rate','PL / NL nạp %'],['stage','Công đoạn'],['machine','Máy'],['status','Trạng thái']];
 const bslTable=(h,r)=>`<div class="bsl-scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(v=>`<td>${bslF(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Không có dữ liệu trong kỳ</td></tr>`}</table></div>`;
 const bslBars=(title,data)=>{ const max=Math.max(1,...data.map(d=>d[1])); return `${title?`<section><h3>${title}</h3>`:''}${data.filter(d=>d[1]).map(d=>`<div class="bsl-bar"><span>${bslE(d[0])}</span><i><b style="width:${d[1]/max*100}%"></b></i><em>${bslF(+d[1].toFixed(2))}</em></div>`).join('')||'<p>Chưa có dữ liệu trong kỳ</p>'}${title?'</section>':''}`; };
 
 const bslCols=data=>{ const d=data.filter(x=>x[1]), max=Math.max(1,...d.map(x=>x[1])); return d.length?`<div class="bsl-cols">${d.map(x=>`<div title="${bslE(x[0])}: ${bslF(+x[1].toFixed(2))} kg"><em>${bslF(Math.round(x[1]))}</em><i style="height:${x[1]/max*110}px"></i><span>${bslE(x[0])}</span></div>`).join('')}</div>`:'<p class="bsl-empty">Chưa có đơn hoàn thành trong kỳ</p>'; };
+
+// % phế theo tháng (toàn nhà máy) = tổng phế liệu / sản lượng thực chạy (kg) của chính tháng đó.
+// Sản lượng: mỗi đơn lấy số thanh MAX giữa các công đoạn trong tháng × kg/thanh.
+function bslMonthly(end){
+  const logs=bslLogs(), orders=bslUniq(DB.orders), [y,m]=end.split('-').map(Number);
+  return Array.from({length:12},(_,i)=>{
+    const ym=new Date(Date.UTC(y,m-12+i,1)).toISOString().slice(0,7), L=logs.filter(r=>r.date.slice(0,7)===ym), by={};
+    L.forEach(r=>(by[r.donHangId]=by[r.donHangId]||[]).push(r));
+    const out=orders.reduce((t,o)=>bslN(o.qty)?t+(bslRan(by[o.id]||[])||0)*bslN(o.kg)/bslN(o.qty):t,0);
+    const scrap=L.filter(r=>r.stage==='Đùn').reduce((t,r)=>t+bslScrap(r).tong,0);
+    return {ym,out,scrap,rate:out?scrap/out*100:null};
+  });
+}
+function bslCompare(end){
+  const M=bslMonthly(end), V=M.filter(x=>x.rate!=null), now=bslDay(Date.now()).slice(0,7);
+  const head='<section class="bsl-wide"><h3>So sánh % phế theo tháng (toàn nhà máy)</h3>';
+  if(!V.length) return head+'<p class="bsl-empty">Chưa có sản lượng trong 12 tháng này</p></section>';
+  const hi=V.reduce((a,b)=>b.rate>a.rate?b:a), lo=V.reduce((a,b)=>b.rate<a.rate?b:a), max=hi.rate||1;
+  const name=x=>x.ym.slice(5)+'/'+x.ym.slice(0,4)+(x.ym===now?' (chưa hết tháng)':''), n=v=>bslF(+v.toFixed(2));
+  const cls=x=>hi.rate===lo.rate?'':x===hi?'hi':x===lo?'lo':'';
+  const diff=(x,i)=>{ const p=M[i-1]; if(x.rate==null||!p||p.rate==null) return '—'; const d=+(x.rate-p.rate).toFixed(2); return d?`<span class="${d>0?'bsl-up':'bsl-down'}">${d>0?'▲ tăng':'▼ giảm'} ${n(Math.abs(d))}</span>`:'Không đổi'; };
+  return head+(hi.rate===lo.rate?'':`<p class="bsl-sum"><span class="bsl-up">Cao nhất: ${name(hi)}, ${n(hi.rate)}%</span><span class="bsl-down">Thấp nhất: ${name(lo)}, ${n(lo.rate)}%</span></p>`)
+    +`<div class="bsl-cols">${M.map(x=>`<div class="${cls(x)}"><em>${x.rate==null?'—':n(x.rate)+'%'}</em><i style="height:${(x.rate||0)/max*110}px"></i><span>${x.ym.slice(5)}/${x.ym.slice(2,4)}</span></div>`).join('')}</div>
+    <div class="bsl-scroll"><table><tr><th>Tháng</th><th>Sản lượng (kg)</th><th>Phế liệu (kg)</th><th>% phế</th><th>So tháng trước (điểm %)</th></tr>${M.map((x,i)=>x.out||x.scrap?`<tr class="${cls(x)}"><td>${name(x)}</td><td>${n(x.out)}</td><td>${n(x.scrap)}</td><td><b>${x.rate==null?'—':n(x.rate)+'%'}</b></td><td>${diff(x,i)}</td></tr>`:'').reverse().join('')}</table></div></section>`;
+}
 
 function renderBaoCaoSL(){
   const mc=$('mc'); if(!mc) return;
@@ -101,10 +126,10 @@ function renderBaoCaoSL(){
   const date=(x,t)=>`<label>${t}<input type="date" value="${f[x]||''}" onchange="bslSet('${x}',this.value)"></label>`;
   const vn=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):'…';
   let body='';
-  if(tab==='tongQuan') body=`<div class="bsl-grid">
+  if(tab==='tongQuan') body=`<div class="bsl-grid">${bslCompare(f.year+'-'+f.month)}
     <section class="bsl-wide"><div class="bsl-title"><h3>Kg hoàn thành${by==='month'?' (toàn nhà máy)':''}</h3><div class="bsl-seg">${seg}</div></div>${bslCols(trend[by][1]())}</section>
     ${bslBars('Kg hoàn thành theo khách hàng',sumBy(D.rows,r=>r.customer,r=>r.doneKg).sort((x,z)=>z[1]-x[1]))}
-    <section><h3>Phế liệu</h3><div class="bsl-scrap"><div><strong>${num(k.tong)} <u>kg</u></strong><small>Tổng phế liệu</small></div><div><strong>${num(k.rate)} <u>%</u></strong><small>Trên ${num(k.input)} kg nguyên liệu nạp đùn</small></div></div>
+    <section><h3>Phế liệu</h3><div class="bsl-scrap"><div><strong>${num(k.tong)} <u>kg</u></strong><small>Tổng phế liệu</small></div><div><strong>${num(k.ranKg?k.tong/k.ranKg*100:null)} <u>%</u></strong><small>Trên ${num(k.ranKg)} kg sản lượng thực chạy</small></div></div>
     ${[['Phoi','phoi'],['Phế','phe'],['Đầu mẩu','dauMau']].map(([t,x])=>{const pc=k.tong?k[x]/k.tong*100:0;return `<div class="bsl-bar"><span>${t}</span><i><b style="width:${pc}%"></b></i><em>${num(k[x])} kg</em></div>`}).join('')}</section></div>`;
   else if(tab==='donHang') body=`<section><div class="bsl-title"><h3>${list.length} đơn hàng</h3><input placeholder="Tìm kiếm rồi nhấn Enter" value="${bslE(BSL.q)}" onchange="BSL.q=this.value;BSL.page=0;renderBaoCaoSL()"></div>
     <div class="bsl-scroll"><table><tr><th>STT</th>${BSL_COLS.map(c=>`<th onclick="BSL.sort=['${c[0]}',${sk===c[0]?-sd:1}];renderBaoCaoSL()">${c[1]}${sk===c[0]?(sd>0?' ▲':' ▼'):''}</th>`).join('')}</tr>${list.slice(BSL.page*20,BSL.page*20+20).map((r,i)=>`<tr class="bsl-row" onclick="bslDetail('order','${bslE(r.id)}')"><td>${BSL.page*20+i+1}</td>${BSL_COLS.map(c=>`<td>${bslF(r[c[0]])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${BSL_COLS.length+1}">Không có đơn nào khớp bộ lọc</td></tr>`}</table></div>
