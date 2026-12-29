@@ -343,7 +343,7 @@ async function initAndStartSync(){
       }
       // Load log
       const log = await fbRead('/log');
-      if(Array.isArray(log) && log.length >= actLog.length){ actLog = log; logSave(); }
+      dpMergeLog(log);
       setSyncDot('ok');
     } catch(e){
       if(typeof syncReportError==='function') syncReportError(e,'khởi động');

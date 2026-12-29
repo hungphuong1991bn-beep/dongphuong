@@ -133,7 +133,7 @@ async function _doPollOnce(retry){
     if(seq===_rtSeq) applyDataSnapshot(data);
     else if((retry||0)<3) setTimeout(()=>{ doPoll((retry||0)+1); }, 400);
     const freshLog = await fbRead('/log');
-    if(Array.isArray(freshLog) && freshLog.length > actLog.length){ actLog = freshLog; logSave(); updateLogBadge(); }
+    dpMergeLog(freshLog);
     setSyncDot('ok');
     await checkBroadcast();
     await checkAnnounce();
@@ -282,7 +282,7 @@ function handleRealtimeChange(path, val){
   if(path==='/announce'){ checkAnnounce(); return; }
   if(path==='/broadcast'){ checkBroadcast(); return; }
   if(path==='/log'){
-    fbRead('/log').then(l=>{ if(Array.isArray(l)&&l.length>actLog.length){ actLog=l; logSave(); updateLogBadge(); } }).catch(()=>{});
+    fbRead('/log').then(dpMergeLog).catch(()=>{});
     return;
   }
   if(path.indexOf('/presence')===0){
