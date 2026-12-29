@@ -1,0 +1,50 @@
+/* src/styles/action-menu.css — Menu thao tác ⋮ dùng chung (dpActionMenu trong components/shared/ActionMenu.js)
+   Chỉ áp dụng khi #globalActionMenu có thêm lớp .am-menu → các menu .dd-menu cũ (Đơn hàng, Kế hoạch SX, Chất lượng…) KHÔNG đổi.
+   Màu theo quy chuẩn: Xem = trung tính · Chỉnh sửa = xanh dương · Duyệt = xanh lá · Từ chối = cam · Xóa = đỏ (đặt cuối, có đường kẻ). */
+
+/* Nút ⋮ trên mỗi dòng */
+.am-trigger{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text3);cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.am-trigger svg{width:18px;height:18px;display:block;pointer-events:none}
+.am-trigger:hover{background:var(--bg);color:var(--text);border-color:var(--border)}
+.am-trigger:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.am-trigger[aria-expanded="true"]{background:#eaf0ff;color:var(--brand);border-color:#c7d7fb}
+
+/* Khung menu */
+.dd-menu.am-menu{min-width:210px;padding:5px;border-radius:12px;border:1px solid var(--border);box-shadow:0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.06);animation:amIn .12s ease-out both}
+.dd-menu.am-menu .am-title{display:none}
+.dd-menu.am-menu .am-item{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;font-weight:600;text-align:left;color:var(--text2);cursor:pointer;transition:background .1s,color .1s}
+.dd-menu.am-menu .am-item svg{width:16px;height:16px;flex-shrink:0;color:var(--am-c,var(--text3))}
+.dd-menu.am-menu .am-item:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.dd-menu.am-menu .am-sep{height:1px;margin:5px 4px;background:var(--border)}
+
+.dd-menu.am-menu .am-neutral{--am-c:#64748b}
+.dd-menu.am-menu .am-neutral:hover,.dd-menu.am-menu .am-neutral:focus-visible{background:#f1f5f9;color:var(--text)}
+.dd-menu.am-menu .am-blue{--am-c:#2563eb;color:#1d4ed8}
+.dd-menu.am-menu .am-blue:hover,.dd-menu.am-menu .am-blue:focus-visible{background:#eaf1ff}
+.dd-menu.am-menu .am-green{--am-c:#16a34a;color:#15803d}
+.dd-menu.am-menu .am-green:hover,.dd-menu.am-menu .am-green:focus-visible{background:#e7f7ed}
+.dd-menu.am-menu .am-orange{--am-c:#ea580c;color:#c2410c}
+.dd-menu.am-menu .am-orange:hover,.dd-menu.am-menu .am-orange:focus-visible{background:#fff1e6}
+.dd-menu.am-menu .am-red{--am-c:#dc2626;color:#b91c1c}
+.dd-menu.am-menu .am-red:hover,.dd-menu.am-menu .am-red:focus-visible{background:#fdecec}
+
+@keyframes amIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dd-menu.am-menu{animation:none}}
+
+/* Màn hình cảm ứng: hàng cao hơn để bấm chắc tay */
+@media (pointer:coarse){
+  .am-trigger{width:40px;height:40px}
+  .dd-menu.am-menu .am-item{min-height:44px;font-size:14px}
+}
+
+/* Điện thoại: bảng trượt từ đáy — luôn nằm trọn trong màn hình, không bị che/tràn */
+#amBackdrop{display:none}
+@media (max-width:640px){
+  .dd-menu.am-menu{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%;min-width:0;max-height:80dvh;overflow-y:auto;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:8px 10px calc(12px + env(safe-area-inset-bottom,0px));z-index:9600;animation:amSheetIn .18s ease-out both}
+  .dd-menu.am-menu .am-title{display:block;padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--border);font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dd-menu.am-menu .am-item{min-height:48px;padding:10px 12px;font-size:15px;gap:12px}
+  .dd-menu.am-menu .am-item svg{width:20px;height:20px}
+  .dd-menu.am-menu.open ~ #amBackdrop{display:block;position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:9590}
+}
+@keyframes amSheetIn{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.dd-menu.am-menu{animation:none!important}}
