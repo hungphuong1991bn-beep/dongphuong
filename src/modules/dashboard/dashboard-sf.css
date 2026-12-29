@@ -139,3 +139,9 @@ body.sf-tv[data-tab="dashboard"] .main-wrap{padding:0 .8vw!important;height:100v
 .sf-wrap.tv .sf-kpi-v{font-size:2.2em}
 .sf-tvx{position:fixed;top:.6em;right:.8em;z-index:50;background:rgba(6,16,44,.85);border:1px solid var(--pb);border-radius:2em;padding:.35em .9em;cursor:pointer;opacity:.35;font-size:.8em}.sf-tvx:hover{opacity:1}
 @media print{body[data-tab="dashboard"] .main-wrap{background:#fff}.sf-wrap{color:#000}}
+
+/* Trạng thái máy hiện tại */
+.sf-live{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sf-lv{--c:#94a3b8;display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;border:1px solid rgba(148,180,255,.2);border-top:3px solid var(--c);border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sf-lv span{color:var(--c);font-weight:700}.sf-lv small{min-height:1.3em;opacity:.8}
+.sf-lv.run{--c:#22c58b}.sf-lv.stop{--c:#f0a92e}.sf-lv.mt{--c:#c084fc}.sf-lv.bad{--c:#ef5b50}

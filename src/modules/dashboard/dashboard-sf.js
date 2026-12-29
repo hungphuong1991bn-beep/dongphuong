@@ -20,6 +20,7 @@ const SF_PERIODS = [['day','Ngày'],['week','Tuần'],['month','Tháng'],['year'
 
 // ── Bố cục widget ───────────────────────────────────────────────────
 const SF_WIDGETS = [
+  {id:'live',     title:'Trạng thái máy hiện tại',          span:12, show:true},
   {id:'oee',      title:'Hiệu suất sản xuất (OEE)',        span:3,  show:true,  build:()=>sfWOee},
   {id:'output',   title:'Sản lượng theo thời gian',        span:6,  show:true},
   {id:'progress', title:'Tiến độ đơn hàng',                span:3,  show:true},
@@ -233,6 +234,29 @@ function sfWStages(M){
     <button class="sf-stage" onclick="sfOpen('warehouse','inR')"><span class="sf-stage-n">Nhập kho</span><span class="sf-stage-v"><b>${w.inR}</b> <small>đơn · ${sfFmtKg(w.inRKg)}</small></span><span class="sf-sub">Đơn hoàn thành đã nhập kho trong kỳ</span></button>`;
   return `<div class="sf-stages">${cards}${M.f.stage?'':tail}</div><p class="sf-foot">Mỗi công đoạn đọc sổ riêng của công đoạn đó, đơn vị khác nhau — <b>không cộng dồn giữa các công đoạn</b>. Sản lượng toàn nhà máy chỉ tính từ đơn hoàn thành.</p>`;
 }
+// Trạng thái NGAY LÚC NÀY (không theo kỳ lọc): bảo trì/hỏng > đang chạy > tạm dừng > không có lệnh
+function sfLiveState(id, orders){
+  const mt = typeof machineStatus==='function' ? machineStatus(id) : 'ok';
+  let run=null, stop=null;
+  (orders||[]).forEach(o=>{
+    if(!o || o.status==='done') return;
+    sfSessions(o).forEach(s=>{ if(s && !s.legacy && s.machineId===id && !s.endAt) run={o, at:Number(s.startAt)}; });
+    sfPauses(o).forEach(p=>{ if(p && p.machineId===id && !p.resumeAt && !p.closedReason) stop={o, at:Number(p.at)}; });
+  });
+  if(mt==='hong') return {k:'bad', t:'Đang hỏng'};
+  if(mt==='baotri') return {k:'mt', t:'Bảo trì'};
+  if(run) return Object.assign({k:'run', t:'Đang chạy'}, run);
+  if(stop) return Object.assign({k:'stop', t:'Tạm dừng'}, stop);
+  return {k:'idle', t:'Không có lệnh chạy'};
+}
+function sfWLive(M){
+  if(!M.machines.rows.length) return `<div class="sf-empty">Không có máy phù hợp bộ lọc.</div>`;
+  return `<div class="sf-live">${M.machines.rows.map(r=>{
+    const x=sfLiveState(r.m.id, DB.orders);
+    const info=x.o ? `${sfEsc(x.o.po||x.o.customer||'')} ${isFinite(x.at)?sfHrs(Math.max(0,Date.now()-x.at)):''}` : '';
+    return `<button class="sf-lv ${x.k}" onclick="sfOpen('machine','${r.m.id}')"><b>${sfEsc(r.m.name)}</b><span>${x.t}</span><small>${info}</small></button>`;
+  }).join('')}</div>`;
+}
 function sfWMachines(M){
   const ms=M.machines, rows=(sfMachTab==='top'?ms.top:ms.low).slice(0,6);
   const mx=Math.max(1,...ms.rows.map(r=>r.runMs));
@@ -305,7 +329,7 @@ function sfWAi(){
 }
 function sfWActivity(){ try{ return `<div class="sf-act">${buildOvRecentActivity()}</div>`; }catch(e){ return `<div class="sf-empty">Không đọc được nhật ký.</div>`; } }
 
-const SF_BODY = {oee:sfWOee, output:sfWOutput, progress:sfWProgress, stages:sfWStages, machines:sfWMachines, alerts:sfWAlerts, orders:sfWOrders, quality:sfWQuality, inventory:sfWInventory, workforce:sfWWorkforce, ai:sfWAi, activity:sfWActivity};
+const SF_BODY = {live:sfWLive, oee:sfWOee, output:sfWOutput, progress:sfWProgress, stages:sfWStages, machines:sfWMachines, alerts:sfWAlerts, orders:sfWOrders, quality:sfWQuality, inventory:sfWInventory, workforce:sfWWorkforce, ai:sfWAi, activity:sfWActivity};
 function sfWidgetHtml(item, M){
   const w=SF_WIDGETS.find(x=>x.id===item.id); if(!w) return '';
   let body, head='';
