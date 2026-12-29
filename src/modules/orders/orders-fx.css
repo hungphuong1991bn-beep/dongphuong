@@ -6,3 +6,18 @@
 .dd-st-overdue,tr.is-overdue .dd-st-fx{--glow:rgba(220,38,38,.5);--sp:1.8s}
 @keyframes ddHalo{0%{box-shadow:0 0 0 0 var(--glow)}70%,100%{box-shadow:0 0 0 6px transparent}}
 @media(prefers-reduced-motion:reduce){.dd-st-fx{animation:none!important}}
+
+/* Trạng thái máy: chip có cột sóng, vệt sáng trên huy hiệu đang sản xuất */
+.dd-mc{display:flex;width:max-content;align-items:center;gap:6px;margin-top:5px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;color:#E6FBFF;background:linear-gradient(135deg,#0B2352,#123B7A);box-shadow:0 0 0 1px rgba(34,195,230,.45),0 4px 12px -4px rgba(34,195,230,.7)}
+.dd-mc i{display:flex;align-items:flex-end;gap:2px;height:11px}
+.dd-mc b{width:3px;height:100%;border-radius:1px;background:#3DEBB0;transform-origin:bottom}
+.dd-mc.stop{color:#FFF4DB;background:linear-gradient(135deg,#4A3208,#7A540E)}.dd-mc.stop b{background:#FFC24B;transform:scaleY(.35)}
+.dd-st-producing,.dd-st-paused{position:relative;overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .dd-mc.run b{animation:ddEq .7s ease-in-out infinite alternate}.dd-mc.run b:nth-child(2){animation-delay:-.45s}.dd-mc.run b:nth-child(3){animation-delay:-.2s}
+  .dd-st-producing::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-100%);animation:ddSheen 1.6s ease-in-out infinite;pointer-events:none}
+  .dd-st-paused{animation:ddBlink 1.4s ease-in-out infinite}
+}
+@keyframes ddEq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes ddSheen{60%,100%{transform:translateX(100%)}}
+@keyframes ddBlink{50%{opacity:.6}}

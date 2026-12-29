@@ -61,6 +61,7 @@ function goTab(tab){
   }
   if(tab!=='truyXuat' && typeof trStopScan==='function') trStopScan(); // tắt camera quét QR khi rời tab
   currentTab=tab;
+  dpSaveView();
   try{ document.body.dataset.tab=tab; }catch(e){} // dùng cho CSS riêng của từng tab (vd. nền navy Tổng quan)
   // Sidebar
   document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));
@@ -112,14 +113,19 @@ function goTab(tab){
 // ── Giữ nguyên tab khi app tải lại (cập nhật, F5). Chỉ khôi phục đúng tài khoản + vai trò ──
 const DP_VIEW_KEY='dp_view';
 function dpUserKey(){ return currentUser ? currentUser.id+'|'+currentUser.role : ''; }
-window.addEventListener('pagehide',()=>{
-  try{ if(currentUser) sessionStorage.setItem(DP_VIEW_KEY, JSON.stringify({u:dpUserKey(), t:currentTab})); }catch(e){}
-});
+function dpSaveView(){
+  try{ if(currentUser) localStorage.setItem(DP_VIEW_KEY, JSON.stringify({u:dpUserKey(), t:currentTab})); }catch(e){}
+}
 function dpRestoreView(){
   let v=null, done=false;
-  try{ v=JSON.parse(sessionStorage.getItem(DP_VIEW_KEY)); done=sessionStorage.getItem('dp_reloaded')==='1'; sessionStorage.removeItem('dp_reloaded'); }catch(e){}
+  try{ v=JSON.parse(localStorage.getItem(DP_VIEW_KEY)); done=sessionStorage.getItem('dp_reloaded')==='1'; sessionStorage.removeItem('dp_reloaded'); }catch(e){}
   goTab(v && v.u===dpUserKey() && v.t ? v.t : defaultTabFor());
-  if(done) showToast('Đã làm mới dữ liệu');
+  if(done) dpRefreshed();
+}
+
+function dpRefreshed(){
+  showToast('Đã làm mới dữ liệu');
+  const t=$('toast'); if(t) t.classList.add('dp-fresh');
 }
 
 function renderTab(tab){

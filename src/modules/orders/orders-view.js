@@ -397,7 +397,7 @@ function ddRow(o, stt){
     <td><span class="ord-dt-main">${fmtDate(o.createdAt)}</span>${o.createdAt?`<div class="ord-dt-sub">🕐 ${vnTimeHM(new Date(o.createdAt))}</div>`:''}</td>
     <td>${ddDueCellHTML(o)}</td>
     <td><span class="ord-pri"${tAttr(o.priority)} style="background:${pc}1a;color:${pc};border-color:${pc}55">🚩 ${o.priority||'—'}</span></td>
-    <td><span class="dd-status-pill dd-st-fx dd-st-${meta.key}"${tAttr(meta.label)} style="background:${meta.bg};color:${meta.color};border-color:${meta.border}">${meta.label}</span></td>
+    <td><span class="dd-status-pill dd-st-fx dd-st-${meta.key}"${tAttr(meta.label)} style="background:${meta.bg};color:${meta.color};border-color:${meta.border}">${meta.label}</span>${ddMachineChip(o)}</td>
     <td onclick="event.stopPropagation()" style="white-space:nowrap">
       <div class="dd-menu-wrap" style="display:inline-block"><button class="dd-act-btn icon-only" title="Thao tác" onclick="ddToggleMenu('${o.id}',event)">⋮</button></div>
     </td>
@@ -570,6 +570,14 @@ function renderDorDang(){
 // ── Thẻ đơn hàng cho giao diện MOBILE của tab "Đơn hàng" (xem renderDorDang) ──
 // Dùng lại nguyên dữ liệu/hàm đã có: ddCode, ddStatusMeta, ddOverdue, specStr...
 // chỉ đổi cách trình bày thành thẻ card giống ảnh mẫu, tối ưu cho màn hình hẹp.
+// Máy đang giữ đơn ở công đoạn hiện tại (chỉ khi đang chạy / tạm dừng)
+function ddMachineChip(o){
+  const k=ddStatusMeta(o).key; if(k!=='producing' && k!=='paused') return '';
+  const id=o.stage && o.machineAssign && o.machineAssign[o.stage]; if(!id) return '';
+  const m=MACHINES.find(x=>x.id===id);
+  return `<div class="dd-mc ${k==='paused'?'stop':'run'}"><i><b></b><b></b><b></b></i>${ddEsc(m?m.name:id)}</div>`;
+}
+
 function mocRightHTML(o, meta, overdue){
   if(overdue){
     const days = o.deliveryDate ? Math.max(1,Math.ceil((new Date(new Date().toDateString())-new Date(o.deliveryDate))/86400000)) : '';
@@ -582,7 +590,7 @@ function mocRightHTML(o, meta, overdue){
     const kgTotal = Number(o.kg)||0;
     const kgDone = Math.round(kgTotal*pct/100);
     return `<div class="moc-ring" style="--mp:${pct};--mc:${color}"><div class="moc-ring-inner">${pct}%</div></div>
-      <div class="moc-sub">${kgDone.toLocaleString('vi-VN')} / ${kgTotal.toLocaleString('vi-VN')} kg</div>`;
+      <div class="moc-sub">${kgDone.toLocaleString('vi-VN')} / ${kgTotal.toLocaleString('vi-VN')} kg</div>${ddMachineChip(o)}`;
   }
   // Chưa lập kế hoạch / đã lập kế hoạch (chờ sản xuất)
   let sub = '—';

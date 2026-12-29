@@ -118,7 +118,7 @@ function topbarRefreshClick(el){
   try{ renderTab(currentTab); } // vẽ lại đúng tab đang mở từ dữ liệu đã đồng bộ
   catch(e){ console.warn('[refresh]',e); showToast('Không làm mới được dữ liệu', true); return; }
   if(box) box.scrollTop=top;
-  showToast('Đã làm mới dữ liệu');
+  dpRefreshed();
 }
 
 // ── Bộ lọc chi tiết hợp nhất ở Topbar (thay cho nút riêng từng tab) ──

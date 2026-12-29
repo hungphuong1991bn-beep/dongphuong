@@ -55,3 +55,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)!important}
 
 /* Vuốt kéo xuống không tải lại cả trang khi đang thao tác */
 html,body,.main-wrap{overscroll-behavior-y:contain}
+
+/* Thông báo "Đã làm mới dữ liệu" */
+#toast.dp-fresh{align-items:center;gap:10px;overflow:hidden;color:#fff!important;background:linear-gradient(135deg,#0B2352,#10397A)!important;border:1px solid rgba(34,195,230,.6);border-radius:999px!important;padding:10px 20px 10px 12px!important;box-shadow:0 12px 32px -10px rgba(34,195,230,.75)!important;font-weight:700}
+#toast.dp-fresh.show{display:flex!important}
+#toast.dp-fresh::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--sf-cyan);color:#071A3E;font-weight:900}
+#toast.dp-fresh::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#22C3E6,#fff);transform-origin:left}
+@media (prefers-reduced-motion:no-preference){
+  #toast.dp-fresh.show::before{animation:dpPop .4s cubic-bezier(.34,1.56,.64,1)}
+  #toast.dp-fresh.show::after{animation:dpLine 2.8s linear forwards}
+}
+@keyframes dpPop{from{transform:scale(0) rotate(-90deg)}}
+@keyframes dpLine{to{transform:scaleX(0)}}
