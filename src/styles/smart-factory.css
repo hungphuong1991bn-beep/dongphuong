@@ -29,3 +29,26 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)!important}
 @media (min-width:1800px){body{font-size:16px}}
 @media (max-width:760px){.card{border-radius:var(--r)}}
 @media (prefers-reduced-motion:reduce){.btn,.sidebar .sb-item{transition:none}}
+
+/* Hiệu ứng công đoạn: nhịp nhanh hơn + vòng sáng quay. Chỉ transform/opacity; tự tắt khi máy bật giảm chuyển động. */
+@media (prefers-reduced-motion:no-preference){
+  .kh-node.st-active .kh-dot::before{animation-duration:1.3s}
+  .kh-link.is-flow .kh-rail::after{animation-duration:.9s}
+  .kh-prog:not(.is-full) .kh-bar-fill::after{animation-duration:1.3s}
+  .kh-node.st-done .kh-dot{animation-duration:.35s}
+  .kh-bar-fill{animation-duration:.45s;transition-duration:.4s}
+  .stage-step.st-active .stage-dot{animation-duration:1s}
+  .stage-step.st-done .stage-dot{animation-duration:.25s}
+  .stage-line{transition-duration:.2s}
+  .ovp-pipe.tone-run .ovp-track{animation-duration:.6s}
+
+  .kh-node.st-active .kh-dot::after,.stage-step.st-active .stage-dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+    background:conic-gradient(transparent 0 45%,var(--sf-cyan) 85%,#fff 96%,transparent);
+    -webkit-mask:radial-gradient(closest-side,transparent 80%,#000 82%);mask:radial-gradient(closest-side,transparent 80%,#000 82%);
+    animation:sfOrbit .9s linear infinite}
+  .stage-step.st-active .stage-dot{position:relative}
+  .kh-link.is-flow .kh-rail{box-shadow:0 0 8px rgba(34,195,230,.7)}
+  .sf-stage{transition:transform .14s ease-out,box-shadow .14s ease-out}
+  .sf-stage:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--sf-cyan),0 8px 22px -8px rgba(34,195,230,.7)}
+}
+@keyframes sfOrbit{to{transform:rotate(1turn)}}
