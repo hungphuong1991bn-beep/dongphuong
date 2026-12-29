@@ -203,6 +203,28 @@ function khResetFilters(){
   showToast('↺ Đã đặt lại bộ lọc');
 }
 
+// ── Gantt: phiên chạy THỰC TẾ + mốc hạn giao (21 ngày quanh hôm nay) ──
+let khGanttOpen=false;
+function khGanttHTML(list, now){
+  const DAY=86400000, t0=new Date(now); t0.setHours(0,0,0,0);
+  const from=t0.getTime()-10*DAY, span=21*DAY, pos=t=>(t-from)/span*100;
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const head=Array.from({length:21},(_,i)=>{const d=new Date(from+i*DAY); return `<i class="${i===10?'today':''}">${d.getDate()}/${d.getMonth()+1}</i>`;}).join('');
+  const rows=list.map(o=>{
+    const bars=rcSessions(o).filter(x=>x&&!x.legacy&&x.startAt).map(x=>{
+      const a=Math.max(Number(x.startAt),from), b=Math.min(x.endAt?Number(x.endAt):now, from+span);
+      if(!(b>a)) return '';
+      const m=(typeof MACHINES!=='undefined'?MACHINES:[]).find(y=>y.id===x.machineId);
+      return `<b class="${x.endAt?'':'live'}" style="left:${pos(a).toFixed(2)}%;width:${Math.max(.4,pos(b)-pos(a)).toFixed(2)}%" title="${esc((m?m.name:'Chưa rõ máy')+': '+new Date(Number(x.startAt)).toLocaleString('vi-VN')+' → '+(x.endAt?new Date(Number(x.endAt)).toLocaleString('vi-VN'):'đang chạy'))}"></b>`;
+    }).join('');
+    const d=o.deliveryDate?new Date(o.deliveryDate).setHours(23,59,59,0):NaN;
+    const due=d>=from&&d<from+span?`<u style="left:${pos(d).toFixed(2)}%" title="Hạn giao"></u>`:'';
+    const note=bars?'':'<em>Không có phiên chạy trong khoảng này</em>';
+    return `<button type="button" class="kh-g-row" onclick="khViewDetail('${esc(o.id)}')"><span>${esc(o.customer||'—')} <small>${esc(o.po||'')}</small></span><span class="kh-g-track">${note}${bars}${due}</span></button>`;
+  }).join('');
+  return `<details class="kh-gantt" ${khGanttOpen?'open':''} ontoggle="khGanttOpen=this.open"><summary>Biểu đồ Gantt tiến độ thực tế</summary><div class="kh-g-scroll"><div class="kh-g-row kh-g-head"><span>Đơn hàng</span><span class="kh-g-track">${head}</span></div>${rows}</div><p>Thanh xanh: thời gian chạy đã ghi. Vạch đỏ: hạn giao.</p></details>`;
+}
+
 function renderKeHoach(){
   // #khSearch giờ luôn là input ẩn (xem usBarHTML) — bỏ đọc lại giá trị DOM
   // cũ đè lên khSearchQ, lý do xem chú thích tương tự ở đầu renderDorDang().
@@ -330,7 +352,7 @@ function renderKeHoach(){
 
     ${!list.length
       ? `<div class="ord-empty">${isFiltered?'🔍 Không tìm thấy kế hoạch phù hợp':'📋 Chưa có kế hoạch sản xuất nào'}</div>`
-      : `<div class="kh-page"><div class="kh-plan-grid">${list.map((o,i)=>khPlanCard(o,i+1)).join('')}</div></div>`}
+      : `<div class="kh-page">${khGanttHTML(list, Date.now())}<div class="kh-plan-grid">${list.map((o,i)=>khPlanCard(o,i+1)).join('')}</div></div>`}
   `;
   usAttachSearchInput(document.getElementById('khSearch'), v=>khSearchQ=v, renderKeHoach, hadFocus, caretPos);
 }

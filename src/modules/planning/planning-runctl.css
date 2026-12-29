@@ -56,3 +56,16 @@
 .kh-plan-actions.rc-wrap{flex-wrap:wrap}
 .kh-plan-actions.rc-wrap .kh-abtn{flex:1 1 104px;min-width:0}
 .kh-plan-actions.rc-wrap .kh-abtn .kh-abtn-txt{overflow:visible;text-overflow:clip}
+
+/* Gantt tiến độ thực tế */
+.kh-gantt{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.kh-gantt summary{cursor:pointer;font-weight:700}.kh-gantt p{font-size:12px;color:var(--text3);margin-top:6px}
+.kh-g-scroll{overflow:auto;max-height:420px;margin-top:8px}
+.kh-g-row{display:grid;grid-template-columns:180px minmax(760px,1fr);width:100%;min-width:940px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--border);cursor:pointer}
+.kh-g-row>span:first-child{position:sticky;left:0;z-index:1;background:var(--card);padding:6px 8px 6px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kh-g-track{position:relative;min-height:30px}
+.kh-g-track b{position:absolute;top:9px;height:12px;border-radius:3px;background:#1459C7}.kh-g-track b.live{background:#0FA8CC}
+.kh-g-track u{position:absolute;top:3px;bottom:3px;width:2px;background:#DC2626}
+.kh-g-track em{font-size:11px;color:var(--text4);line-height:30px;padding-left:4px}
+.kh-g-head{cursor:default;position:sticky;top:0;z-index:2;background:var(--card);font-size:11px}
+.kh-g-head .kh-g-track{display:grid;grid-template-columns:repeat(21,1fr)}.kh-g-head i{font-style:normal;text-align:center;line-height:30px}.kh-g-head i.today{background:#E0F4F8;font-weight:700}

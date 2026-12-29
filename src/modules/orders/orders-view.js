@@ -197,6 +197,17 @@ function ddEditRow(id, ev){
 }
 
 // ── Xem chi tiết đơn (chỉ thông tin quản lý, không có tiến độ SX) ──
+function ddEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Máy đã phân cho từng công đoạn (chỉ đọc; phân máy vẫn làm ở Kế hoạch SX)
+function ddAssignHTML(o){
+  const rows=Object.entries(o.machineAssign||{}).filter(e=>e[1]).map(([stage,id])=>{
+    const m=MACHINES.find(x=>x.id===id);
+    const label=(typeof STAGE_LABEL!=='undefined'&&STAGE_LABEL[stage])||stage;
+    return `<div><b>${ddEsc(label)}:</b> ${ddEsc(m?m.name:id)}</div>`;
+  }).join('');
+  return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><b>Phân máy theo công đoạn</b>${rows||'<div style="color:var(--text3)">Chưa phân máy. Bấm nút lập kế hoạch để phân.</div>'}</div>`;
+}
+
 function ddViewDetail(id){
   const o=DB.orders.find(x=>x.id===id); if(!o) return;
   if(ddIsNew(o)){ o.viewedNewAt=Date.now(); saveOrders(); updateBadges(); }
@@ -224,19 +235,19 @@ function ddViewDetail(id){
       <span class="dd-status-pill dd-st-fx dd-st-${meta.key}" style="background:${meta.bg};color:${meta.color};border-color:${meta.border}">${meta.label}</span>
       ${ddIsNew(o)?'<span class="dd-new-pill">MỚI</span>':''}
       ${overdue?'<span class="dd-status-pill dd-st-fx dd-st-overdue" style="background:#fee2e2;color:#dc2626;border-color:#fca5a5">⚠️ Quá hạn giao</span>':''}
-      ${o.priority?`<span class="dd-status-pill" style="background:var(--purple-l);color:var(--purple-m);border-color:transparent">⭐ ${o.priority}</span>`:''}
+      ${o.priority?`<span class="dd-status-pill" style="background:var(--purple-l);color:var(--purple-m);border-color:transparent">⭐ ${ddEsc(o.priority)}</span>`:''}
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-bottom:4px">
       <div><b>Mã đơn:</b> ${ddCode(o)}</div>
-      <div><b>Khách hàng:</b> ${o.customer||'—'}</div>
-      ${o.po?`<div><b>Số PO:</b> ${o.po}</div>`:''}
+      <div><b>Khách hàng:</b> ${ddEsc(o.customer||'—')}</div>
+      ${o.po?`<div><b>Số PO:</b> ${ddEsc(o.po)}</div>`:''}
       <div><b>Người phụ trách:</b> ${ddOwner(o)}</div>
     </div>
 
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
       <div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">📦 Sản phẩm</div>
-      <div><b>Loại:</b> ${o.type||'—'}</div>
+      <div><b>Loại:</b> ${ddEsc(o.type||'—')}</div>
       <div><b>Nguyên liệu:</b> ${ddMaterialLabel(o.material)}</div>
       <div><b>Quy cách:</b> ${specStr(o)}</div>
       <div><b>Số lượng kế hoạch:</b> ${qtyLabel(o)}${o.kg?' · ⚖️ '+o.kg+'kg':''}</div>
@@ -255,6 +266,8 @@ function ddViewDetail(id){
       ${renderStageTracker(o, false)}
     </div>` : ''}
 
+    ${ddAssignHTML(o)}
+
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
       <div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">🗓 Mốc thời gian</div>
       <div><b>Ngày đặt đơn:</b> ${fmtDateTime(o.createdAt)}</div>
@@ -264,9 +277,9 @@ function ddViewDetail(id){
       ${(s==='paused')?`<div><b>Tạm dừng:</b> từ ${fmtDateTime(o.pausedAt)} · đã chạy ${rcFmtDur(rcRunMs(o))}</div>`:''}
     </div>
 
-    ${o.address?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><b>📍 Địa chỉ giao:</b> ${o.address}</div>`:''}
-    ${o.progressNote?`<div style="margin-top:8px;padding:8px 10px;background:var(--card2,#f5f6f8);border-left:3px solid var(--border);border-radius:0 8px 8px 0;line-height:1.5"><b>🛠 Ghi chú tiến độ SX:</b> ${o.progressNote}</div>`:''}
-    ${o.note?`<div style="margin-top:8px;padding:8px 10px;background:var(--amber-l);border-left:3px solid var(--amber-m);border-radius:0 8px 8px 0;line-height:1.5"><b>📝 Ghi chú:</b> ${o.note}</div>`:''}
+    ${o.address?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)"><b>📍 Địa chỉ giao:</b> ${ddEsc(o.address)}</div>`:''}
+    ${o.progressNote?`<div style="margin-top:8px;padding:8px 10px;background:var(--card2,#f5f6f8);border-left:3px solid var(--border);border-radius:0 8px 8px 0;line-height:1.5"><b>🛠 Ghi chú tiến độ SX:</b> ${ddEsc(o.progressNote)}</div>`:''}
+    ${o.note?`<div style="margin-top:8px;padding:8px 10px;background:var(--amber-l);border-left:3px solid var(--amber-m);border-radius:0 8px 8px 0;line-height:1.5"><b>📝 Ghi chú:</b> ${ddEsc(o.note)}</div>`:''}
 
     ${orderLog.length ? `
     <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border)">
@@ -277,13 +290,13 @@ function ddViewDetail(id){
         return `<div class="act-row">
           <div class="act-icon-wrap">${ACT_ICO[l.action]||'📌'}</div>
           <div class="act-body">
-            <div class="act-main">${l.action}</div>
-            ${l.detail?`<div class="act-detail">${l.detail}</div>`:''}
+            <div class="act-main">${ddEsc(l.action)}</div>
+            ${l.detail?`<div class="act-detail">${ddEsc(l.detail)}</div>`:''}
             ${(bTxt||aTxt)?`<div style="margin-top:4px;display:flex;flex-direction:column;gap:3px">
-              ${bTxt?`<div style="font-size:11px;background:var(--amber-l);padding:3px 8px;border-radius:5px;border-left:2px solid var(--amber-m);color:var(--amber)">← ${bTxt}</div>`:''}
-              ${aTxt?`<div style="font-size:11px;background:var(--green-l);padding:3px 8px;border-radius:5px;border-left:2px solid var(--green-m);color:var(--green-m)">→ ${aTxt}</div>`:''}
+              ${bTxt?`<div style="font-size:11px;background:var(--amber-l);padding:3px 8px;border-radius:5px;border-left:2px solid var(--amber-m);color:var(--amber)">← ${ddEsc(bTxt)}</div>`:''}
+              ${aTxt?`<div style="font-size:11px;background:var(--green-l);padding:3px 8px;border-radius:5px;border-left:2px solid var(--green-m);color:var(--green-m)">→ ${ddEsc(aTxt)}</div>`:''}
             </div>`:''}
-            <div class="act-meta" style="margin-top:3px">👤 <b>${l.user}</b> · 🕐 ${t}</div>
+            <div class="act-meta" style="margin-top:3px">👤 <b>${ddEsc(l.user)}</b> · 🕐 ${t}</div>
           </div>
         </div>`;
       }).join('')}
