@@ -57,3 +57,13 @@
 .stg-card .ver-card{padding:14px 16px}
 @media (max-width:900px){.stg-grid{grid-template-columns:1fr}}
 @media (max-width:520px){.stg-hero{padding:16px;gap:12px}.stg-hero .profile-avatar{width:54px;height:54px}}
+
+.stg-nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.stg-nav button{flex:none;padding:7px 14px;border:0;border-radius:8px;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer}
+.stg-nav button:hover{background:#0B2352;color:#fff}
+.stg-card{scroll-margin-top:64px}
+.stg-stat{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.stg-stat div{padding:10px 16px;border-bottom:1px solid var(--border);min-width:0}.stg-stat dt{font-size:11.5px;color:var(--text3)}.stg-stat dd{font-size:14px;font-weight:700}
+.stg-stat dd.ok{color:var(--green)}.stg-stat dd.bad{color:var(--red)}
+.stg-search{display:block;width:calc(100% - 32px);margin:0 16px 8px;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font:inherit}
+.dp-nofx *,.dp-nofx *::before,.dp-nofx *::after{animation:none!important;transition:none!important}
