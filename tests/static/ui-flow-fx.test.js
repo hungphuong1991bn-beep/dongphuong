@@ -14,15 +14,14 @@ vm.runInContext(R('dashboard/dashboard-view.js').replace(/^const /gm,'var '),ctx
 
 // ── Kế hoạch SX: luồng công đoạn ──
 const run=vm.runInContext("khStageFlow({id:'A1',status:'running',stage:'rut'},true)",ctx);
-assert.strictEqual((run.match(/kh-link is-flow/g)||[]).length,1,'chỉ 1 đoạn nối có hạt sáng (đoạn sau công đoạn đang chạy)');
-assert.strictEqual((run.match(/class="kh-spark"/g)||[]).length,2,'2 hạt lệch pha, không dày đặc');
-assert(/<span class="kh-lane"[^>]*><i class="kh-spark"><\/i><i class="kh-spark"><\/i><\/span>/.test(run),'hạt nằm trong lane (không tràn)');
+assert.strictEqual((run.match(/kh-link is-flow/g)||[]).length,1,'chỉ 1 đoạn nối đang chảy (đoạn sau công đoạn đang chạy)');
+assert(!/kh-spark|kh-lane/.test(run),'không còn hạt sáng');
 assert(/requestSetStage\('A1','dun'\)/.test(run)&&/requestSetStage\('A1','cat'\)/.test(run),'giữ nguyên thao tác đổi công đoạn');
 assert((run.match(/st-done/g)||[]).length===1&&(run.match(/st-active/g)||[]).length===1,'trạng thái xong/đang/chờ không đổi');
 const pend=vm.runInContext("khStageFlow({id:'A2',status:'pending'},true)",ctx);
-assert(!/kh-spark/.test(pend)&&!/st-active/.test(pend)&&!/st-done/.test(pend),'đơn chờ: không hạt sáng, không giả đang chạy');
+assert(!/is-flow/.test(pend)&&!/st-active/.test(pend)&&!/st-done/.test(pend),'đơn chờ: không dòng chảy, không giả đang chạy');
 const done=vm.runInContext("khStageFlow({id:'A3',status:'done'},true)",ctx);
-assert(!/kh-spark/.test(done)&&!/st-active/.test(done)&&!/onclick/.test(done),'đơn xong: không hạt sáng, không bấm đổi công đoạn');
+assert(!/is-flow/.test(done)&&!/st-active/.test(done)&&!/onclick/.test(done),'đơn xong: không dòng chảy, không bấm đổi công đoạn');
 // ── Thanh tiến độ ──
 let p=vm.runInContext("khProgressFx({id:'A1',status:'running',qty:100,doneQty:30})",ctx);
 assert(/width:30%;--from:0%/.test(p)&&/<b>30<\/b>/.test(p)&&/<em>30%<\/em>/.test(p),'lần đầu chạy từ 0 → giá trị thật');

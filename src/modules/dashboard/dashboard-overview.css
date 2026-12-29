@@ -376,3 +376,16 @@
   .ovp-p2{display:none}
   .ovp-node:hover{transform:none}
 }
+
+/* Đường dẫn công đoạn: bỏ hạt sáng, thay bằng dải màu chảy liền mạch */
+.ovp-lane{display:none}
+.ovp-track{height:4px;border-radius:4px}
+.ovp-track::before{display:none}
+.ovp-pipe.tone-run .ovp-track{background:linear-gradient(90deg,#93C5FD,#2563EB,#93C5FD) 0 0/48px 100%;animation:ovpStream 1.4s linear infinite}
+@keyframes ovpStream{to{background-position:48px 0}}
+@container (max-width:800px){
+  .ovp-track{width:4px}
+  .ovp-pipe.tone-run .ovp-track{background:linear-gradient(180deg,#93C5FD,#2563EB,#93C5FD) 0 0/100% 48px;animation-name:ovpStreamY}
+}
+@keyframes ovpStreamY{to{background-position:0 48px}}
+@media(prefers-reduced-motion:reduce){.ovp-pipe .ovp-track{animation:none!important}}

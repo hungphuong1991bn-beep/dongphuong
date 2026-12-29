@@ -3,7 +3,7 @@
 // Không đụng renderStageTracker/renderProgressBar gốc nên tab Đơn hàng không bị ảnh hưởng.
 
 // Luồng công đoạn Đùn → Rút → Đánh bóng → Cắt.
-// Đoạn nối của công đoạn ĐANG CHẠY có hạt sáng chạy sang công đoạn kế tiếp;
+// Đoạn nối của công đoạn ĐANG CHẠY có dải màu chảy sang công đoạn kế tiếp;
 // đoạn đã qua = xanh lá liền mạch; đoạn chưa tới = nét đứt mờ.
 function khStageFlow(o, clickable){
   const s = o.status==='cutting' ? 'running' : o.status;
@@ -14,7 +14,7 @@ function khStageFlow(o, clickable){
   </div>`;
   const curIdx = STAGES.findIndex(x=>x.key===o.stage);
   const act = s==='done' ? STAGES.length : (curIdx<0 ? 0 : curIdx);
-  const isPaused = s==='paused'; // v2.14: tạm dừng → không còn hạt sáng chạy, đánh dấu công đoạn đang dừng
+  const isPaused = s==='paused'; // v2.14: tạm dừng → không còn dải màu chảy, đánh dấu công đoạn đang dừng
   const pct = Math.round(act/STAGES.length*100);
   const canClick = clickable && s!=='done' && !isPaused;
   const cur = STAGES[act];
@@ -27,7 +27,7 @@ function khStageFlow(o, clickable){
       const state = i<act ? 'st-done' : (i===act && s!=='done' ? 'st-active' : 'st-todo');
       // Đoạn nối i-1 → i: đang chảy nếu công đoạn i-1 là công đoạn hiện tại
       const link = !i ? '' : (i-1===act && s!=='done' && !isPaused
-        ? `<div class="kh-link is-flow"><span class="kh-rail"></span><span class="kh-lane" aria-hidden="true"><i class="kh-spark"></i><i class="kh-spark"></i></span></div>`
+        ? `<div class="kh-link is-flow"><span class="kh-rail"></span></div>`
         : `<div class="kh-link ${i<=act?'is-done':'is-todo'}"><span class="kh-rail"></span></div>`);
       return `${link}<div class="kh-node ${state}" data-clickable="${canClick?1:0}" ${canClick?`onclick="event.stopPropagation();requestSetStage('${o.id}','${st.key}')"`:''} title="${st.label}">
         <div class="kh-dot">${state==='st-done'?'✓':st.icon}</div><div class="kh-name">${st.label}</div></div>`;
