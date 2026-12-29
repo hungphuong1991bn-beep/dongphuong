@@ -114,9 +114,11 @@ function setSyncDot(state){
 // đúng dữ liệu của tab đang mở, tránh phải tự cuộn xuống tìm nút riêng.
 function topbarRefreshClick(el){
   // Nút ĐỒNG BỘ duy nhất của Global Header (desktop: chỉ báo đồng bộ; mobile: nút ⟳). Chỉ đọc, không ghi Firebase.
-  if(currentTab==='dashboard' && typeof renderDashboard==='function') renderDashboard();
-  else if(typeof renderTab==='function'){ try{ renderTab(currentTab); }catch(e){ console.warn('[refresh]',e); } } // vẽ lại từ dữ liệu đã đồng bộ
-  if(el && el.setAttribute){ el.setAttribute('data-spin','1'); clearTimeout(el._spinT); el._spinT=setTimeout(()=>el.removeAttribute('data-spin'),700); } // dùng attribute: setSyncDot() ghi đè className nên class sẽ bị mất
+  const box=document.querySelector('.main-wrap'), top=box?box.scrollTop:0;
+  try{ renderTab(currentTab); } // vẽ lại đúng tab đang mở từ dữ liệu đã đồng bộ
+  catch(e){ console.warn('[refresh]',e); showToast('Không làm mới được dữ liệu', true); return; }
+  if(box) box.scrollTop=top;
+  showToast('Đã làm mới dữ liệu');
 }
 
 // ── Bộ lọc chi tiết hợp nhất ở Topbar (thay cho nút riêng từng tab) ──

@@ -37,6 +37,7 @@ function safeReload(force){
   const isTyping  = focused&&(focused.tagName==='INPUT'||focused.tagName==='TEXTAREA'||focused.tagName==='SELECT');
   if(force||(!modalOpen&&!isTyping)){
     _reloading=true;
+    try{ sessionStorage.setItem('dp_reloaded','1'); }catch(e){}
     window.location.reload();
   } else {
     // Đang gõ → đợi 30s rồi thử lại

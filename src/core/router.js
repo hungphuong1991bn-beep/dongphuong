@@ -109,6 +109,19 @@ function goTab(tab){
 // ════════════════════════════════════════════════════════════
 // RENDER
 // ════════════════════════════════════════════════════════════
+// ── Giữ nguyên tab khi app tải lại (cập nhật, F5). Chỉ khôi phục đúng tài khoản + vai trò ──
+const DP_VIEW_KEY='dp_view';
+function dpUserKey(){ return currentUser ? currentUser.id+'|'+currentUser.role : ''; }
+window.addEventListener('pagehide',()=>{
+  try{ if(currentUser) sessionStorage.setItem(DP_VIEW_KEY, JSON.stringify({u:dpUserKey(), t:currentTab})); }catch(e){}
+});
+function dpRestoreView(){
+  let v=null, done=false;
+  try{ v=JSON.parse(sessionStorage.getItem(DP_VIEW_KEY)); done=sessionStorage.getItem('dp_reloaded')==='1'; sessionStorage.removeItem('dp_reloaded'); }catch(e){}
+  goTab(v && v.u===dpUserKey() && v.t ? v.t : defaultTabFor());
+  if(done) showToast('Đã làm mới dữ liệu');
+}
+
 function renderTab(tab){
   const fns={controlPlan:renderControlPlan,dashboard:renderDashboard,dorDang:renderDorDang,keHoach:renderKeHoach,dieuHanh:renderDieuHanh,hoanThanh:renderHoanThanh,khachHang:renderKhachHang,nhanSu:renderNhanSu,chamCong:renderChamCong,baoTriMay:renderBaoTriMay,khuon:renderKhuon,checkSheet:renderCheckSheet,lichLamViec:renderLichLamViec,nhatKy:renderNhatKy,settings:renderSettings,qrCode:renderQR,soLieu:renderSoLieu,truyXuat:renderTraceTab,bcSanLuong:renderBaoCaoSL};
   if(fns[tab]) fns[tab]();

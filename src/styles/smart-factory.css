@@ -52,3 +52,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)!important}
   .sf-stage:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--sf-cyan),0 8px 22px -8px rgba(34,195,230,.7)}
 }
 @keyframes sfOrbit{to{transform:rotate(1turn)}}
+
+/* Vuốt kéo xuống không tải lại cả trang khi đang thao tác */
+html,body,.main-wrap{overscroll-behavior-y:contain}

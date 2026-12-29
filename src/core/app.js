@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(wb) wb.style.display=isAdmin()?'flex':'none';
       aiCacheLoad(); updateAiBubble();
       applyRoleNav();
-      goTab(defaultTabFor());
+      dpRestoreView();
     } else {
       localStorage.removeItem('sx_session_uid');
     }
