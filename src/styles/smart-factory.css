@@ -163,3 +163,9 @@ body .dh-wrap.dh2 .dh-card .dh-card-flag{background:#C8102E!important;color:#fff
 /* Ưu tiên trong bảng nền tối (màu gốc đặt trực tiếp trên thẻ nên cần !important) */
 body .dh-wrap.dh2 .dh4-row .dh4-pri{display:inline-block;color:#fff!important;background:#BE123C;border-radius:5px;padding:1px 7px}
 body .dh-wrap.dh2 .dh4-row .dh4-tag-bo{background:#C2410C;color:#fff}
+
+/* ── Bóng đổ nhẹ cho thanh điều hướng và menu bên ── */
+body .topbar{z-index:30;background:linear-gradient(180deg,#FFFFFF,#F7FAFF)!important;border-bottom:1px solid rgba(34,195,230,.45)!important;box-shadow:0 1px 2px rgba(11,35,82,.06),0 8px 20px -10px rgba(11,35,82,.28)!important}
+body .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,#1459C7,#22C3E6 45%,transparent)}
+body .sidebar{box-shadow:4px 0 8px -2px rgba(6,15,36,.22),12px 0 28px -12px rgba(6,15,36,.38),inset -1px 0 0 rgba(148,197,255,.16)!important}
+body .bottom-nav{box-shadow:0 -1px 2px rgba(11,35,82,.06),0 -10px 24px -12px rgba(11,35,82,.3)}
