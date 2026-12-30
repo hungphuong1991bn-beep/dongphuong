@@ -50,6 +50,8 @@ function toggleAccountDropdown(e){
   if(e){ e.preventDefault(); e.stopPropagation(); }
   const dd=$('accDropdown'); if(!dd) return;
   if(_accDropdownOpen){ closeAccountDropdown(); return; }
+  // Đưa ra body: nằm trong header (có backdrop-filter) thì toạ độ fixed bị lệch thêm bề rộng menu bên
+  if(dd.parentElement!==document.body) document.body.appendChild(dd);
   dd.innerHTML = buildAccountDropdownHTML();
   dd.classList.add('open');
   _accDropdownOpen=true;

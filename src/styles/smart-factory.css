@@ -169,3 +169,10 @@ body .topbar{z-index:30;background:linear-gradient(180deg,#FFFFFF,#F7FAFF)!impor
 body .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,#1459C7,#22C3E6 45%,transparent)}
 body .sidebar{box-shadow:4px 0 8px -2px rgba(6,15,36,.22),12px 0 28px -12px rgba(6,15,36,.38),inset -1px 0 0 rgba(148,197,255,.16)!important}
 body .bottom-nav{box-shadow:0 -1px 2px rgba(11,35,82,.06),0 -10px 24px -12px rgba(11,35,82,.3)}
+
+/* Chân menu bên: thông tin phiên bản */
+body .sidebar .sb-footer{flex:none;padding:10px 14px;border-top:1px solid rgba(148,197,255,.16)}
+.sb-ver{padding:8px 11px;border-radius:10px;background:rgba(148,197,255,.09);color:#AFC6EA;line-height:1.45}
+.sb-ver div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;font-size:11px}.sb-ver b{color:#fff;font-size:12px}
+.sb-ver small{display:block;font-size:11px;overflow-wrap:anywhere}
+@media (min-width:761px){body.sb-collapsed .sb-footer{display:none}}

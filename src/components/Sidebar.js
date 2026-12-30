@@ -101,10 +101,11 @@ document.write(`  <!-- Sidebar Overlay -->
       </button>
     </div>
     <div class="sb-footer">
-      <button class="sb-logout" onclick="doLogout()">
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-        Đăng xuất
-      </button>
+      <div class="sb-ver">
+        <div><b id="sbVerNo">Phiên bản ${APP_VERSION}</b><span id="sbVerDate"></span></div>
+        <small>Phát triển: ${APP_DEVELOPER}</small>
+        <small>${APP_DEVELOPER_UNIT}</small>
+      </div>
     </div>
   </div>`);
 
@@ -169,3 +170,12 @@ function updateKhuonBadge(){
   const b = $('sbKhuonBadge');
   if(b){ b.style.display = n>0?'inline-block':'none'; b.textContent = n>9?'9+':n; }
 }
+
+// Số bản và ngày phát hành thật lấy từ version.json; lỗi/offline thì giữ số dự phòng
+window.addEventListener('load', async ()=>{
+  try{
+    const v=await (await fetch('version.json?_='+Date.now(),{cache:'no-store'})).json();
+    if(v.version) $('sbVerNo').textContent='Phiên bản '+v.version;
+    if(v.updatedAt) $('sbVerDate').textContent=new Date(v.updatedAt).toLocaleDateString('vi-VN');
+  }catch(e){}
+});
