@@ -86,3 +86,51 @@ html,body,.main-wrap{overscroll-behavior-y:contain}
 .lg-card summary{cursor:pointer;color:var(--brand);font-size:12.5px;font-weight:600;margin-top:4px}
 .lg-card table{width:100%;border-collapse:collapse;font-size:12px;margin-top:5px}.lg-card td,.lg-card th{border:1px solid var(--border);padding:4px 8px;text-align:left;vertical-align:top}
 @media (max-width:560px){.lg-item{grid-template-columns:1fr;gap:0}.lg-item time{text-align:left;padding:6px 0 0 16px}.lg-who{margin-left:0}}
+
+/* ── Bảng màu trạng thái mới ── */
+:root{--green:#047857;--green-l:#E7F8F1;--amber:#B45309;--amber-l:#FEF5E1;--red:#BE123C;--red-l:#FFEBEF}
+.dd-st-producing{color:#04603F!important;background:linear-gradient(135deg,#D9FBEB,#B7F0D9)!important;border-color:#5FD3A6!important}
+.dd-st-paused{color:#8A4B06!important;background:linear-gradient(135deg,#FFF3D1,#FFE3A6)!important;border-color:#F4BF4F!important}
+
+/* ── Điều hành SX: màu đặc, tương phản cao, không cắt chữ ── */
+body .dh-wrap.dh2 .dh-card.st-run{--dh-accent:#10B981}
+body .dh-wrap.dh2 .dh-card.st-wait{--dh-accent:#FBBF24}
+body .dh-wrap.dh2 .dh-card.st-maint{--dh-accent:#8B5CF6}
+body .dh-wrap.dh2 .dh-card .dh-status-chip{color:#04122B;font-weight:900;text-shadow:none;white-space:normal}
+body .dh-wrap.dh2 .dh-card.st-maint .dh-status-chip,body .dh-wrap.dh2 .dh-card.st-fault .dh-status-chip{color:#fff}
+body .dh-wrap.dh2 .dh4-row .dh4-badge{max-width:100%;min-width:0;white-space:normal;overflow-wrap:normal;line-height:1.25;border-radius:8px;border:0;opacity:1;text-shadow:none;filter:none;font-weight:900;color:#04122B}
+body .dh-wrap.dh2 .dh4-row .dh4-b-run{background:linear-gradient(135deg,#6EE7B7,#34D399)}
+body .dh-wrap.dh2 .dh4-row .dh4-b-soon,body .dh-wrap.dh2 .dh4-row .dh4-b-wait{background:linear-gradient(135deg,#FDE68A,#FBBF24)}
+body .dh-wrap.dh2 .dh4-row .dh4-b-done,body .dh-wrap.dh2 .dh4-row .dh4-b-ready{background:linear-gradient(135deg,#BAE6FD,#38BDF8)}
+body .dh-wrap.dh2 .dh4-row .dh4-b-maint{background:#7C3AED;color:#fff}
+/* TRỄ: nền đỏ đặc + viền trắng để tách khỏi khung cảnh báo */
+body .dh-wrap.dh2 .dh4-row .dh4-b-late{background:#E11D48;color:#fff;box-shadow:0 0 0 2px #fff}
+body .dh-wrap.dh2 .dh-card.dh-card-overdue{box-shadow:0 0 0 2px #FB7185,0 8px 18px rgba(0,0,10,.3)}
+body .dh-wrap .dh2-alert-row{color:#FFF7E0;background:#6B4A0E;border-color:#FBBF24;text-shadow:none;opacity:1}
+body .dh-wrap .dh2-alert-row.danger{color:#fff;background:#8F1734;border-color:#FB7185}
+body .dh-wrap .dh2-alert-row.ok{color:#E8FFF5;background:#0B5A43;border-color:#34D399}
+body .dh-wrap .dh2-alert-row,body .dh-wrap .dh2-alert-row *{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+body .dh-wrap .dh2-alert-list{overflow-y:auto}
+/* Cột trạng thái và mã máy đủ rộng, chữ tự xuống dòng */
+body .dh-wrap.dh2 .dh4-otbl{--g:2.2em minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.95fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(5.8em,1.25fr) 86px}
+body .dh-wrap.dh2.dh-tv .dh4-otbl{--g:2.2em minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.95fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(5.8em,1.25fr)}
+body .dh-wrap.dh2 .dh4-row .dh4-chip{white-space:normal;overflow:visible;text-overflow:clip}
+
+@media (prefers-reduced-motion:no-preference){
+  body .dh-wrap.dh2 .dh4-row .dh4-b-late{animation:sfRing 1.3s ease-out infinite!important}
+  body .dh-wrap.dh2 .dh4-body>.dh4-row{transition:background .15s,box-shadow .15s}
+  body .dh-wrap.dh2 .dh4-body>.dh4-row:hover{background:rgba(56,189,248,.14);box-shadow:inset 3px 0 0 #38BDF8}
+  body .dh-wrap.dh2:not(.dh-tv) .dh-card{transition:transform .16s ease-out,filter .16s}
+  body .dh-wrap.dh2:not(.dh-tv) .dh-card:hover{transform:translateY(-3px);filter:brightness(1.07)}
+}
+@keyframes sfRing{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(251,113,133,.9)}100%{box-shadow:0 0 0 2px #fff,0 0 0 9px rgba(251,113,133,0)}}
+
+/* Bảng Đơn hàng: hiện đủ trạng thái, tên máy, quy cách (cột tự giãn, thiếu chỗ thì cuộn ngang) */
+body #ddTable :is(.dd-status-pill,.spec-chip,.ord-pri,.dd-mc){max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap}
+body #ddTable .dd-mc{margin-left:auto;margin-right:auto}
+body #ddTable td:has(.dd-status-pill,.spec-chip){max-width:none;overflow:visible;white-space:nowrap}
+body #ddTable :is(th,td){padding-left:8px;padding-right:8px}
+.sidebar .sb-nav{overflow-x:hidden}
+/* Cột theo nội dung thay vì khóa theo % (nguyên nhân ô bị cắt/đè nhau) */
+@media (min-width:761px){body #ddTable{table-layout:auto}}
+body #ddTable .dd-status-pill{overflow:hidden}
