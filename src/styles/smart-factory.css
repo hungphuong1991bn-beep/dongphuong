@@ -134,3 +134,25 @@ body #ddTable :is(th,td){padding-left:8px;padding-right:8px}
 /* Cột theo nội dung thay vì khóa theo % (nguyên nhân ô bị cắt/đè nhau) */
 @media (min-width:761px){body #ddTable{table-layout:auto}}
 body #ddTable .dd-status-pill{overflow:hidden}
+
+/* ── Menu bên: nền nhiều lớp, bóng đổ, hiệu ứng rê chuột ── */
+body .sidebar{background:radial-gradient(130% 45% at 0 0,rgba(56,189,248,.28),transparent 70%),radial-gradient(120% 40% at 100% 100%,rgba(99,102,241,.25),transparent 70%),linear-gradient(175deg,#10244A,#0A1833 55%,#060F24)!important;box-shadow:6px 0 24px -8px rgba(6,15,36,.45),inset -1px 0 0 rgba(148,197,255,.14)!important}
+body .sidebar .sb-item{position:relative}
+body .sidebar .sb-item.active{background:linear-gradient(90deg,rgba(56,189,248,.34),rgba(56,189,248,.08))!important;box-shadow:inset 3px 0 0 #38BDF8,0 8px 18px -10px rgba(56,189,248,.8)}
+@media (hover:hover){
+  body .sidebar .sb-item{transition:transform .16s ease-out,background .16s,box-shadow .16s}
+  body .sidebar .sb-item:not(.active):hover{transform:translateX(3px);color:#fff!important;background:linear-gradient(90deg,rgba(148,197,255,.18),rgba(148,197,255,.04))!important;box-shadow:inset 2px 0 0 #7DD3FC,0 8px 16px -10px rgba(0,0,0,.8)}
+  body .sidebar .sb-item svg{transition:transform .16s,filter .16s}
+  body .sidebar .sb-item:hover svg{transform:scale(1.12);filter:drop-shadow(0 0 6px rgba(125,211,252,.9))}
+}
+
+/* ── Nền Điều hành SX: than xanh, quầng sáng và lưới kỹ thuật mảnh ── */
+body .dh-wrap.dh2{background:
+  radial-gradient(60% 45% at 8% 0,rgba(56,189,248,.20),transparent 70%),
+  radial-gradient(55% 45% at 100% 8%,rgba(129,140,248,.18),transparent 70%),
+  radial-gradient(70% 50% at 50% 110%,rgba(16,185,129,.12),transparent 70%),
+  linear-gradient(rgba(148,197,255,.045) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(90deg,rgba(148,197,255,.045) 1px,transparent 1px) 0 0/32px 32px,
+  linear-gradient(165deg,#0C1A33,#081226 55%,#050C1B)}
+body .dh-wrap.dh2 .dh-card{box-shadow:0 14px 28px -14px rgba(0,0,0,.65),inset 0 1px 0 #fff}
+body .dh-wrap.dh2 .dh-card.dh-card-overdue{box-shadow:0 0 0 2px #FB7185,0 14px 28px -14px rgba(0,0,0,.65)}
