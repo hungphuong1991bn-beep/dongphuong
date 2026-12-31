@@ -443,7 +443,7 @@ function renderDashboardClassic(){  // giao diện Tổng quan cũ — giữ ngu
           })()}
         </div>
         <div class="ov-panel">
-          <div class="ov-panel-title">🕐 Hoạt động gần đây <button class="ov-see-all" onclick="goTab('nhatKy')">Xem tất cả →</button></div>
+          <div class="ov-panel-title">🕐 Hoạt động gần đây ${isAdmin()?`<button class="ov-see-all" onclick="goTab('nhatKy')">Xem tất cả →</button>`:''}</div>
           ${buildOvRecentActivity()}
         </div>
       </div>

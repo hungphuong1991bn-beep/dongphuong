@@ -1,6 +1,6 @@
 // src/modules/settings/settings-view.js — trung tâm Cài đặt hệ thống
 const STG_SECTIONS=[['overview','Tổng quan','🏠',false],['account','Tài khoản của tôi','👤',false],['general','Cài đặt chung','🏢',true],['users','Người dùng & quyền','👥',true],['appearance','Giao diện','🎨',false],['notify','Thông báo','🔔',false],['production','Sản xuất','🏭',false],['data','Dữ liệu & sao lưu','💾',true],['security','Bảo mật','🛡️',true],['integrations','Tích hợp','🔌',true],['system','Hệ thống & bảo trì','🧰',false]];
-const STG_INDEX=[['Đổi mật khẩu, hồ sơ, đăng xuất','account'],['Tên doanh nghiệp, logo, địa chỉ, liên hệ, tên hệ thống','general'],['Ngôn ngữ, múi giờ, định dạng, đơn vị','general'],['Thêm tài khoản, vai trò, khoá, mở khoá, phiên đăng nhập, lịch sử đăng nhập','users'],['Màu chủ đạo, cỡ chữ, mật độ bảng, menu, hiệu ứng','appearance'],['Âm thanh, rung, thông báo đơn hàng, thông báo nội bộ','notify'],['Ca làm việc, máy móc, công đoạn, khuôn, check sheet','production'],['Sao lưu, khôi phục, đồng bộ, kiểm tra toàn vẹn, dung lượng','data'],['Mật khẩu, hết phiên, đăng nhập sai, quyền xem nhật ký','security'],['Firebase, GitHub, AI, đồng bộ','integrations'],['Phiên bản, cập nhật, sức khoẻ, hiệu năng, lỗi','system']];
+const STG_INDEX=[['Đổi mật khẩu, hồ sơ, đăng xuất','account'],['Tên doanh nghiệp, logo, địa chỉ, liên hệ, tên hệ thống','general'],['Ngôn ngữ, múi giờ, định dạng, đơn vị','general'],['Thêm tài khoản, vai trò, khoá, mở khoá, phiên đăng nhập, lịch sử đăng nhập','users'],['Màu chủ đạo, cỡ chữ, mật độ bảng, menu, hiệu ứng','appearance'],['Âm thanh, rung, thông báo đơn hàng, thông báo nội bộ','notify'],['Ca làm việc, máy móc, công đoạn, khuôn, check sheet','production'],['Sao lưu, khôi phục, đồng bộ, kiểm tra toàn vẹn, dung lượng','data'],['Mật khẩu, hết phiên, đăng nhập sai','security'],['Firebase, GitHub, AI, đồng bộ','integrations'],['Phiên bản, cập nhật, sức khoẻ, hiệu năng, lỗi','system']];
 let _stgSec='overview', _stgBase=null, _stgDraft=null, _stgHealth=null, _stgBackups=null, _stgRestore=null, _stgHistory=null, _stgLogins=null, _stgSessions=null, _stgIssues=null;
 
 const stgVisible=()=>STG_SECTIONS.filter(s=>!s[3]||isAdmin());
@@ -174,9 +174,7 @@ async function stgBackupFile(){
 }
 function stgSecSecurity(){
   stgDraftInit();
-  const sc=[['all','Xem toàn bộ'],['own','Chỉ thao tác của mình'],['none','Không được xem']];
   return stgCard('Mật khẩu và đăng nhập', `<div class="stg-form">${stgField('security.minPass','Độ dài mật khẩu tối thiểu','number')}${stgField('security.requireMix','Bắt buộc có cả chữ và số','check')}${stgField('security.maxFails','Số lần sai trước khi khoá tạm','number')}${stgField('security.lockSec','Thời gian khoá đầu tiên (giây)','number')}${stgField('security.idleMin','Hết phiên sau (phút không thao tác, 0 = tắt)','number')}</div><div class="stg-foot">${stgBtn('Khôi phục mặc định',"stgDefaults('security')")}</div>`, 'Mật khẩu áp dụng khi tạo/đổi mới. Các giới hạn được kiểm tra trên thiết bị (hệ thống chưa có máy chủ riêng).')
-    + stgCard('Quyền xem nhật ký', `<div class="stg-form">${stgField('audit.staffScope','Nhân viên','select',sc)}${stgField('audit.viewerScope','Chỉ xem / Số liệu','select',sc)}</div>`, 'Quản trị viên luôn xem toàn bộ. Không ai xoá hoặc sửa được nhật ký từ giao diện.')
     + stgCard('Cảnh báo bảo mật gần đây', _stgLogins===null?stgRow('Tải dữ liệu','Đăng nhập thất bại, thiết bị mới, từ chối quyền','stgLoadSec()'):stgEvents(_stgLogins.filter(e=>e.sec)))
     + stgHistoryCard();
 }
@@ -203,7 +201,7 @@ function stgSecSystem(){
 function stgReport(){ auSave(new Blob([(_stgHealth||[]).map(x=>`${x.ok?'ĐẠT':x.ok===false?'LỖI':'BỎ QUA'}\t${x.name}\t${x.detail}`).join('\n')],{type:'text/plain;charset=utf-8'}), 'kiem-tra-he-thong-'+auToday(0)+'.txt'); }
 
 function renderSettings(){
-  if(!currentUser) return;
+  if(!currentUser || !isAdmin()) return;
   if(!stgVisible().some(s=>s[0]===_stgSec)) _stgSec='overview';
   const body={overview:stgSecOverview,account:stgSecAccount,general:stgSecGeneral,users:stgSecUsers,appearance:stgSecAppearance,notify:stgSecNotify,production:stgSecProduction,data:stgSecData,security:stgSecSecurity,integrations:stgSecIntegrations,system:stgSecSystem}[_stgSec]();
   $('mc').innerHTML=`<div class="stg">

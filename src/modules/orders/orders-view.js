@@ -300,7 +300,7 @@ function ddViewDetail(id){
           </div>
         </div>`;
       }).join('')}
-      ${actLog.some(l=>l.orderId===id)?`<div style="text-align:center;margin-top:4px"><button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="closeModal('ddDetailModal');auOpenHistory('${id}')">Xem toàn bộ lịch sử →</button></div>`:''}
+      ${isAdmin()&&actLog.some(l=>l.orderId===id)?`<div style="text-align:center;margin-top:4px"><button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="closeModal('ddDetailModal');auOpenHistory('${id}')">Xem toàn bộ lịch sử →</button></div>`:''}
     </div>` : ''}
   `;
   // Nút "Chỉnh sửa" chỉ dành cho admin — TRƯỚC ĐÂY nút này luôn hiện & luôn

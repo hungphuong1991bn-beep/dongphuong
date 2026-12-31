@@ -6,7 +6,7 @@
 - Ghi đăng nhập sai, tài khoản bị khoá, từ chối quyền, thiết bị đăng nhập mới, lỗi đồng bộ.
 - Giao diện nhật ký: 6 thẻ thống kê, bảng 8 cột, dòng thời gian, lịch sử đối tượng, bộ lọc kết hợp, sắp xếp, phân trang; xuất Excel, PDF, CSV, In.
 - Cài đặt: 11 nhóm, tìm kiếm, lưu/huỷ/mặc định, lịch sử cấu hình, chống ghi đè.
-- Khoá/mở khoá tài khoản, buộc đăng xuất, hết phiên, chính sách mật khẩu và đăng nhập sai, quyền xem nhật ký.
+- Khoá/mở khoá tài khoản, buộc đăng xuất, hết phiên, chính sách mật khẩu và đăng nhập sai.
 - Màu chủ đạo, cỡ chữ, mật độ bảng, ẩn mục menu, mức thông báo theo loại.
 - Khôi phục dữ liệu có kiểm tra và bản an toàn; kiểm tra toàn vẹn; kiểm tra sức khoẻ; sao lưu tự động (mặc định TẮT).
 
@@ -40,3 +40,10 @@
 
 ## Đổi màu nền
 - Thanh bên trái và màn hình Điều hành sản xuất dùng nền Xanh navy `#000080` (file mới `src/styles/theme-navy.css`; sửa `index.html`, `sw.js` cache v65).
+
+## Chỉ Admin thấy Nhật ký và Cài đặt; hai tab rộng toàn khung
+- Tài khoản khác không thấy 2 tab và gọi thẳng cũng không mở được; bỏ mục cấu hình "Quyền xem nhật ký".
+- Đổi mật khẩu, sửa hồ sơ, đăng xuất: dùng ảnh đại diện trên thanh đầu trang. Tài khoản Số liệu: nút bánh răng mở menu này.
+- Nhân viên không còn vào được các tuỳ chọn giao diện, thông báo và thẻ phiên bản nằm trong Cài đặt.
+- Nút chuông và ô tài khoản ở Điều hành SX mở bảng thông báo và menu tài khoản; ẩn các lối tắt sang Nhật ký với người không phải Admin.
+- sw.js cache v66.

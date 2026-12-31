@@ -537,8 +537,8 @@ function dhTopbarV3HTML(){
           </div>
         </div>
         <button class="dh3-tb-sync-btn" onclick="renderDieuHanh();showToast&&showToast('Đã đồng bộ dữ liệu mới nhất')">🔄 Đồng bộ</button>
-        <button class="dh3-tb-bell" onclick="goTab('nhatKy')" title="Thông báo">🔔${notifCount>0?`<span class="dh3-tb-bell-badge">${notifCount>9?'9+':notifCount}</span>`:''}</button>
-        <div class="dh3-tb-account" onclick="goTab('settings')">
+        <button class="dh3-tb-bell" onclick="event.stopPropagation();openNotifPanel()" title="Thông báo">🔔${notifCount>0?`<span class="dh3-tb-bell-badge">${notifCount>9?'9+':notifCount}</span>`:''}</button>
+        <div class="dh3-tb-account" onclick="toggleAccountDropdown(event)">
           <div class="dh3-tb-account-av">${avatarHTML}</div>
           <div>
             <div class="dh3-tb-account-name">${(nameTxt||'').replace(/</g,'&lt;')}</div>

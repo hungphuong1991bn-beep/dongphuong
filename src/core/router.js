@@ -26,11 +26,9 @@ function applyRoleNav(){
 function slSyncFullscreenClass(){
   try{ document.body.classList.toggle('sl-fullscreen', soLieuLocked()); }catch(e){}
 }
-// Bấm nút bánh răng nổi: đang ở Số liệu → mở Cài đặt (để đăng xuất); đang
-// ở Cài đặt → quay lại Số liệu.
-function slToggleSettings(){
-  if(!soLieuLocked()) return;
-  goTab(currentTab==='settings' ? 'soLieu' : 'settings');
+// Nút bánh răng nổi (tài khoản Số liệu) mở menu tài khoản: đổi mật khẩu, hồ sơ, đăng xuất.
+function slToggleSettings(e){
+  if(soLieuLocked()) toggleAccountDropdown(e||window.event);
 }
 function defaultTabFor(){ if(soLieuLocked()) return 'soLieu'; return dhTvLocked() ? 'dieuHanh' : 'dashboard'; }
 function goTab(tab){
@@ -41,7 +39,12 @@ function goTab(tab){
   if(tab==='khachHang' && !isStaff()) tab = defaultTabFor();
   // Tài khoản Số liệu bị khoá cứng → luôn ép về tab 📊 Số liệu, CHỈ trừ khi
   // chính người dùng chủ động mở Cài đặt (qua nút bánh răng) để đăng xuất.
-  if(soLieuLocked() && tab!=='settings') tab='soLieu';
+  // Nhật ký và Cài đặt chỉ dành cho Quản trị viên (chặn cả khi gọi trực tiếp / khôi phục tab cũ)
+  if((tab==='nhatKy'||tab==='settings') && !isAdmin()){
+    if(tab==='settings' && !fbOk() && $('fbSetup')) $('fbSetup').style.display='flex'; // máy chưa cấu hình đồng bộ vẫn cấu hình được
+    tab = defaultTabFor();
+  }
+  if(soLieuLocked()) tab='soLieu';
   // Cửa sổ đang ở TV Mode khoá cứng → luôn ép về Điều hành SX, bất kể tab
   // nào được truyền vào (kể cả nếu có thao tác/điều hướng lỡ xảy ra ngay
   // trong chính cửa sổ TV). Tự bật lại TV Mode + fullscreen nếu vì lý do
@@ -82,15 +85,7 @@ function goTab(tab){
   // (Hub được dựng 1 lần, KHÔNG dựng lại mỗi lần chuyển tab) và làm mới trạng thái quyền.
   if(typeof shubClose==='function') shubClose();
   if(typeof shubRefresh==='function') shubRefresh();
-  // Nút bánh răng nổi (chỉ tài khoản Số liệu): đổi icon tuỳ tab đang mở —
-  // ⚙️ để mở Cài đặt, ✕ để đóng Cài đặt quay lại Số liệu.
   slSyncFullscreenClass();
-  const gearEl=$('slGearBtn');
-  if(gearEl && soLieuLocked()){
-    const inSettings = (tab==='settings');
-    gearEl.textContent = inSettings ? '✕' : '⚙️';
-    gearEl.title = inSettings ? 'Quay lại Số liệu' : 'Cài đặt / Đăng xuất';
-  }
   $('mainWrap').scrollTop=0;
   closeSB();
   // Scroll bottom nav đến nút active

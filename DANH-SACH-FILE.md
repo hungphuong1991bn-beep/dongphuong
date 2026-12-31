@@ -1,5 +1,8 @@
 # Danh sách file thay đổi
 - SỬA  index.html
+- SỬA  src/components/shared/FloatingButtons.js
+- SỬA  src/core/router.js
+- SỬA  src/modules/account/account-menu.js
 - SỬA  src/modules/account/account-users.js
 - MỚI  src/modules/audit/audit-core.js
 - MỚI  src/modules/audit/audit-export.js
@@ -7,7 +10,9 @@
 - SỬA  src/modules/audit/audit-view.js
 - MỚI  src/modules/audit/audit.css
 - SỬA  src/modules/auth/login.js
+- SỬA  src/modules/dashboard/dashboard-view.js
 - SỬA  src/modules/orders/orders-view.js
+- SỬA  src/modules/production/production-panels.js
 - MỚI  src/modules/settings/settings-config.js
 - MỚI  src/modules/settings/settings-data.js
 - SỬA  src/modules/settings/settings-view.js
@@ -15,10 +20,13 @@
 - SỬA  src/services/backup.js
 - SỬA  src/services/notification.js
 - SỬA  src/services/sync-realtime.js
+- MỚI  src/styles/theme-navy.css
 - SỬA  sw.js
 - MỚI  tests/e2e/audit-settings.js
 - SỬA  tests/e2e/functional.js
 - SỬA  tests/e2e/mock-firebase.js
 - MỚI  tests/static/audit-settings.test.js
-- MỚI  src/styles/theme-navy.css
-- MỚI  CHANGELOG.md, PATCH-README.md, TEST-REPORT.md, DANH-SACH-FILE.md
+- MỚI  CHANGELOG.md
+- MỚI  DANH-SACH-FILE.md
+- MỚI  PATCH-README.md
+- MỚI  TEST-REPORT.md

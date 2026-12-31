@@ -18,9 +18,7 @@ const _auRemote=new Map(); let _auMonths=null;
 
 function auScope(){
   if(typeof currentUser==='undefined'||!currentUser) return 'none';
-  if(isAdmin()) return 'all';
-  const c=typeof cfgGet==='function'?cfgGet().audit:{staffScope:'all',viewerScope:'all'};
-  return currentUser.role==='staff'?c.staffScope:c.viewerScope;
+  return isAdmin() ? 'all' : 'none';
 }
 function auCanDetail(e){ return isAdmin() || AU_SENSITIVE.indexOf(e.module)<0 || e.userId===currentUser.id; }
 
@@ -144,6 +142,7 @@ function auDetail(id){
 function auOpenHistory(id){ _auF=Object.assign(auDef(),{from:'',obj:String(id)}); _auPage=1; goTab('nhatKy'); }
 
 function renderNhatKy(){
+  if(!isAdmin()) return;
   actLog.forEach(l=>l.read=true); logSave(); updateLogBadge();
   if(auScope()==='none'){ $('mc').innerHTML='<div class="au"><div class="au-empty">🔒 Tài khoản của bạn không được phân quyền xem nhật ký. Liên hệ Quản trị viên.</div></div>'; return; }
   const inp=(id,k,type,ph)=>`<input id="${id}" type="${type}" placeholder="${ph}" aria-label="${ph}" value="${logEsc(_auF[k])}" ${type==='date'?'onchange':'oninput'}="auSet('${k}',this.value)">`;

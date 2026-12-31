@@ -12,6 +12,8 @@ function updateTopbarProfile(user){
   const abRole=$('abRole'); if(abRole) abRole.textContent=user.position||roleLabel(user.role);
   if(typeof shubRefresh==='function') shubRefresh();   // v2.9.0: Smart Hub (thay nút nổi +) hiển thị theo quyền
   renderAvatarInto($('avatarBtnImg'), $('abInitials'), user);
+  // Nhật ký & Cài đặt: chỉ Admin thấy. Dùng class trên body (CSS trong theme-navy.css) để mã khác không ghi đè được.
+  document.body.classList.toggle('dp-not-admin', user.role!=='admin');
   // Tab "Khách hàng": trước đây chỉ Admin xem được, nay mở thêm cho tài
   // khoản Nhân viên SX cùng xem/sử dụng (dùng isStaff() = admin||staff),
   // vẫn ẩn hẳn với tài khoản Chỉ xem/Số liệu.
@@ -64,7 +66,7 @@ function closeAccountDropdown(){
   const btn=$('avatarBtn'); if(btn) btn.setAttribute('aria-expanded','false');
 }
 function positionAccountDropdown(){
-  const dd=$('accDropdown'), btn=$('avatarBtn'); if(!dd||!btn) return;
+  const dd=$('accDropdown'), btn=(soLieuLocked() && $('slGearBtn')) || $('avatarBtn'); if(!dd||!btn) return;
   const r=btn.getBoundingClientRect();
   const vw=window.innerWidth, vh=window.innerHeight;
   const dw=Math.min(320, vw-16);

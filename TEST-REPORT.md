@@ -5,12 +5,12 @@ Môi trường: Node + Chromium headless, Firebase **giả lập**. Chưa chạy
 |---|---|
 | tests/static (36 file, gồm verify-sw) | 35 đạt, 1 lỗi có sẵn |
 | tests/static/audit-settings.test.js (mới) | 7/7 nhóm đạt |
-| tests/e2e/audit-settings.js (mới) | 54/54 đạt |
+| tests/e2e/audit-settings.js (mới) | 58/58 đạt |
 | tests/e2e/functional.js (cũ) | Đạt mọi kiểm tra tuyệt đối |
 
 **Lỗi có sẵn từ trước:** `dp-step3.test.js` mong 18 mục, thực tế 19. Lỗi xuất hiện cả trên mã gốc, tôi không sửa.
 
-E2E mới gồm: đăng nhập đúng/sai, tạo/sửa/xoá và giá trị trước/sau, không ghi trùng, không gán thay đổi đồng bộ cho người nhận, mất mạng rồi gửi lại, lọc/tìm/phân trang/sắp xếp, xuất Excel/PDF/CSV/In, lưu và áp dụng cấu hình, xung đột cấu hình, khoá tài khoản, phân quyền, sao lưu/khôi phục, sức khoẻ, không tràn ngang ở 375px, mở 19 tab không lỗi JavaScript.
+E2E mới gồm: chỉ Admin thấy 2 tab, bánh răng tài khoản Số liệu, 2 tab rộng toàn khung ở 1920px, đăng nhập đúng/sai, tạo/sửa/xoá và giá trị trước/sau, không ghi trùng, không gán thay đổi đồng bộ cho người nhận, mất mạng rồi gửi lại, lọc/tìm/phân trang/sắp xếp, xuất Excel/PDF/CSV/In, lưu và áp dụng cấu hình, xung đột cấu hình, khoá tài khoản, phân quyền, sao lưu/khôi phục, sức khoẻ, không tràn ngang ở 375px, mở 19 tab không lỗi JavaScript.
 
 ## Lỗi phát hiện và sửa trong lúc kiểm thử
 - Gộp sự kiện làm mất tên thao tác cụ thể ("Xóa đơn" thành "Xóa").

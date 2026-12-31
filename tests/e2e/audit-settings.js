@@ -118,15 +118,23 @@ const order = (id, extra) => Object.assign({id, status:'pending', createdAt:Date
   await login(B.page, 'nhanvien', 'nv123');
   ok('mở khoá thì đăng nhập lại được', await B.page.evaluate(() => !!currentUser));
 
-  // ── Phân quyền ──
-  ok('nhân viên không thấy mục quản trị', await B.page.evaluate(() => { goTab('settings'); const t=document.querySelector('.stg-menu').textContent; return !/Người dùng|Bảo mật|sao lưu|Tích hợp|Cài đặt chung/.test(t); }));
+  // ── Phân quyền: chỉ Admin thấy Nhật ký & Cài đặt ──
+  const hidden = await B.page.evaluate(() => ['sbi-nhatKy','sbi-settings','bn-nhatKy','bn-settings'].every(i => getComputedStyle(document.getElementById(i)).display==='none'));
+  ok('nhân viên không thấy 2 tab ở menu', hidden, await B.page.evaluate(() => [currentUser.role].concat(['sbi-nhatKy','sbi-settings','bn-nhatKy','bn-settings'].map(i => { const e=document.getElementById(i); return i+':'+getComputedStyle(e).display+':'+e.style.display; }))));
+  ok('nhân viên gọi thẳng cũng không mở được', await B.page.evaluate(() => { goTab('nhatKy'); const a=currentTab; goTab('settings'); return a!=='nhatKy' && currentTab!=='settings' && !document.querySelector('#mc .au, #mc .stg'); }));
+  ok('nhân viên vẫn mở được menu tài khoản (đổi mật khẩu, đăng xuất)', await B.page.evaluate(() => { toggleAccountDropdown(); const t=document.getElementById('accDropdown').textContent; closeAccountDropdown(); return /Đổi mật khẩu/.test(t) && /Đăng xuất/.test(t); }));
+  ok('admin vẫn thấy 2 tab', await p.evaluate(() => ['sbi-nhatKy','sbi-settings'].every(i => getComputedStyle(document.getElementById(i)).display!=='none')));
   ok('nhân viên không lưu được cấu hình', await B.page.evaluate(async () => !(await cfgSave(cfgFill(cfgGet()), cfgFill({security:{minPass:6}}))).ok));
-  await p.evaluate(() => { _stgDraft=null; renderSettings(); stgEdit('audit.staffScope','own'); return stgSave(); }); await p.waitForTimeout(1200);
-  await B.page.evaluate(() => cfgLoad());
-  ok('nhân viên chỉ xem nhật ký của mình', await B.page.evaluate(() => { goTab('nhatKy'); return auCollect().every(e=>e.userId==='u2'); }));
-  await p.evaluate(() => { _stgDraft=null; renderSettings(); stgEdit('audit.staffScope','none'); return stgSave(); }); await p.waitForTimeout(1000);
-  await B.page.evaluate(() => cfgLoad());
-  ok('không phân quyền thì không xem được', await B.page.evaluate(() => { goTab('nhatKy'); return !!document.querySelector('.au') && /không được phân quyền/.test(document.querySelector('.au').textContent); }));
+  const C = await device(); await login(C.page, 'sonhap', 'sl123456');
+  const role = await C.page.evaluate(() => currentUser && currentUser.role);
+  if(role){ await C.page.click('#slGearBtn'); await C.page.waitForTimeout(400);
+    ok('tài khoản Số liệu: bánh răng mở menu đăng xuất', await C.page.evaluate(() => currentTab==='soLieu' && document.getElementById('accDropdown').classList.contains('open') && /Đăng xuất/.test(document.getElementById('accDropdown').textContent)));
+  } else console.log('BỎ QUA: dữ liệu mẫu không có tài khoản Số liệu đăng nhập được');
+  await p.setViewportSize({width:1920,height:1000});
+  for(const t of ['nhatKy','settings']){ await p.evaluate(x => goTab(x), t); await p.waitForTimeout(900);
+    const w = await p.evaluate(() => [document.querySelector('#mc > div').getBoundingClientRect().width, document.getElementById('mainWrap').clientWidth]);
+    ok('màn 1920px: '+t+' rộng toàn khung', w[0] >= w[1]-64, w); await p.screenshot({path:shots+'/full-'+t+'.png'}); }
+  await p.setViewportSize({width:1440,height:900});
 
   // ── Cài đặt ──
   await p.evaluate(() => { _stgDraft=null; goTab('settings'); stgGo('general'); stgEdit('company.systemName','ERP Kiểm Thử'); return stgSave(); }); await p.waitForTimeout(1000);
