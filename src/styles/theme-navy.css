@@ -1,0 +1,9 @@
+/* Nền Xanh navy #000080 cho thanh bên trái và màn hình Điều hành sản xuất. Nạp SAU CÙNG.
+   Muốn đổi màu chỉ sửa --dp-navy. */
+:root{--dp-navy:#000080}
+html body .sidebar{background:var(--dp-navy)!important}
+html body .sidebar .sb-header{background:transparent!important}
+html body .dh-wrap.dh2{--dh-bg1:var(--dp-navy);--dh-bg2:var(--dp-navy);--dh-bg3:var(--dp-navy);background:var(--dp-navy)!important}
+html body .dh-wrap.dh2 .dh2-topbar{background:var(--dp-navy)!important;border-bottom-color:rgba(255,255,255,.22)}
+/* Khung con sáng hơn nền một chút + viền trắng mờ để vẫn phân tách được trên nền navy */
+html body .dh-wrap.dh2 .dh3-panel{background:#0a0a8f!important;border-color:rgba(255,255,255,.22)!important}

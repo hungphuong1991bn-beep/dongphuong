@@ -35,5 +35,8 @@
 | services/backup.js | Đường dẫn sao lưu mới |
 | services/notification.js | Mức thông báo theo loại |
 | services/sync-realtime.js | Bỏ qua khoá zz_, nhận cấu hình mới |
-| index.html, sw.js | Nạp file mới, cache v64 |
+| index.html, sw.js | Nạp file mới, cache v64, sau đó v65 |
 | tests/ | 1 test logic mới, 1 E2E mới, cập nhật giả lập và đường dẫn sao lưu |
+
+## Đổi màu nền
+- Thanh bên trái và màn hình Điều hành sản xuất dùng nền Xanh navy `#000080` (file mới `src/styles/theme-navy.css`; sửa `index.html`, `sw.js` cache v65).

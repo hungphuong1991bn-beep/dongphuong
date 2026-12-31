@@ -20,4 +20,5 @@
 - SỬA  tests/e2e/functional.js
 - SỬA  tests/e2e/mock-firebase.js
 - MỚI  tests/static/audit-settings.test.js
+- MỚI  src/styles/theme-navy.css
 - MỚI  CHANGELOG.md, PATCH-README.md, TEST-REPORT.md, DANH-SACH-FILE.md
