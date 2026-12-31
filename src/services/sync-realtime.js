@@ -241,6 +241,8 @@ function applySingleOrderChange(id, val){
 function handleRealtimeChange(path, val){
   _sseConnected = true;
   stopPolling(); // SSE đang sống → không cần polling song song nữa
+  if(path.indexOf('/zz_')===0) return; // nhật ký, sao lưu, lịch sử cấu hình: không phải dữ liệu nghiệp vụ
+  if(path.indexOf('/appConfig')===0){ if(typeof cfgLoad==='function') cfgLoad(); return; }
   if(path.indexOf('/data')===0) _rtSeq++; // đánh dấu: có thay đổi dữ liệu realtime (xem doPoll)
   if(typeof hrStoreOnRealtime==='function' && hrStoreOnRealtime(path, val)){ setSyncDot('ok'); return; }   // v2.15.0: /data/hrx/* và /hrPrivate/x/*
   if(path.indexOf('/hrPrivate')===0){ if(typeof hrSalaryOnRealtime==='function') hrSalaryOnRealtime(); return; }   // v2.9.0: lương — chỉ Admin tải lại
@@ -312,7 +314,8 @@ async function startRealtimeStream(){
   if(!fbOk() || !currentUser || _sse || document.hidden) return;
   if(!shouldUseSSE()){ startPolling(); return; }
   try{
-    const streamUrl = await fbAppendAuth(fbUrl()+'/.json');
+    // Chỉ nghe các khoá gốc <= "z": bỏ qua /zz_audit, /zz_backups… để không tải về mỗi lần kết nối
+    const streamUrl = await fbAppendAuth(fbUrl()+'/.json?orderBy=%22%24key%22&endAt=%22z%22');
     _sse = new EventSource(streamUrl);
     _sse.addEventListener('put', e=>{
       try{ const {path,data}=JSON.parse(e.data); handleRealtimeChange(path, data); }catch(err){}

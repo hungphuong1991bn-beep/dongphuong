@@ -37,14 +37,15 @@ function addNotif(type, title, body, tab, fromUser){
     from: fromUser||currentUser?.name||'',
     read: false
   };
+  const lv = typeof dpNotifLevel==='function' ? dpNotifLevel(type) : 'high';
+  if(lv==='off') n.read = true;
   notifList.unshift(n);
   if(notifList.length>100) notifList=notifList.slice(0,100);
   notifSave();
   // Đẩy lên Firebase để mọi thiết bị nhận
   if(fbOk()) fbWrite('/notif', notifList.slice(0,50), 'PUT').catch(()=>{});
   updateBellBadge();
-  showToast(title, type==='error');
-  animateBell();
+  if(lv!=='off'){ showToast(title, type==='error'); animateBell(); }
   return n;
 }
 
@@ -101,6 +102,8 @@ function pushNotif(title,body){
   try{ new Notification(title,{body,icon:document.querySelector('link[rel="icon"]')?.href}); }catch(e){}
 }
 function notifyNewOrder(o){
+  const lv = typeof dpNotifLevel==='function' ? dpNotifLevel('order_new') : 'high';
+  if(lv==='off') return;
   pushNotif('📦 Đơn mới: '+o.customer,`${specStr(o)} · ${qtyLabel(o)} · ${o.priority||''}`);
   showToast('🆕 Đơn mới: '+o.customer);
   alertUser('new');
@@ -155,6 +158,8 @@ function vibrateDevice(kind){
   try{ navigator.vibrate(patterns[kind]||patterns.default); }catch(e){}
 }
 function alertUser(kind){
+  const type = {done:'order_done', new:'order_new'}[kind];
+  if(type && typeof dpNotifLevel==='function' && dpNotifLevel(type)!=='high') return;
   playNotifSound(kind);
   vibrateDevice(kind);
   animateBell();

@@ -20,7 +20,8 @@ function registerLoginFail(){
   const lock = getLoginLock() || {fails:0, until:0};
   lock.fails = (lock.fails||0)+1;
   let lockSeconds = 0;
-  if(lock.fails>=5){ lockSeconds = Math.min(300, 15*Math.pow(2, lock.fails-5)); lock.until = Date.now()+lockSeconds*1000; }
+  const pol = typeof cfgGet==='function' ? cfgGet().security : {maxFails:5, lockSec:15};
+  if(lock.fails>=pol.maxFails){ lockSeconds = Math.min(Math.max(300,pol.lockSec), pol.lockSec*Math.pow(2, lock.fails-pol.maxFails)); lock.until = Date.now()+lockSeconds*1000; }
   setLoginLock(lock);
   return lockSeconds;
 }
@@ -37,7 +38,7 @@ async function doLogin(){
   err.style.display='none';
   if(!u||!p){err.textContent='Nhập đủ tài khoản và mật khẩu';err.style.display='block';return;}
   const lockLeft = loginLockSecondsLeft();
-  if(lockLeft>0){ err.textContent=`⏳ Sai quá nhiều lần, vui lòng thử lại sau ${lockLeft}s`; err.style.display='block'; return; }
+  if(lockLeft>0){ auditEvent({action:'Đăng nhập', module:'Bảo mật', username:u, user:u, status:'denied', reason:'Đang bị khoá tạm do sai nhiều lần', sec:true}); err.textContent=`⏳ Sai quá nhiều lần, vui lòng thử lại sau ${lockLeft}s`; err.style.display='block'; return; }
   btn.disabled=true; btn.textContent='Đang xử lý...';
 
   // ── FIX ĐỒNG BỘ TÀI KHOẢN ─────────────────────────────────────
@@ -63,7 +64,10 @@ async function doLogin(){
   setTimeout(async ()=>{
     const foundUser=DB.users.find(x=>x.username===u);
     const passOk = await verifyPassword(foundUser, p);
-    if(foundUser && passOk){
+    if(foundUser && passOk && foundUser.locked){
+      auditEvent({action:'Đăng nhập', module:'Bảo mật', userId:foundUser.id, username:u, user:foundUser.name||u, role:foundUser.role, status:'denied', reason:'Tài khoản đã bị khoá', sec:true});
+      err.textContent='Tài khoản đã bị khoá. Liên hệ Quản trị viên.'; err.style.display='block';
+    } else if(foundUser && passOk){
       const user = foundUser;
       clearLoginLock();
       // Băm lại mật khẩu (của user này và mọi user cũ khác chưa migrate)
@@ -79,6 +83,7 @@ async function doLogin(){
       currentUser=user;
       // Lưu session để giữ đăng nhập sau reload
       try{ localStorage.setItem('sx_session_uid', user.id); }catch(e){}
+      if(typeof dpSessionStart==='function') dpSessionStart(user);
       $('loginScreen').classList.remove('active');
       $('appScreen').classList.add('active');
       updateTopbarProfile(user);
@@ -106,6 +111,7 @@ async function doLogin(){
       goTab(defaultTabFor());
     } else {
       const lockSeconds = registerLoginFail();
+      auditEvent({action:'Đăng nhập', module:'Bảo mật', username:u, user:(foundUser&&foundUser.name)||u, userId:(foundUser&&foundUser.id)||'', role:(foundUser&&foundUser.role)||'', status:'fail', reason:'Sai tên đăng nhập hoặc mật khẩu'+(lockSeconds?' · khoá tạm '+lockSeconds+'s':''), sec:true});
       err.textContent = lockSeconds>0
         ? `⏳ Sai quá nhiều lần, tài khoản tạm khoá đăng nhập ${lockSeconds}s`
         : 'Tên đăng nhập hoặc mật khẩu không đúng';

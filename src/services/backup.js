@@ -18,6 +18,7 @@
 // ════════════════════════════════════════════════════════════
 const BACKUP_INTERVAL_MS = 24*60*60*1000; // tối thiểu cách nhau 1 ngày/lần
 const BACKUP_KEEP_DAYS = 30;              // chỉ giữ tối đa 30 bản gần nhất
+// Bản sao mới lưu ở /zz_backups (ngoài luồng realtime). Bản cũ ở /backups được giữ nguyên, vẫn khôi phục được.
 let _lastBackupAtCache = null;            // hiển thị "gần nhất: ..." ở Cài đặt
 
 function backupDateKey(d){
@@ -46,21 +47,21 @@ async function claimBackupLock(force){
 // (ngày backup), không tải nội dung — rất nhẹ, không tốn băng thông đáng kể.
 async function pruneOldBackups(){
   try{
-    const r = await fetch(await fbAppendAuth(fbUrl()+'/backups.json?shallow=true'), {cache:'no-store'});
+    const r = await fetch(await fbAppendAuth(fbUrl()+'/zz_backups.json?shallow=true'), {cache:'no-store'});
     if(!r.ok) return;
     const keys = await r.json();
     if(!keys) return;
     const names = Object.keys(keys).sort(); // "yyyy-mm-dd" sắp đúng thứ tự theo chuỗi
     const excess = names.length - BACKUP_KEEP_DAYS;
     if(excess<=0) return;
-    await Promise.all(names.slice(0, excess).map(k=>fbWrite('/backups/'+k, null, 'DELETE').catch(()=>{})));
+    await Promise.all(names.slice(0, excess).map(k=>fbWrite('/zz_backups/'+k, null, 'DELETE').catch(()=>{})));
   }catch(e){ /* im lặng — không ảnh hưởng hoạt động chính của app */ }
 }
 
 async function runBackupNow(){
   const data = await fbRead('/data');
   if(!data) return false;
-  await fbWrite('/backups/'+backupDateKey(new Date()), {ts:Date.now(), data}, 'PUT');
+  await fbWrite('/zz_backups/'+backupDateKey(new Date()), {ts:Date.now(), data}, 'PUT');
   _lastBackupAtCache = Date.now();
   await pruneOldBackups();
   return true;

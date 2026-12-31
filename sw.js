@@ -14,7 +14,7 @@
 
 // Đổi số này mỗi khi deploy bản mới (hoặc để build pipeline tự thay) —
 // tên cache đổi theo giúp bước 'activate' dọn sạch mọi cache cũ.
-const CACHE = 'sx-thanh-cai-v63'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
+const CACHE = 'sx-thanh-cai-v64'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
 // Danh sách này PHẢI khớp các <script src>/<link href> trong index.html (kiểm tra bởi tests/static/verify-sw.js).
 const ASSETS = [
   './index.html',
@@ -72,7 +72,12 @@ const ASSETS = [
   './src/modules/hr/hr-salary.js',
   './src/modules/maintenance/maintenance-service.js',
   './src/modules/molds/molds-service.js',
+  './src/modules/audit/audit-core.js',
   './src/modules/audit/audit-log.js',
+  './src/modules/audit/audit-export.js',
+  './src/modules/audit/audit.css',
+  './src/modules/settings/settings-config.js',
+  './src/modules/settings/settings-data.js',
   './src/modules/ai/ai-chat.js',
   './src/modules/ai/ai-commands.js',
   './src/modules/ai/ai-llm.js',

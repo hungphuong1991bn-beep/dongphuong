@@ -21,7 +21,7 @@ async function saveUser(){if(guardViewer())return;
   const errEl=$('userErr'); errEl.style.display='none';
   if(!username||!name){ errEl.textContent='Nhập đủ thông tin'; errEl.style.display='block'; return; }
   if(!/^[a-zA-Z0-9_.]{3,30}$/.test(username)){ errEl.textContent='Tên đăng nhập chỉ gồm chữ/số/._ (3-30 ký tự)'; errEl.style.display='block'; return; }
-  if(pass && pass.length<4){ errEl.textContent='Mật khẩu ít nhất 4 ký tự'; errEl.style.display='block'; return; }
+  if(pass && dpPasswordError(pass)){ errEl.textContent=dpPasswordError(pass); errEl.style.display='block'; return; }
   if(_editUserId){
     const idx=DB.users.findIndex(x=>x.id===_editUserId);
     const before={role:DB.users[idx].role};
@@ -73,7 +73,7 @@ async function savePass(){if(guardViewer())return;
   if(!old || !nw || !cf){ err.textContent='Vui lòng nhập đầy đủ thông tin, không được để trống'; err.style.display='block'; return; }
   const idx=DB.users.findIndex(x=>x.id===currentUser.id);
   if(!(await verifyPassword(DB.users[idx], old))){ err.textContent='Mật khẩu hiện tại không đúng'; err.style.display='block'; return; }
-  if(nw.length<4){ err.textContent='Mật khẩu mới ít nhất 4 ký tự'; err.style.display='block'; return; }
+  if(dpPasswordError(nw)){ err.textContent=dpPasswordError(nw); err.style.display='block'; return; }
   if(nw!==cf){ err.textContent='Mật khẩu mới và xác nhận không khớp'; err.style.display='block'; return; }
   const {passwordHash, salt} = await makePasswordFields(nw);
   DB.users[idx].passwordHash=passwordHash; DB.users[idx].salt=salt;

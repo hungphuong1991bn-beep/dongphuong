@@ -141,7 +141,7 @@ const serverOrders = db => Object.values(db.get('/data/orders') || {}).map(o => 
   { const db = new MockDb(seedData); const {server, port} = await startServer(root, db);
     const d = await newDevice(browser, port, {width:1920, height:1080}); await login(d.page, 'admin', 'admin123');
     rec('backup.chay', await d.page.evaluate(() => runBackupNow()));
-    rec('backup.coBanSaoLuuTrenFirebase', Object.keys(db.get('/backups') || {}).length === 1);
+    rec('backup.coBanSaoLuuTrenFirebase', Object.keys(db.get('/zz_backups') || {}).length === 1);
     rec('backup.khongGhiDeDuLieuGoc', serverOrders(db).length === 7);
     // thông báo
     await d.page.evaluate(() => { addNotif('order_new', 'Thông báo thử', 'nội dung', 'keHoach', 'tester'); }); await d.page.waitForTimeout(300);

@@ -47,7 +47,8 @@ function startServer(webRoot, db){
           if(m==='OPTIONS'){ res.writeHead(204,{...h,'access-control-allow-headers':'*','access-control-allow-methods':'*'}); return res.end(); }
           if(m==='GET'){ let v=db.get(fbPath); if(u.searchParams.get('shallow')==='true'&&v&&typeof v==='object') v=Object.fromEntries(Object.keys(v).map(k=>[k,true])); res.writeHead(200,{...h,'ETag':db.etag(fbPath)}); return res.end(JSON.stringify(v)); }
           const im=req.headers['if-match'];
-          if(im && im!=='*' && im!==db.etag(fbPath)){ res.writeHead(412,h); return res.end(JSON.stringify(db.get(fbPath))); }
+          // Firebase thật dùng ETag "null_etag" cho vị trí chưa có dữ liệu (ghi chỉ-tạo-mới)
+          if(im && im!=='*' && !(im==='null_etag' && db.get(fbPath)===null) && im!==db.etag(fbPath)){ res.writeHead(412,h); return res.end(JSON.stringify(db.get(fbPath))); }
           if(m==='PUT') db.set(fbPath, body);
           else if(m==='PATCH'){ for(const [k,v] of Object.entries(body||{})) db.set(fbPath+'/'+k, v); }
           else if(m==='DELETE') db.set(fbPath, null);

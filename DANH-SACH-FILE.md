@@ -1,0 +1,23 @@
+# Danh sách file thay đổi
+- SỬA  index.html
+- SỬA  src/modules/account/account-users.js
+- MỚI  src/modules/audit/audit-core.js
+- MỚI  src/modules/audit/audit-export.js
+- SỬA  src/modules/audit/audit-log.js
+- SỬA  src/modules/audit/audit-view.js
+- MỚI  src/modules/audit/audit.css
+- SỬA  src/modules/auth/login.js
+- SỬA  src/modules/orders/orders-view.js
+- MỚI  src/modules/settings/settings-config.js
+- MỚI  src/modules/settings/settings-data.js
+- SỬA  src/modules/settings/settings-view.js
+- SỬA  src/modules/settings/settings.css
+- SỬA  src/services/backup.js
+- SỬA  src/services/notification.js
+- SỬA  src/services/sync-realtime.js
+- SỬA  sw.js
+- MỚI  tests/e2e/audit-settings.js
+- SỬA  tests/e2e/functional.js
+- SỬA  tests/e2e/mock-firebase.js
+- MỚI  tests/static/audit-settings.test.js
+- MỚI  CHANGELOG.md, PATCH-README.md, TEST-REPORT.md, DANH-SACH-FILE.md
