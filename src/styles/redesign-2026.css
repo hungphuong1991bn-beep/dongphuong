@@ -74,7 +74,7 @@
 .topbar-mh{display:none}
 @media(max-width:640px){
   :root{--top:84px}
-  .topbar{background:var(--navy,#0b1b3a);border-bottom:none;flex-wrap:wrap;height:auto;padding:8px 10px 10px;gap:4px}
+  .topbar{background:var(--navy,#000080);border-bottom:none;flex-wrap:wrap;height:auto;padding:8px 10px 10px;gap:4px}
   .topbar-menu{color:#fff;order:1}
   .topbar-menu:active{background:rgba(255,255,255,.12)}
   /* Ẩn toàn bộ khối header cũ trên mobile — thay bằng .topbar-mh */

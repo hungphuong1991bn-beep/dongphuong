@@ -19,7 +19,7 @@
 
 .dd-menu.am-menu .am-neutral{--am-c:#64748b}
 .dd-menu.am-menu .am-neutral:hover,.dd-menu.am-menu .am-neutral:focus-visible{background:#f1f5f9;color:var(--text)}
-.dd-menu.am-menu .am-blue{--am-c:#2563eb;color:#1d4ed8}
+.dd-menu.am-menu .am-blue{--am-c:#000080;color:#1d4ed8}
 .dd-menu.am-menu .am-blue:hover,.dd-menu.am-menu .am-blue:focus-visible{background:#eaf1ff}
 .dd-menu.am-menu .am-green{--am-c:#16a34a;color:#15803d}
 .dd-menu.am-menu .am-green:hover,.dd-menu.am-menu .am-green:focus-visible{background:#e7f7ed}

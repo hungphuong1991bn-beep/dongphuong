@@ -250,7 +250,7 @@ function renderKhuonCatalog(catalog, cats, admin){
   $('khmBody').innerHTML = `
     <div class="khm-toolbar">
       <input class="khm-search" placeholder="🔎 Tìm kích thước, nhóm khuôn..." value="${(_khSearch||'').replace(/"/g,'&quot;')}" oninput="khSetSearch(this.value)">
-      <button class="khm-add-btn" style="background:#1B3A6B" onclick="exportKhuonCatalogExcel()">📥 Xuất Excel</button>
+      <button class="khm-add-btn" style="background:#000080" onclick="exportKhuonCatalogExcel()">📥 Xuất Excel</button>
       ${admin?`<button class="khm-add-btn" onclick="khCatOpenAdd()">+ Thêm kích thước</button>`:''}
     </div>
     ${admin&&selCount?`<div class="khm-bulk-bar">

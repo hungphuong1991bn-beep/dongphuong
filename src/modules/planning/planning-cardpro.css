@@ -23,16 +23,16 @@
 .kp-row1 .kh-seq-badge{width:var(--kp-h)!important;min-width:var(--kp-h);font-size:12px!important;flex:0 0 auto;animation:none!important;transform:none!important}
 .kp-row1 .kh2-badge{display:inline-flex!important;align-items:center;gap:5px!important;padding:0 9px!important;font-size:10.5px!important;border-radius:999px;flex:0 0 auto;white-space:nowrap}
 .kp-owner{display:inline-flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;padding:0 9px 0 3px;border-radius:999px;background:#fff;border:1px solid #E3E8EF;color:#475569;font-size:11px;font-weight:700}
-.kp-owner-av{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563EB,#60A5FA);color:#fff;font-size:10px;font-weight:800}
+.kp-owner-av{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#000080,#60A5FA);color:#fff;font-size:10px;font-weight:800}
 .kp-owner-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Hàng 2: Khách hàng | NL | Loại / quy cách | KL — 1 hàng, tự xuống dòng khi hẹp */
 .kp-row2{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
-.kp-cust{flex:1 1 150px;min-width:0;font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.2px;color:#0F172A;overflow-wrap:anywhere}
+.kp-cust{flex:1 1 150px;min-width:0;font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.2px;color:#000080;overflow-wrap:anywhere}
 .kp-chip{display:inline-flex;align-items:baseline;gap:5px;max-width:100%;padding:3px 9px;border-radius:8px;border:1px solid #E3E8EF;background:#fff;white-space:nowrap}
 .kp-chip i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#94A3B8}
-.kp-chip b{font-size:12.5px;font-weight:800;color:#0B2559}
-.kp-nl{background:#EFF6FF;border-color:#BFDBFE}.kp-nl b{color:#1E40AF}
+.kp-chip b{font-size:12.5px;font-weight:800;color:#000080}
+.kp-nl{background:#EFF6FF;border-color:#BFDBFE}.kp-nl b{color:#000080}
 .kp-spec{white-space:normal}.kp-spec b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .kp-kg{background:#F0FDF4;border-color:#BBF7D0}.kp-kg b{color:#166534}
 .kp-flag-row{margin-top:7px}.kp-flag-row .kh-overdue{margin-left:0;display:inline-block}

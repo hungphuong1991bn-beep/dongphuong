@@ -87,7 +87,7 @@
 .ai-card-warn-row{display:flex;align-items:flex-start;gap:6px;padding:5px 8px;font-size:11px;font-weight:600;line-height:1.3}
 .ai-card-warn-row.critical{background:linear-gradient(135deg,#fef2f2,#fee2e2);color:#991b1b;border:1px solid #fca5a5;border-radius:8px;margin-bottom:3px;animation:warn-pulse 2s infinite}
 .ai-card-warn-row.warning{background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#92400e;border:1px solid #fde68a;border-radius:8px;margin-bottom:3px}
-.ai-card-warn-row.info{background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1e40af;border:1px solid #bfdbfe;border-radius:8px;margin-bottom:3px}
+.ai-card-warn-row.info{background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#000080;border:1px solid #bfdbfe;border-radius:8px;margin-bottom:3px}
 .ai-card-warn-ico{font-size:12.5px;flex-shrink:0;margin-top:0}
 .ai-card-warn-txt{flex:1}
 .ai-card-warn-txt b{font-weight:800}

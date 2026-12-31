@@ -10,7 +10,7 @@
 .dp-toast__x:hover{background:var(--bg,#F4F6FA)}
 .dp-toast__x:focus-visible,.dp-state__btn:focus-visible{outline:2px solid var(--brand,#2856D6);outline-offset:2px}
 .dp-toast--success{border-left-color:var(--green-m,#15966C)} .dp-toast--success .dp-toast__ico{background:var(--green-m,#15966C)}
-.dp-toast--info{border-left-color:var(--brand,#2856D6)}     .dp-toast--info .dp-toast__ico{background:var(--brand,#2856D6)}
+.dp-toast--info{border-left-color:var(--brand,#2856D6)}     .dp-toast--info .dp-toast__ico{background:var(--brand,#000080)}
 .dp-toast--warning{border-left-color:var(--amber-m,#D08A1F)}.dp-toast--warning .dp-toast__ico{background:var(--amber-m,#D08A1F)}
 .dp-toast--error{border-left-color:var(--red-m,#D6473C)}    .dp-toast--error .dp-toast__ico{background:var(--red-m,#D6473C)}
 .dp-toast--biz .dp-toast__title{color:var(--amber,#8A5A0E)}

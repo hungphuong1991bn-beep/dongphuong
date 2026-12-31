@@ -1,6 +1,6 @@
 /* src/modules/planning/planning-fx.css — "Dòng chảy sản xuất": dải màu chảy liền giữa các công đoạn,
    phân biệt rõ mã ĐANG CHẠY / CHỜ / SẮP HẠN / QUÁ HẠN. Nạp SAU planning-erp.css. */
-.kh-plan-card,.kh-flow,.kh-prog{--fxBlue:#2563EB;--fxBlue2:#60A5FA;--fxGreen:#16A34A;--fxAmber:#F59E0B;--fxRed:#DC2626;--fxLine:#E5E7EB;--fxMute:#94A3B8;--fxTxt:#64748B}
+.kh-plan-card,.kh-flow,.kh-prog{--fxBlue:#000080;--fxBlue2:#60A5FA;--fxGreen:#16A34A;--fxAmber:#F59E0B;--fxRed:#DC2626;--fxLine:#E5E7EB;--fxMute:#94A3B8;--fxTxt:#64748B}
 
 /* ── Thẻ kế hoạch ──
    ĐANG CHẠY: dải màu chảy liền ở mép trên + viền sáng thở rất nhẹ (opacity). QUÁ HẠN = đỏ, SẮP HẠN = vàng cam.
@@ -71,12 +71,12 @@
 .kh-link.is-todo .kh-rail{height:0;background:none;border-top:2px dashed #CBD5E1;border-radius:0}
 .kh-link.is-done .kh-rail{background:var(--fxGreen);opacity:.9}
 .kh-link.is-flow .kh-rail{background:#DBEAFE}
-.kh-link.is-flow .kh-rail::after{content:"";position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,#60A5FA,#2563EB 25%,#60A5FA 50%,#2563EB 75%,#60A5FA);animation:fxRailRun 2.4s linear infinite;will-change:transform}
+.kh-link.is-flow .kh-rail::after{content:"";position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,#60A5FA,#000080 25%,#60A5FA 50%,#000080 75%,#60A5FA);animation:fxRailRun 2.4s linear infinite;will-change:transform}
 .kh-flow-done .kh-link.is-done .kh-rail{background:var(--fxGreen)}
 
 /* ── THANH TIẾN ĐỘ ── */
 .kh-prog{padding:10px 14px 12px;border-top:1px solid var(--khBorder,#E5E7EB);--pc:var(--fxAmber);--pcBg:#FEF3C7;--pcTx:#92400E}
-.kh-prog.is-mid{--pc:var(--fxBlue);--pcBg:#DBEAFE;--pcTx:#1E3A8A}
+.kh-prog.is-mid{--pc:var(--fxBlue);--pcBg:#DBEAFE;--pcTx:#000080}
 .kh-prog.is-full{--pc:var(--fxGreen);--pcBg:#DCFCE7;--pcTx:#166534}
 .kh-prog-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .kh-prog-lbl{font-size:10.5px;font-weight:700;color:var(--fxTxt);text-transform:uppercase;letter-spacing:.3px}
@@ -89,7 +89,7 @@
 .kh-bar-fill{display:block;height:100%;border-radius:8px;position:relative;overflow:hidden;background:var(--pc);transition:width .8s cubic-bezier(.22,1,.36,1);animation:fxGrow .9s cubic-bezier(.22,1,.36,1) both}
 .kh-prog:not(.is-full) .kh-bar-fill::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:fxShine 2.8s ease-in-out infinite;will-change:transform}
 .kh-prog.is-full .kh-bar-fill{background:linear-gradient(90deg,var(--fxGreen),#22C55E)}
-.kh-prog-note{margin-top:7px;padding:5px 8px;font-size:10.5px;font-weight:700;line-height:1.4;color:#1E3A8A;background:#EFF6FF;border-left:3px solid var(--fxBlue);border-radius:0 6px 6px 0}
+.kh-prog-note{margin-top:7px;padding:5px 8px;font-size:10.5px;font-weight:700;line-height:1.4;color:#000080;background:#EFF6FF;border-left:3px solid var(--fxBlue);border-radius:0 6px 6px 0}
 
 /* ── Keyframes (hoạt ảnh lặp chỉ dùng transform/opacity; riêng nền vệt trên 2px là background-position) ── */
 @keyframes fxRailRun{from{transform:translateX(-50%)}to{transform:translateX(0)}}

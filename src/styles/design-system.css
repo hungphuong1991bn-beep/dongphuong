@@ -20,7 +20,7 @@
   --ds-ok-bg:#E3F5EE;--ds-ok:#0C7A54;--ds-ok-bd:#A7E3CB;
   --ds-warn-bg:#FCF1DE;--ds-warn:#8A5A0E;--ds-warn-bd:#F1D29B;
   --ds-danger-bg:#FBEAE8;--ds-danger:#9C2E27;--ds-danger-bd:#F2B8B3;
-  --ds-info-bg:#E6EEFD;--ds-info:#1D3FAE;--ds-info-bd:#B7CBF7;
+  --ds-info-bg:#E6EEFD;--ds-info:#000080;--ds-info-bd:#B7CBF7;
   --ds-muted-bg:#EEF0F3;--ds-muted:#556072;--ds-muted-bd:#D8DCE3;
 }
 /* Máy bật "giảm chuyển động" của hệ điều hành (Windows: Cài đặt → Trợ năng → Hiệu ứng hình ảnh → tắt
@@ -105,9 +105,9 @@
 
 /* ═══ SIDEBAR: icon thống nhất theo NHÓM (thay cầu vồng màu từng mục) ═══ */
 .sidebar .sb-item[data-g] svg{color:var(--g-fg,#1D4ED8)!important;background:var(--g-bg,#DBEAFE)!important}
-[data-g="dieuHanh"]{--g-fg:#1D4ED8;--g-bg:#DBEAFE}
+[data-g="dieuHanh"]{--g-fg:#000080;--g-bg:#DBEAFE}
 [data-g="kinhDoanh"]{--g-fg:#B45309;--g-bg:#FDEBD0}
-[data-g="sanXuat"]{--g-fg:#4338CA;--g-bg:#E0E7FF}
+[data-g="sanXuat"]{--g-fg:#000080;--g-bg:#E0E7FF}
 [data-g="kho"]{--g-fg:#047857;--g-bg:#D1FAE5}
 [data-g="chatLuong"]{--g-fg:#0E7490;--g-bg:#CFFAFE}
 [data-g="nhaMay"]{--g-fg:#475569;--g-bg:#E2E8F0}

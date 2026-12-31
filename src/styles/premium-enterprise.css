@@ -10,14 +10,14 @@
 
 /* ── 1. TOKEN ─────────────────────────────────────────────────────────────── */
 :root{
-  --pe-navy-950:#07163A;--pe-navy-900:#0A1F4D;--pe-navy-800:#0F2C6B;--pe-navy-700:#173B85;--pe-navy-600:#1F4C9E;
-  --pe-blue:#1F5FD6;--pe-blue-d:#1749AB;--pe-blue-l:#E8F0FD;--pe-blue-bd:#BFD3F6;
-  --pe-ink:#0F172A;--pe-ink2:#334155;--pe-ink3:#64748B;
+  --pe-navy-950:#000080;--pe-navy-900:#000080;--pe-navy-800:#000080;--pe-navy-700:#000080;--pe-navy-600:#000080;
+  --pe-blue:#000080;--pe-blue-d:#000080;--pe-blue-l:#E8F0FD;--pe-blue-bd:#BFD3F6;
+  --pe-ink:#000080;--pe-ink2:#334155;--pe-ink3:#64748B;
   --pe-line:#E2E8F0;--pe-line2:#EEF2F7;--pe-surface:#FFFFFF;--pe-canvas:#F3F6FB;
   --pe-ok:#0E8A5F;--pe-ok-l:#E6F6EF;--pe-ok-bd:#A8DFC8;
   --pe-warn:#B7791F;--pe-warn-l:#FFF6E0;--pe-warn-bd:#F3D58E;
   --pe-bad:#C0392B;--pe-bad-l:#FDECEA;--pe-bad-bd:#F3B7B0;
-  --pe-run:#1F5FD6;--pe-wait:#64748B;--pe-pause:#B7791F;--pe-done:#0E8A5F;
+  --pe-run:#000080;--pe-wait:#64748B;--pe-pause:#B7791F;--pe-done:#0E8A5F;
   --pe-r:12px;--pe-r-sm:8px;--pe-r-lg:16px;
   --pe-sh1:0 1px 2px rgba(15,23,42,.05),0 1px 1px rgba(15,23,42,.03);
   --pe-sh2:0 6px 20px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.05);
@@ -122,11 +122,11 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
   border-radius:var(--pe-r-sm);border-color:var(--pe-line);font-family:inherit;transition:border-color .12s,box-shadow .12s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pe-blue)!important;box-shadow:0 0 0 3px rgba(31,95,214,.16)}
 .btn{border-radius:var(--pe-r-sm);min-height:40px}
-.btn-primary{background:linear-gradient(180deg,#2A6BE0,var(--pe-blue-d))}
+.btn-primary{background:linear-gradient(180deg,#000080,var(--pe-blue-d))}
 :where(button,[role=button],a,input,select,textarea,summary):focus-visible{outline:2px solid var(--pe-blue);outline-offset:2px}
 
 /* ── 8. MODAL / POPUP ─────────────────────────────────────────────────────── */
-.modal{background:rgba(7,22,58,.55);padding:0}
+.modal{background:rgba(0,0,128,0.55);padding:0}
 .modal-box{border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(7,22,58,.25);
   max-height:calc(100dvh - var(--safe-t) - 12px);padding-bottom:calc(20px + var(--safe-b));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .modal-title{color:var(--pe-navy-900)}

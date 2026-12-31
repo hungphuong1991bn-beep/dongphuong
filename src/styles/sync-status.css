@@ -14,7 +14,7 @@
 .ssp-chips{display:flex;flex-wrap:wrap;gap:4px}.ssp-chip{background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600}
 .ssp-err{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px;color:#991b1b;line-height:1.4}.ssp-err small{color:#7f1d1d;word-break:break-all}
 .ssp-actions{display:flex;gap:8px}.ssp-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border,#cbd5e1);background:var(--bg,#f8fafc);cursor:pointer;font-weight:600}
-.ssp-btn.primary{background:var(--brand,#2563eb);color:#fff;border-color:transparent}.ssp-btn:disabled{opacity:.55;cursor:default}
+.ssp-btn.primary{background:var(--brand,#000080);color:#fff;border-color:transparent}.ssp-btn:disabled{opacity:.55;cursor:default}
 .ssp-details summary{cursor:pointer;color:var(--text3,#64748b)}
 .ssp-log{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed var(--border,#e2e8f0);font-size:11.5px}.ssp-log span:first-child{color:var(--text4,#94a3b8);font-variant-numeric:tabular-nums}
 .ssp-log.error span:last-child{color:#dc2626}.ssp-log.offline span:last-child{color:#b45309}

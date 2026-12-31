@@ -5,8 +5,8 @@ html body .sidebar{background:var(--dp-navy)!important}
 html body .sidebar .sb-header{background:transparent!important}
 html body .dh-wrap.dh2{--dh-bg1:var(--dp-navy);--dh-bg2:var(--dp-navy);--dh-bg3:var(--dp-navy);background:var(--dp-navy)!important}
 html body .dh-wrap.dh2 .dh2-topbar{background:var(--dp-navy)!important;border-bottom-color:rgba(255,255,255,.22)}
-/* Khung con sáng hơn nền một chút + viền trắng mờ để vẫn phân tách được trên nền navy */
-html body .dh-wrap.dh2 .dh3-panel{background:#0a0a8f!important;border-color:rgba(255,255,255,.22)!important}
+/* Khung con cùng màu nền, phân tách bằng viền trắng mờ */
+html body .dh-wrap.dh2 .dh3-panel{background:var(--dp-navy)!important;border-color:rgba(255,255,255,.22)!important}
 
 /* Nhật ký & Cài đặt dùng toàn bộ chiều rộng */
 html body[data-tab="nhatKy"] .main-content,html body[data-tab="settings"] .main-content{max-width:none!important;width:100%;box-sizing:border-box}
@@ -14,3 +14,8 @@ html body .au,html body .stg{max-width:none;width:100%}
 
 /* Ẩn 2 tab quản trị với tài khoản không phải Admin */
 body.dp-not-admin #sbi-nhatKy,body.dp-not-admin #sbi-settings,body.dp-not-admin #bn-nhatKy,body.dp-not-admin #bn-settings,body.dp-not-admin .sb-section[data-g="heThong"]{display:none!important}
+
+/* Toàn bộ khung/nút xanh dùng chung tông navy */
+:root{--brand:#000080;--brand2:#000080;--navy:#000080;--navy2:#000080}
+html body .au-head,html body .stg-hero{background:#000080}
+html body .dh-wrap.dh2 .dh-card.st-ready .dh-status-chip{background:#000080;color:#fff}

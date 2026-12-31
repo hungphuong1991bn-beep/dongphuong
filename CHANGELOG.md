@@ -47,3 +47,7 @@
 - Nhân viên không còn vào được các tuỳ chọn giao diện, thông báo và thẻ phiên bản nằm trong Cài đặt.
 - Nút chuông và ô tài khoản ở Điều hành SX mở bảng thông báo và menu tài khoản; ẩn các lối tắt sang Nhật ký với người không phải Admin.
 - sw.js cache v66.
+
+## Đồng bộ màu xanh sang navy #000080
+- Khung, nút, tiêu đề và mục đang chọn màu xanh dương đậm/vừa đổi sang #000080 (sửa trực tiếp trong các file CSS và style viết thẳng trong JS; cache v67).
+- Giữ nguyên: xanh lá, xanh ngọc, nền xanh rất nhạt, biểu đồ vẽ bằng mã, file xuất/in.

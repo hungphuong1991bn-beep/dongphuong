@@ -1,5 +1,5 @@
 /* Đông Phương Smart Factory: lớp giao diện công nghiệp, nạp cuối. Chỉ đổi trình bày. */
-:root{--brand:#1459C7;--brand2:#0E459E;--navy:#0B2352;--navy2:#071A3E;--sf-cyan:#22C3E6;--bg:#EEF3F9;--border:#D9E2EE;--r:8px;--r-lg:12px}
+:root{--brand:#000080;--brand2:#000080;--navy:#000080;--navy2:#000080;--sf-cyan:#22C3E6;--bg:#EEF3F9;--border:#D9E2EE;--r:8px;--r-lg:12px}
 
 /* Sidebar navy */
 .sidebar{background:linear-gradient(180deg,var(--navy),var(--navy2))!important;border-right:0!important}
@@ -57,9 +57,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)!important}
 html,body,.main-wrap{overscroll-behavior-y:contain}
 
 /* Thông báo "Đã làm mới dữ liệu" */
-#toast.dp-fresh{align-items:center;gap:10px;overflow:hidden;color:#fff!important;background:linear-gradient(135deg,#0B2352,#10397A)!important;border:1px solid rgba(34,195,230,.6);border-radius:999px!important;padding:10px 20px 10px 12px!important;box-shadow:0 12px 32px -10px rgba(34,195,230,.75)!important;font-weight:700}
+#toast.dp-fresh{align-items:center;gap:10px;overflow:hidden;color:#fff!important;background:linear-gradient(135deg,#000080,#000080)!important;border:1px solid rgba(34,195,230,.6);border-radius:999px!important;padding:10px 20px 10px 12px!important;box-shadow:0 12px 32px -10px rgba(34,195,230,.75)!important;font-weight:700}
 #toast.dp-fresh.show{display:flex!important}
-#toast.dp-fresh::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--sf-cyan);color:#071A3E;font-weight:900}
+#toast.dp-fresh::before{content:"✓";display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--sf-cyan);color:#000080;font-weight:900}
 #toast.dp-fresh::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#22C3E6,#fff);transform-origin:left}
 @media (prefers-reduced-motion:no-preference){
   #toast.dp-fresh.show::before{animation:dpPop .4s cubic-bezier(.34,1.56,.64,1)}
@@ -70,14 +70,14 @@ html,body,.main-wrap{overscroll-behavior-y:contain}
 
 /* Nhật ký thao tác */
 .lg{max-width:1080px;margin:0 auto}
-.lg-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#071A3E,#123B7A)}
+.lg-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 20px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#000080,#000080)}
 .lg-head h2{font-size:19px}.lg-head span{font-size:12.5px;color:#CFE0FA}
 .lg-head button{margin-left:8px;padding:8px 14px;border-radius:8px;border:1px solid rgba(34,195,230,.7);background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .lg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.lg-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--text3)}.lg-stat b{display:block;font-size:24px;color:#0B2352}
+.lg-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--text3)}.lg-stat b{display:block;font-size:24px;color:#000080}
 .lg-filter{display:flex;flex-wrap:wrap;gap:8px}.lg-filter>*{flex:1 1 150px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);font:inherit;color:var(--text)}.lg-filter>:first-child{flex-basis:260px}
-.lg-day{margin:18px 0 8px;font-size:13px;color:#0B2352;text-transform:capitalize}
-.lg-item{--c:#1459C7;display:grid;grid-template-columns:72px 1fr;gap:14px}.lg-item.del{--c:#D6473C}.lg-item.cl{--c:#0891B2}.lg-item.ns{--c:#6C5CE0}.lg-item.tk{--c:#556072}
+.lg-day{margin:18px 0 8px;font-size:13px;color:#000080;text-transform:capitalize}
+.lg-item{--c:#000080;display:grid;grid-template-columns:72px 1fr;gap:14px}.lg-item.del{--c:#D6473C}.lg-item.cl{--c:#0891B2}.lg-item.ns{--c:#6C5CE0}.lg-item.tk{--c:#556072}
 .lg-item time{font-size:12px;color:var(--text3);text-align:right;padding-top:12px;font-variant-numeric:tabular-nums}
 .lg-card{position:relative;min-width:0;border-left:2px solid var(--border);padding:0 0 10px 14px;overflow-wrap:anywhere}
 .lg-card::before{content:"";position:absolute;left:-6px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--c)}
@@ -166,7 +166,7 @@ body .dh-wrap.dh2 .dh4-row .dh4-tag-bo{background:#C2410C;color:#fff}
 
 /* ── Bóng đổ nhẹ cho thanh điều hướng và menu bên ── */
 @media (min-width:641px){body .topbar{z-index:30;background:linear-gradient(180deg,#FFFFFF,#F7FAFF)!important;border-bottom:1px solid rgba(34,195,230,.45)!important;box-shadow:0 1px 2px rgba(11,35,82,.06),0 8px 20px -10px rgba(11,35,82,.28)!important}}
-@media (min-width:641px){body .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,#1459C7,#22C3E6 45%,transparent)}}
+@media (min-width:641px){body .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,#000080,#22C3E6 45%,transparent)}}
 body .sidebar{box-shadow:4px 0 8px -2px rgba(6,15,36,.22),12px 0 28px -12px rgba(6,15,36,.38),inset -1px 0 0 rgba(148,197,255,.16)!important}
 body .bottom-nav{box-shadow:0 -1px 2px rgba(11,35,82,.06),0 -10px 24px -12px rgba(11,35,82,.3)}
 

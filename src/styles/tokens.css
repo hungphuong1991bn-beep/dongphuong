@@ -1,8 +1,8 @@
 /* ▸ src/styles/tokens.css — đoạn LIÊN TIẾP dòng 1–31 của CSS gốc; thứ tự nạp = thứ tự cascade, KHÔNG đổi thứ tự ◂ */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --brand:#2856D6;--brand2:#1D3FAE;--brand3:#5B85F5;
-  --navy:#132C66;--navy2:#0C1F4D;--navy-l:#1F3E82;
+  --brand:#000080;--brand2:#000080;--brand3:#5B85F5;
+  --navy:#000080;--navy2:#000080;--navy-l:#000080;
   --purple-m:#6C5CE0;--purple-l:#EEECFC;
   --cyan-m:#0891B2;--cyan-l:#E0F4F8;
   --pink-m:#BE4A82;--pink-l:#FBEAF2;

@@ -1,16 +1,16 @@
-#bslRoot{padding:16px;color:#14233f;font-variant-numeric:tabular-nums}
+#bslRoot{padding:16px;color:#000080;font-variant-numeric:tabular-nums}
 #bslRoot section,.bsl-bar-filter,.bsl-kpis>div{background:#fff;border:1px solid #e3e9f3;border-radius:14px;padding:16px;margin:0 0 12px;min-width:0}
 #bslRoot h3{margin:0 0 12px;font-size:14px}
 .bsl-head,.bsl-title{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bsl-head{margin-bottom:14px}.bsl-head>div,.bsl-title h3{flex:1}.bsl-title{margin-bottom:12px}#bslRoot .bsl-title h3{margin:0}
 .bsl-head h2{margin:0;font-size:22px}.bsl-head span,#bslRoot small,.bsl-note{color:#61708c;font-size:12px}
-#bslRoot button{padding:8px 14px;border:1px solid #d3dcec;border-radius:9px;background:#fff;color:#1b3566;font-weight:600;cursor:pointer}
-#bslRoot button.bsl-primary,#bslRoot .bsl-seg button.on{background:#2458c6;border-color:#2458c6;color:#fff}
+#bslRoot button{padding:8px 14px;border:1px solid #d3dcec;border-radius:9px;background:#fff;color:#000080;font-weight:600;cursor:pointer}
+#bslRoot button.bsl-primary,#bslRoot .bsl-seg button.on{background:#000080;border-color:#2458c6;color:#fff}
 #bslRoot button:focus-visible,#bslRoot summary:focus-visible{outline:2px solid #2458c6;outline-offset:2px}
 .bsl-filters,.bsl-kpis,.bsl-grid{display:grid;gap:10px}
 .bsl-filters{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .bsl-filters label{font-size:12px;color:#61708c;display:grid;gap:4px;min-width:0}
-#bslRoot select,#bslRoot input{padding:8px;border:1px solid #d3dcec;border-radius:8px;background:#fff;color:#14233f;max-width:100%}
+#bslRoot select,#bslRoot input{padding:8px;border:1px solid #d3dcec;border-radius:8px;background:#fff;color:#000080;max-width:100%}
 .bsl-filters select,.bsl-filters input{width:100%}
 .bsl-bar-filter summary{cursor:pointer;margin-top:12px;font-size:13px;font-weight:600;color:#2458c6}
 .bsl-bar-filter details .bsl-filters{margin-top:10px}
@@ -19,7 +19,7 @@
 .bsl-kpis strong,.bsl-scrap strong{display:block;font-size:26px;margin:4px 0}
 #bslRoot u{font-size:12px;text-decoration:none;color:#61708c}
 .bsl-kpis i{display:block;height:4px;background:#edf1f8;border-radius:4px;margin-bottom:6px}
-.bsl-kpis b,.bsl-bar b{display:block;height:100%;background:#2f6bdc;border-radius:4px}
+.bsl-kpis b,.bsl-bar b{display:block;height:100%;background:#000080;border-radius:4px}
 .bsl-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #dbe3f0;margin:8px 0 12px}
 #bslRoot .bsl-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#61708c;white-space:nowrap}
 #bslRoot .bsl-tabs button.on{border-bottom-color:#2458c6;color:#2458c6}
@@ -55,7 +55,7 @@
 #bslRoot .bsl-grid>section{margin:0}
 .bsl-cols{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;min-height:150px;border-bottom:1px solid #e3e9f3;padding-bottom:4px}
 .bsl-cols>div{flex:1 0 40px;max-width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
-.bsl-cols i{width:60%;background:#2f6bdc;border-radius:4px 4px 0 0}
+.bsl-cols i{width:60%;background:#000080;border-radius:4px 4px 0 0}
 .bsl-cols em{font-style:normal;font-weight:600}.bsl-cols span{color:#61708c;white-space:nowrap}
 .bsl-empty{margin:0;padding:12px 0;color:#61708c;font-size:13px;text-align:center}
 .bsl-bar{margin:6px 0}.bsl-scrap{margin-bottom:8px}

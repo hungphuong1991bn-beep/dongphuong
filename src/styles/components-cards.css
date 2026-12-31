@@ -2,11 +2,11 @@
 /* ── KẾ HOẠCH SX: khối header dạng "dashboard tối" hiện đại — nền xanh
    navy đậm đồng nhất, khung kính mờ (glass) cho STT / Trạng thái / Ưu
    tiên / Thời gian chạy, nhận diện nhanh chỉ bằng liếc mắt ── */
-.kh-hd{padding:10px 12px 9px;border-radius:var(--r) var(--r) 0 0;border-bottom:1px solid rgba(255,255,255,.15);transition:background .2s;position:relative;overflow:hidden;background:linear-gradient(135deg,#4a7fc0 0%,#5b90d0 48%,#6fa3de 100%);box-shadow:inset 0 -1px 0 rgba(255,255,255,.12)}
+.kh-hd{padding:10px 12px 9px;border-radius:var(--r) var(--r) 0 0;border-bottom:1px solid rgba(255,255,255,.15);transition:background .2s;position:relative;overflow:hidden;background:linear-gradient(135deg,#000080 0%,#5b90d0 48%,#6fa3de 100%);box-shadow:inset 0 -1px 0 rgba(255,255,255,.12)}
 .kh-hd::before{content:'';position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.18),rgba(255,255,255,0) 42%);pointer-events:none}
-.kh-hd.status-pending{background:linear-gradient(135deg,#4a7fc0 0%,#5b90d0 48%,#d6a344 130%)}
-.kh-hd.status-running{background:linear-gradient(135deg,#4a7fc0 0%,#5b90d0 48%,#79b0e6 130%)}
-.kh-hd.status-done{background:linear-gradient(135deg,#4a7fc0 0%,#5b90d0 48%,#4bc192 130%)}
+.kh-hd.status-pending{background:linear-gradient(135deg,#000080 0%,#5b90d0 48%,#d6a344 130%)}
+.kh-hd.status-running{background:linear-gradient(135deg,#000080 0%,#5b90d0 48%,#79b0e6 130%)}
+.kh-hd.status-done{background:linear-gradient(135deg,#000080 0%,#5b90d0 48%,#4bc192 130%)}
 .kh-seq{width:23px;height:23px;border-radius:8px;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.3)}
 .kh-badge{box-shadow:0 1px 3px rgba(15,23,42,.1);font-size:10.5px;padding:2px 8px}
 .kh-pri{border-width:1.5px;border-style:solid;font-size:10.5px;padding:2px 8px}
@@ -64,7 +64,7 @@
 .spec-box-lbl{font-size:8px;color:var(--text4);font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:.4px;opacity:.8}
 .spec-row{display:flex;gap:6px;padding:2px 14px 6px;flex-wrap:wrap;align-items:center}
 .spec-tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text2);white-space:nowrap}
-.spec-tag.mat{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.spec-tag.mat{background:#eff6ff;border-color:#bfdbfe;color:#000080}
 .spec-tag.kg{background:#f0fdf4;border-color:#86efac;color:#166534;font-size:13px;font-weight:800}
 .spec-tag.pri{font-weight:800}
 .card-spec{font-size:12.5px;color:var(--text2);padding:2px 14px}

@@ -9,7 +9,7 @@ body[data-tab="dashboard"] .main-wrap{background:transparent}
 
 /* 2. Biến màu: chuyển .sf-wrap từ nền tối sang nền sáng bằng token chung */
 .sf-wrap{--p:var(--card);--pb:var(--border);--tx:var(--text);--tx2:var(--text3);--ok:var(--green);--warn:var(--amber);--bad:var(--red);--ac:var(--brand);
-  --blue:#2856D6;--blue-l:#E8EEFD;--teal:#0891B2;--teal-l:#E0F4F8;--grn:#0C7A54;--grn-l:#E3F5EE;--pur:#6C5CE0;--pur-l:#EEECFC;--org:#C2700A;--org-l:#FCF0DE;--rd:#9C2E27;--rd-l:#FBEAE8;
+  --blue:#000080;--blue-l:#E8EEFD;--teal:#0891B2;--teal-l:#E0F4F8;--grn:#0C7A54;--grn-l:#E3F5EE;--pur:#6C5CE0;--pur-l:#EEECFC;--org:#C2700A;--org-l:#FCF0DE;--rd:#9C2E27;--rd-l:#FBEAE8;
   color:var(--text)}
 .sf-wrap small{color:var(--text3)}
 .sf-na{color:var(--text4)}

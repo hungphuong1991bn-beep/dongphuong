@@ -34,7 +34,7 @@
 .hr-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hr-form-err{color:#dc2626;font-size:12.5px;min-height:18px;margin-top:6px}
 .hr-diff{font-size:12px;overflow-wrap:anywhere}.hr-diff s{color:#dc2626}.hr-diff span{color:#16a34a}
 .hr-warn{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:0 8px}.hr-warn.bad{color:#b91c1c;background:#fee2e2}.hr-warn.ok{color:#15803d;background:#dcfce7}
-.hr-grade{display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;font-weight:800;padding:1px 6px}.hr-grade.gA{background:#16a34a}.hr-grade.gB{background:#2563eb}.hr-grade.gC{background:#d97706}.hr-grade.gD{background:#dc2626}
+.hr-grade{display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;font-weight:800;padding:1px 6px}.hr-grade.gA{background:#16a34a}.hr-grade.gB{background:#000080}.hr-grade.gC{background:#d97706}.hr-grade.gD{background:#dc2626}
 .hr-lv{letter-spacing:2px;color:#2563eb;white-space:nowrap}.hr-lv i{font-style:normal;color:var(--border)}
 .hr-pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text3)}.hr-pager span{margin-right:auto}
 .hr-fold{border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:10px}.hr-fold summary{cursor:pointer;font-weight:700;font-size:13px}

@@ -342,7 +342,7 @@ function renderKeHoach(){
       <div class="kh-filter-right">
         <span class="kh-filter-count">Hiển thị <b>${list.length}</b> / ${allActive.length} kế hoạch</span>
         <span class="kh-legend">
-          <span><b style="background:#2563EB"></b>Đang chạy</span>
+          <span><b style="background:#000080"></b>Đang chạy</span>
           <span><b style="background:#F59E0B"></b>Sắp hạn</span>
           <span><b style="background:#DC2626"></b>Quá hạn</span>
         </span>

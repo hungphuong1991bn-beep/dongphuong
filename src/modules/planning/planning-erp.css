@@ -10,7 +10,7 @@
    nên các quy tắc mới bên dưới chỉ nhắm vào .kh-kpi-row (scope riêng của
    tab Kế hoạch SX) để không ảnh hưởng KPI của Đơn hàng/Đơn hoàn thành.
    ══════════════════════════════════════════════════════════════════════ */
-.kh-page{--khNavy:#0B2559;--khBlue:#2563EB;--khGreen:#16A34A;--khOrange:#F59E0B;--khRed:#DC2626;--khBg:#F5F7FA;--khCard:#FFFFFF;--khBorder:#E5E7EB;--khText:#111827;--khText2:#64748B}
+.kh-page{--khNavy:#000080;--khBlue:#000080;--khGreen:#16A34A;--khOrange:#F59E0B;--khRed:#DC2626;--khBg:#F5F7FA;--khCard:#FFFFFF;--khBorder:#E5E7EB;--khText:#111827;--khText2:#64748B}
 
 /* ── KPI ROW: 6 thẻ (Chờ SX / Đang SX / Ưu tiên / Trễ / Hoàn thành / Tổng kg) ── */
 .kh-kpi-sticky{margin-bottom:2px}
@@ -95,7 +95,7 @@
 .spec-box-lbl{font-size:8.5px;color:var(--khText2);font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.4px}
 .spec-row{display:flex;gap:6px;padding:8px 14px 10px;flex-wrap:wrap;align-items:center}
 .spec-tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--khBg);border:1px solid var(--khBorder);color:var(--khText2);white-space:nowrap}
-.spec-tag.mat{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.spec-tag.mat{background:#EFF6FF;border-color:#BFDBFE;color:#000080}
 .spec-tag.kg{background:#F0FDF4;border-color:#86EFAC;color:#166534;font-weight:800}
 
 /* Thời gian: Bắt đầu / Giao hàng */
@@ -110,8 +110,8 @@
 
 /* Chip phân công máy — hiện ngay trên card để phân biệt đơn đang chạy máy nào */
 .kh-meta-row{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;border-top:1px solid var(--khBorder);background:transparent}
-.kh-meta-row .kh-meta-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:11.5px;font-weight:700;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;padding:4px 10px;border-radius:20px}
-.kh-meta-row .kh-meta-item.info{color:#1E40AF}
+.kh-meta-row .kh-meta-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:11.5px;font-weight:700;color:#000080;background:#EFF6FF;border:1px solid #BFDBFE;padding:4px 10px;border-radius:20px}
+.kh-meta-row .kh-meta-item.info{color:#000080}
 
 /* Tiến độ sản xuất */
 .card-progress{padding:10px 14px;border-top:1px solid var(--khBorder)}
@@ -159,7 +159,7 @@
 .ai-card-warn-row{display:flex;align-items:center;gap:6px;padding:8px 14px;font-size:11.5px;font-weight:700;line-height:1.3;border-radius:0}
 .ai-card-warn-row.critical{background:#FEF2F2;color:#991B1B}
 .ai-card-warn-row.warning{background:#FFFBEB;color:#92400E}
-.ai-card-warn-row.info{background:#EFF6FF;color:#1E40AF}
+.ai-card-warn-row.info{background:#EFF6FF;color:#000080}
 .ai-card-warn-ico{font-size:12.5px;flex-shrink:0}
 .ai-card-warn-txt{flex:1}
 .ai-card-warn-jumptag{flex-shrink:0;font-size:8.5px;font-weight:800;background:var(--khRed);color:#fff;padding:1px 6px;border-radius:20px;white-space:nowrap}
