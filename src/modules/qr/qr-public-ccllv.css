@@ -77,3 +77,27 @@
 .pcl-month select{min-width:0}
 @media(min-width:700px){.pcl-month{max-width:420px}}
 @media(max-width:600px){.pcl-bar input{flex-basis:100%}}
+/* Tab Lịch làm việc */
+.pcl-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:6px 0 12px}
+.pcl-now>*{margin:0}
+.pcl .pcl-mine{text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#ffc938;color:#1d1600}
+.pcl-mine b{display:block;font-size:19px;margin:2px 0}.pcl-mine small{display:block;font-size:12px}
+.pcl-live{background:#fff;border:1px solid #e0e4f2;border-radius:16px;padding:14px 16px}
+.pcl-live>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px}.pcl-live b{color:#000080;font-size:15px}
+.pcl-live small{font-size:12px;color:#596083}
+.pcl-prog{height:8px;background:#e7e9fb;border-radius:8px;margin:10px 0 7px;overflow:hidden}.pcl-prog i{display:block;height:100%;background:#000080}
+.pcl-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px}
+.pcl-chips button{flex:none;border:1.5px solid #cfd5ea;background:#fff;border-radius:22px;padding:8px 14px;font-weight:700;font-size:13px}
+.pcl-chips button[aria-pressed=true]{background:#000080;border-color:#000080;color:#fff}
+.pcl-sheetbox{margin-bottom:20px}.pcl-sheetbox header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pcl-sheetbox h2{font-size:18px;font-weight:800}
+.pcl-badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.pcl-badge.live{background:#d8f3e6;color:#075c3f}.pcl-badge.soon{background:#e4e7ff;color:#1c1c9c}.pcl-badge.old{background:#fbe3e1;color:#9c2e27}
+.pcl-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:10px;align-items:start}
+.pcl-col{background:#fff;border:1px solid #e0e4f2;border-radius:16px;overflow:hidden}
+.pcl-colhead{background:var(--b);color:var(--c);border-top:4px solid var(--c);padding:10px 12px}
+.pcl-colhead>div:first-child{display:flex;justify-content:space-between;font-size:15px}
+.pcl-colhead small{font-size:12px;font-weight:600}
+.pcl-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.pcl-tags span{background:#fff;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:700}
+.pcl .pcl-col .pcl-person{padding:9px 12px}
+.pcl .pcl-person.me{background:#fff4d6}.pcl-person.away .pcl-av,.pcl-person.away b{opacity:.55}
+.pcl-no{font-size:11px;color:#8b91ad;font-variant-numeric:tabular-nums}

@@ -2,7 +2,7 @@
 // Chỉ ĐỌC dữ liệu. Tổng công dùng chung pubComputeTotal() với trang quản trị.
 
 const _pubCcllvTracked = new Set(); // tránh đếm trùng lượt xem cùng 1 tab trong 1 lần mở trang
-let _pubCc = { workers:[], attendance:{}, sheets:[], leaves:[], ym:'', tab:'llv', q:'', dept:'', sort:'name', view:'', person:null, dbUrl:'', loadedAt:null };
+let _pubCc = { workers:[], attendance:{}, sheets:[], leaves:[], ym:'', tab:'llv', q:'', dept:'', shift:'', sort:'name', view:'', person:null, dbUrl:'', loadedAt:null };
 
 // Bỏ dấu tiếng Việt để gõ "nguyen van" vẫn tìm ra "Nguyễn Văn"
 function pclFold(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim(); }
@@ -65,31 +65,82 @@ function pclPersonBtn(attr, name, sub, extra, right){
 }
 function pclStatBar(items){ return `<div class="pcl-stats">${items.map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>`; }
 
+// Giờ [bắt đầu, kết thúc] của 1 ca: đọc từ lịch đã đăng, thiếu thì dùng giờ mặc định
+function pclShiftTime(k, text){
+  const m = String(text||'').match(/(\d{1,2})\s*[h:](\d{2})?\s*[–—-]\s*(\d{1,2})\s*[h:](\d{2})?/i);
+  if(m) return [+m[1]+(+m[2]||0)/60, +m[3]+(+m[4]||0)/60];
+  const d = SCH_BUILTIN[k];
+  return d && d.start ? [schTimeToMin(d.start)/60, schTimeToMin(d.end)/60] : null;
+}
+function pclIsOn(t){ const n = new Date(), h = n.getHours()+n.getMinutes()/60; return !!t && (t[0]<t[1] ? h>=t[0]&&h<t[1] : h>=t[0]||h<t[1]); }
+function pclHM(h){ const m = Math.round(h*60); return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`; }
+function pclDur(h){ const m = Math.round(h*60); return `${Math.floor(m/60)} giờ ${m%60} phút`; }
+
+// Trạng thái hiệu lực, suy từ ô "Thời gian áp dụng" gõ tay. Không đọc được ngày thì không gắn nhãn.
+function pclPeriod(text){
+  const hit = String(text||'').match(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g);
+  if(!hit) return '';
+  const yr = (hit[hit.length-1].split('/')[2]) || todayStr().slice(0,4);
+  let a = llvParseOneDateTok(hit[0], llvNormYear(yr)), b = llvParseOneDateTok(hit[hit.length-1], llvNormYear(yr));
+  if(!a || !b) return '';
+  if(a>b && !hit[0].split('/')[2]) a = (+a.slice(0,4)-1) + a.slice(4);
+  const t = todayStr();
+  const [cls,label] = t<a ? ['soon','Sắp áp dụng'] : t>b ? ['old','Đã hết hạn'] : ['live','Đang áp dụng'];
+  return `<span class="pcl-badge ${cls}">${label}</span>`;
+}
+function pclMe(){ try{ return localStorage.getItem('pcl_me')||''; }catch(e){ return ''; } }
+function pclSetMe(id){ try{ pclMe()===id ? localStorage.removeItem('pcl_me') : localStorage.setItem('pcl_me', id); }catch(e){} }
+
+// Thẻ đầu tab: lịch của tôi + ca đang chạy theo lịch đã đăng
+function pclNowHtml(){
+  const me = _pubCc.workers.find(w=>w.id===pclMe());
+  let mine = '<div class="pcl-card pcl-note">Mẹo: chạm vào tên của bạn rồi chọn "Đây là tôi" để lần sau thấy ca của mình ngay đầu trang.</div>';
+  if(me){
+    const list = pclScheduleOf(me);
+    mine = `<button class="pcl-mine" data-wid="${pubEsc(me.id)}"><small>Ca của tôi, ${pubEsc(me.name)}</small>${list.map(({sheet,r})=>{ const lv = pclLeaveText(r,sheet); return `<b>${pubEsc(lv?'Nghỉ: '+lv:(r.time||'Chưa phân ca'))}</b><small>${pubEsc(sheet.name||'')} ${pclPeriod(sheet.period)}</small>`; }).join('')||'<b>Chưa có trong lịch đang đăng</b>'}</button>`;
+  }
+  const all = _pubCc.sheets.filter(s=>!/pcl-badge (soon|old)/.test(pclPeriod(s.period))).reduce((a,s)=>a.concat((s.rows||[]).map(r=>({r,s,k:llvShiftKey(r.time)}))),[]);
+  const now = new Date(), h = now.getHours()+now.getMinutes()/60;
+  const cards = ['ca1','ca2','ca3','hc','tangca'].map(k=>{
+    const inShift = all.filter(x=>x.k===k); if(!inShift.length) return '';
+    const t = pclShiftTime(k, inShift[0].r.time); if(!pclIsOn(t)) return '';
+    const total = (t[1]-t[0]+24)%24 || 24, done = (h-t[0]+24)%24;
+    const here = inShift.filter(x=>!pclLeaveText(x.r,x.s)).length;
+    return `<div class="pcl-live"><div><b>${LLV_SHIFT_SHORT[k]} đang làm</b><span>${here} người theo lịch</span></div><div class="pcl-prog"><i style="width:${Math.min(100,done/total*100)}%"></i></div><small>${pclHM(t[0])} đến ${pclHM(t[1])}, còn ${pclDur(total-done)}</small></div>`;
+  }).join('');
+  return `<div class="pcl-now">${mine}${cards}</div>`;
+}
+
 function pclScheduleHtml(){
-  const q = pclFold(_pubCc.q);
-  let people = 0, away = 0; const shifts = new Set();
+  const q = pclFold(_pubCc.q), count = {};
+  let people = 0, away = 0;
   const cards = _pubCc.sheets.map((sheet, si)=>{
     const rows = (sheet.rows||[]).map((r, ri)=>{
-      if(!r) return null;
       const w = pclWorkerOf(r), dept = (w && w.boPhan) || llvWorkerDept(r.name, _pubCc.workers);
       if(_pubCc.dept && dept!==_pubCc.dept) return null;
       if(q && !pclFold(`${r.name} ${dept}`).includes(q)) return null;
-      return Object.assign({}, r, {_ri:ri, _dept:dept});
+      return Object.assign({}, r, {_ri:ri, _dept:dept, _id:w&&w.id});
     }).filter(Boolean);
-    if((q || _pubCc.dept) && !rows.length) return '';
     const groups = llvGroupRows(rows).map(g=>{
-      shifts.add(g.key);
-      const items = g.items.map(({r})=>{
-        const lv = pclLeaveText(r, sheet); people++; if(lv) away++;
-        return pclPersonBtn(`data-row="${si}:${r._ri}"`, r.name, pubEsc([r._dept, r.time, r.gender].filter(Boolean).join(', ')),
-          (lv?`<em>Nghỉ: ${pubEsc(lv)}</em>`:'') + (r.note?`<small>Ghi chú: ${pubEsc(r.note)}</small>`:''));
+      count[g.key] = (count[g.key]||0) + g.items.length;
+      if(_pubCc.shift && _pubCc.shift!==g.key) return '';
+      const depts = {}; let off = 0;
+      const items = g.items.map(({r},i)=>{
+        const lv = pclLeaveText(r, sheet); people++; if(lv){ away++; off++; }
+        if(r._dept) depts[r._dept] = (depts[r._dept]||0)+1;
+        return `<button class="pcl-person${r._id&&r._id===pclMe()?' me':''}${lv?' away':''}" data-row="${si}:${r._ri}"><span class="pcl-av" style="background:${g.meta.bg};color:${g.meta.color}">${pclInitials(r.name)}</span><span class="pcl-who"><b>${pubEsc(r.name||'—')}</b><small>${pubEsc([r._dept, r.gender].filter(Boolean).join(', '))}</small>${lv?`<em>Nghỉ: ${pubEsc(lv)}</em>`:''}${r.note?`<small>Ghi chú: ${pubEsc(r.note)}</small>`:''}</span><span class="pcl-no">${i+1}</span></button>`;
       }).join('');
-      return `<div class="pcl-shift" style="background:${g.meta.bg};color:${g.meta.color}"><span>${g.meta.label}</span><span>${g.items.length} người</span></div><div class="pcl-list">${items}</div>`;
+      const t = pclShiftTime(g.key, g.items[0].r.time);
+      return `<div class="pcl-col" style="--c:${g.meta.color};--b:${g.meta.bg}"><div class="pcl-colhead"><div><b>${g.meta.label}</b><b>${g.items.length-off}/${g.items.length}</b></div><small>${t&&g.key!=='nghi'?`${pclHM(t[0])} đến ${pclHM(t[1])}`:'Không xếp giờ'}${pclIsOn(t)&&g.key!=='nghi'?' · đang trong ca':''}</small><div class="pcl-tags">${Object.entries(depts).map(([d,n])=>`<span>${pubEsc(d)}: ${n}</span>`).join('')}</div></div>${items}</div>`;
     }).join('');
-    return `<section class="pcl-card"><h2>${pubEsc(sheet.name||'Bộ phận')}</h2>${sheet.period?`<div class="pcl-note">Áp dụng: ${pubEsc(sheet.period)}</div>`:''}${sheet.warning?`<div class="pcl-warn">${pubEsc(sheet.warning)}</div>`:''}${groups||'<div class="pcl-empty">Chưa có nhân viên trong lịch</div>'}</section>`;
+    if(!groups && (q || _pubCc.dept || _pubCc.shift)) return '';
+    return `<section class="pcl-sheetbox"><header><h2>${pubEsc(sheet.name||'Bộ phận')}</h2>${pclPeriod(sheet.period)}</header>${sheet.period?`<div class="pcl-note">Áp dụng: ${pubEsc(sheet.period)}</div>`:''}${sheet.warning?`<div class="pcl-warn">${pubEsc(sheet.warning)}</div>`:''}<div class="pcl-board">${groups||'<div class="pcl-empty">Chưa có nhân viên trong lịch</div>'}</div></section>`;
   }).join('');
-  const empty = `<div class="pcl-card pcl-empty">${_pubCc.sheets.length?'Không tìm thấy ai khớp. Thử gõ ngắn hơn hoặc chọn "Tất cả bộ phận".':'Chưa có lịch làm việc nào được đăng.'}</div>`;
-  return pclStatBar([[people,'lượt xếp lịch'],[shifts.size,'nhóm ca'],[away,'đang nghỉ'],[_pubCc.sheets.length,'bảng lịch']]) + (cards || empty);
+  const total = Object.values(count).reduce((a,b)=>a+b,0);
+  const chips = [['','Tất cả',total]].concat(LLV_SHIFT_ORDER.filter(k=>count[k]||_pubCc.shift===k).map(k=>[k,LLV_SHIFT_SHORT[k],count[k]||0]))
+    .map(([k,l,n])=>`<button data-shift="${k}" aria-pressed="${_pubCc.shift===k}">${l} <b>${n}</b></button>`).join('');
+  const empty = `<div class="pcl-card pcl-empty">${_pubCc.sheets.length?'Không tìm thấy ai khớp. Thử gõ ngắn hơn hoặc chọn "Tất cả".':'Chưa có lịch làm việc nào được đăng.'}</div>`;
+  return pclNowHtml() + `<div class="pcl-chips">${chips}</div><div class="pcl-note" style="margin:0 2px 8px">Đang hiện ${people} lượt xếp lịch, ${away} đang nghỉ. Số trên mỗi ca là người đi làm / tổng.</div>` + (cards || empty);
 }
 
 function pubCcAvailableMonthsAsc(){
@@ -137,7 +188,7 @@ function pclSheetHtml(){
     att = pclMonthNav() + pclStatBar([[pubEsc(s.total),'tổng công'],[s.ot,'giờ tăng ca'],[s.days,'ngày đi làm'],[Object.keys(lv).length,'ngày phép']]) +
       `<div class="pcl-cal">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(blank)}${Array.from({length:daysInMonth(ym)},(_,i)=>{ const d=i+1, c=pclCell(row[d], lv[d]); return `<div class="${c.cls} ${attDateStr(ym,d)===todayStr()?'today':''}">${d}<b>${c.text||'&nbsp;'}</b></div>`; }).join('')}</div>`;
   }
-  return `<div class="pcl-sheet" role="dialog" aria-modal="true" aria-label="Chi tiết người lao động"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="pcl-av">${pclInitials(name)}</span><span class="pcl-who"><b>${pubEsc(name||'—')}</b><small>${pubEsc((w&&w.boPhan)||'')}</small></span><div class="pcl-month" style="margin:0"><button data-close>Đóng</button></div></div>${sched}<div style="height:12px"></div>${att}</div>`;
+  return `<div class="pcl-sheet" role="dialog" aria-modal="true" aria-label="Chi tiết người lao động"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="pcl-av">${pclInitials(name)}</span><span class="pcl-who"><b>${pubEsc(name||'—')}</b><small>${pubEsc((w&&w.boPhan)||'')}</small></span><div class="pcl-month" style="margin:0"><button data-close>Đóng</button></div></div>${sched}${w?`<div class="pcl-month" style="margin-top:8px"><button data-me="${pubEsc(w.id)}">${pclMe()===w.id?'Bỏ ghim tên tôi':'Đây là tôi'}</button></div>`:''}<div style="height:12px"></div>${att}</div>`;
 }
 
 // Vẽ lại vùng nội dung (không vẽ lại ô tìm kiếm để khỏi mất con trỏ khi đang gõ)
@@ -162,6 +213,8 @@ function pclOnClick(e){
   if(e.target.id==='pclModal') return pclClose();
   const b = e.target.closest('button'); if(!b) return;
   const d = b.dataset;
+  if('shift' in d){ _pubCc.shift = d.shift; return pubCcRender(); }
+  if(d.me){ pclSetMe(d.me); return pubCcRender(); }
   if(d.tab) return pubCcllvSwitchTab(d.tab);
   if('reload' in d) return renderPublicCcllv();
   if('close' in d) return pclClose();
