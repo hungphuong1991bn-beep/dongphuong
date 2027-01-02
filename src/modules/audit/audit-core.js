@@ -108,7 +108,15 @@
   const FAMILY = {'Đơn hàng':1,'Kế hoạch sản xuất':1,'Sản xuất':1,'Khác':1};
   const sameFamily=(a,b)=>a===b || (FAMILY[a]&&FAMILY[b]) || (a==='Tài khoản'&&b==='Bảo mật');
   // Gộp lời gọi log() và sự kiện so sánh dữ liệu trong CÙNG một thao tác (chống ghi trùng)
-  function mergeBatch(manual, auto){
+  function mergeBatch(manual, autoRaw){
+    const seen=new Map();
+    const auto=autoRaw.filter(e=>{
+      if(!e.objectId) return true;
+      const k=e.module+'|'+e.objectId+'|'+e.action, first=seen.get(k);
+      if(!first){ seen.set(k,e); return true; }
+      if(!first.detail) first.detail=e.detail||'';
+      return false;
+    });
     const out=[], used=new Set();
     manual.forEach(m=>{
       let hit=auto.filter((e,i)=>!used.has(i) && m.objectId && e.objectId===m.objectId);

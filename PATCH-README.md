@@ -2,7 +2,7 @@
 
 ## Trước khi làm (bắt buộc)
 1. Tải một bản sao dữ liệu: Firebase Console > Realtime Database > Export JSON.
-2. Mở tab **Rules** và kiểm tra app được đọc/ghi: `appConfig`, `zz_audit`, `zz_audit_health`, `zz_backups`, `zz_safety`, `zz_cfgHistory`. Nếu Rules chỉ cho phép từng nhánh, hãy thêm các nhánh này theo cùng điều kiện đang dùng cho `data`.
+2. Mở tab **Rules** và kiểm tra app được đọc/ghi: `appConfig`, `zz_audit`, `zz_audit_health`, `zz_backups`, `zz_safety`, `zz_cfgHistory`, `zz_hr_deleted`. Nếu Rules chỉ cho phép từng nhánh, hãy thêm các nhánh này theo cùng điều kiện đang dùng cho `data`.
 3. Bản vá dựa trên mã nguồn bạn đã gửi. Nếu repository đã có thay đổi mới hơn, hãy so sánh (`git diff`) trước khi ghi đè.
 
 ## Cài

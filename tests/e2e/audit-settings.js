@@ -162,6 +162,19 @@ const order = (id, extra) => Object.assign({id, status:'pending', createdAt:Date
   await p.reload(); await p.waitForTimeout(3000);
   ok('tải lại sau khôi phục vẫn đăng nhập, có đơn', await p.evaluate(() => !!currentUser && DB.orders.some(o=>o.id==='e2e2')));
 
+  // ── Xoá nhân sự đã nghỉ việc ──
+  await p.evaluate(() => { DB.workers.push({id:'wq',name:'Nghỉ Việc E2E',trangThai:'Đã nghỉ việc'}); DB.attendance=DB.attendance||{}; DB.attendance['2026-11']={wq:{5:'1'}}; saveWorkers(); }); await p.waitForTimeout(1500);
+  await p.evaluate(() => deleteWorker('wq')); await p.evaluate(() => cfOK()); await p.waitForTimeout(2000); await flush(p);
+  const onServer = () => Object.values(db.get('/data/workers')||{}).some(w => w && w.id==='wq');
+  ok('admin xoá được người đã nghỉ có dữ liệu công', !onServer() && await p.evaluate(() => !DB.workers.some(w=>w.id==='wq')));
+  ok('có bản lưu trữ, dữ liệu công giữ nguyên', !!db.get('/zz_hr_deleted/wq') && await p.evaluate(() => DB.attendance['2026-11'].wq[5]==='1'));
+  const dels = trail().filter(e => e.objectId==='wq' && e.action==='Xóa');
+  ok('xoá ghi đúng 1 sự kiện', dels.length===1, dels.map(e=>[e.label,e.detail]));
+  ok('nhân viên thường không xoá/khôi phục được', await B.page.evaluate(async () => { await hrRestoreWorker('wq'); return !DB.workers.some(w=>w.id==='wq'); }) && !!db.get('/zz_hr_deleted/wq'));
+  await p.evaluate(() => { goTab('nhanSu'); return hrDeletedOpen(); }); await p.waitForTimeout(500);
+  await p.click('#hrDeletedModal [data-id="wq"]'); await p.waitForTimeout(2000);
+  ok('khôi phục đưa hồ sơ trở lại', onServer() && !db.get('/zz_hr_deleted/wq'));
+
   // ── Mọi mục cài đặt + mọi tab, máy tính và điện thoại ──
   const secs = ['overview','account','general','users','appearance','notify','production','data','security','integrations','system'];
   await p.evaluate(() => goTab('settings'));

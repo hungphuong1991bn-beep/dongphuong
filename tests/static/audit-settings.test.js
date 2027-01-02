@@ -25,6 +25,10 @@ const cfgCtx = () => {
     const m = A.mergeBatch([{id:'l1', action:'Xóa', label:'Xóa đơn', module:'Đơn hàng', objectId:'1'}], [{id:'a1', action:'Xóa', module:'Đơn hàng', objectId:'1', changes:[]}]);
     assert.strictEqual(m.length, 1); assert.strictEqual(m[0].label, 'Xóa đơn'); assert.strictEqual(m[0].id, 'l1');
   });
+  await t('hai nguồn báo cùng một thao tác chỉ thành một sự kiện', () => {
+    const e = {id:'a', action:'Xóa', module:'Nhân sự', objectId:'w1', changes:[]};
+    assert.strictEqual(A.mergeBatch([], [e, Object.assign({}, e, {id:'b', detail:'x'})]).length, 1);
+  });
   await t('mã băm không đổi sau khi Firebase bỏ null/rỗng; phát hiện sửa đổi', async () => {
     const e = {id:'1', a:'x', b:null, c:[], d:{}}; const h = await A.hash(e);
     assert.strictEqual(await A.hash({a:'x', id:'1'}), h); assert.notStrictEqual(await A.hash({a:'y', id:'1'}), h);

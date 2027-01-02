@@ -4,8 +4,8 @@ Môi trường: Node + Chromium headless, Firebase **giả lập**. Chưa chạy
 | Bộ test | Kết quả |
 |---|---|
 | tests/static (36 file, gồm verify-sw) | 35 đạt, 1 lỗi có sẵn |
-| tests/static/audit-settings.test.js (mới) | 7/7 nhóm đạt |
-| tests/e2e/audit-settings.js (mới) | 58/58 đạt |
+| tests/static/audit-settings.test.js (mới) | 8/8 nhóm đạt |
+| tests/e2e/audit-settings.js (mới) | 63/63 đạt |
 | tests/e2e/functional.js (cũ) | Đạt mọi kiểm tra tuyệt đối |
 
 **Lỗi có sẵn từ trước:** `dp-step3.test.js` mong 18 mục, thực tế 19. Lỗi xuất hiện cả trên mã gốc, tôi không sửa.

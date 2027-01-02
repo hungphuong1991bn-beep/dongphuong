@@ -55,6 +55,51 @@ function workerHistoryCount(id){
   const disc  = (DB.kyLuat||[]).filter(k=>k.workerId===id).length;
   return {att, leave, disc, total: att+leave+disc};
 }
+// ── Xoá hồ sơ người ĐÃ NGHỈ VIỆC (chỉ Admin) ──
+// Lưu bản lưu trữ lên máy chủ TRƯỚC (bắt buộc thành công) rồi mới xoá. Công, nghỉ phép, kỷ luật, lương KHÔNG bị xoá
+// nên khôi phục là trở lại đầy đủ.
+const HR_ARCHIVE='/zz_hr_deleted';
+function hrPurgeWorker(w, h){
+  const name=w.name||'(chưa có tên)';
+  confirm2('Xoá hồ sơ đã nghỉ việc',
+    `Xoá "${name}" khỏi danh sách nhân sự? Người này có ${h.att} ô công, ${h.leave} đơn nghỉ phép, ${h.disc} kỷ luật. Dữ liệu đó không bị xoá, nhưng tên sẽ KHÔNG còn hiện trong bảng chấm công các tháng cũ (nên xuất Excel trước nếu cần). Có thể khôi phục ở "Hồ sơ đã xoá".`,
+    ()=>hrPurgeRun(w.id));
+}
+async function hrPurgeRun(id){
+  const w=DB.workers.find(x=>x.id===id);
+  if(!isAdmin() || !w || w.trangThai!=='Đã nghỉ việc') return;
+  if(!fbOk() || !navigator.onLine){ showToast('⚠️ Cần có mạng để lưu bản lưu trữ trước khi xoá', true); return; }
+  try{ await fbWrite(HR_ARCHIVE+'/'+encodeURIComponent(id), {deletedAt:Date.now(), deletedBy:currentUser.name, worker:w}, 'PUT'); }
+  catch(e){ showToast('❌ Chưa xoá: không lưu được bản lưu trữ ('+(e.message||e)+')', true); return; }
+  DB.workers = DB.workers.filter(x=>x.id!==id);
+  saveWorkers();
+  log('Xóa nhân viên đã nghỉ việc', w.name||id);
+  refreshWorkerViews(); showToast('🗑 Đã xoá hồ sơ — có thể khôi phục ở "Hồ sơ đã xoá"');
+}
+async function hrDeletedOpen(){
+  if(!isAdmin()) return;
+  let list;
+  try{ list=Object.values((await fbRead(HR_ARCHIVE))||{}).filter(r=>r&&r.worker).sort((a,b)=>b.deletedAt-a.deletedAt); }
+  catch(e){ showToast('Không tải được danh sách hồ sơ đã xoá', true); return; }
+  const old=$('hrDeletedModal'); if(old) old.remove();
+  const m=document.createElement('div'); m.id='hrDeletedModal'; m.className='au-modal';
+  m.onclick=e=>{ if(e.target===m) m.remove(); };
+  m.innerHTML=`<div class="au-dialog" role="dialog" aria-modal="true" aria-label="Hồ sơ đã xoá"><header><h3>Hồ sơ đã xoá (${list.length})</h3><button type="button" class="au-btn" onclick="$('hrDeletedModal').remove()">Đóng</button></header>`+
+    (list.length?list.map(r=>`<div class="au-tl-item"><b>${logEsc(r.worker.name||'(chưa có tên)')}</b> ${logEsc(r.worker.maNV||'')}<small>Xoá lúc ${new Date(r.deletedAt).toLocaleString('vi-VN')} bởi ${logEsc(r.deletedBy||'')}</small><button type="button" class="au-btn" data-id="${logEsc(r.worker.id)}" onclick="hrRestoreWorker(this.dataset.id)">Khôi phục</button></div>`).join(''):'<p class="au-empty">Chưa có hồ sơ nào</p>')+'</div>';
+  document.body.appendChild(m);
+}
+async function hrRestoreWorker(id){
+  if(!isAdmin()) return;
+  try{
+    const r=await fbRead(HR_ARCHIVE+'/'+encodeURIComponent(id));
+    if(!r||!r.worker) return showToast('Không tìm thấy bản lưu trữ', true);
+    if(!DB.workers.some(x=>x.id===id)){ DB.workers.push(r.worker); saveWorkers(); log('Khôi phục hồ sơ nhân viên', r.worker.name||id); }
+    await fbWrite(HR_ARCHIVE+'/'+encodeURIComponent(id), null, 'DELETE');
+    const m=$('hrDeletedModal'); if(m) m.remove();
+    refreshWorkerViews(); showToast('✅ Đã khôi phục hồ sơ');
+  }catch(e){ showToast('❌ Khôi phục thất bại: '+(e.message||e), true); }
+}
+
 // [GĐ1 v2.6.0] LỖI GỐC: trước đây xóa nhân viên còn XÓA LUÔN toàn bộ công đã chấm của người đó ở mọi tháng
 // → mất lịch sử không khôi phục được. NAY: nhân viên đã có lịch sử (công / nghỉ phép / kỷ luật) KHÔNG bị xóa;
 // chỉ chuyển sang "Đã nghỉ việc" (giữ nguyên mọi dữ liệu, vẫn xem/xuất được). Chỉ hồ sơ trống (thêm nhầm,
@@ -64,7 +109,7 @@ function deleteWorker(id){if(guardViewer())return;
   const w = DB.workers.find(x=>x.id===id); if(!w) return;
   const h = workerHistoryCount(id);
   if(h.total>0){
-    if((w.trangThai||'Đang làm')==='Đã nghỉ việc'){ showToast('ℹ️ '+(w.name||'Nhân viên')+' đã ở trạng thái Đã nghỉ việc — dữ liệu lịch sử được giữ nguyên'); return; }
+    if((w.trangThai||'Đang làm')==='Đã nghỉ việc'){ hrPurgeWorker(w, h); return; }
     confirm2('Cho nghỉ việc (giữ lịch sử)',
       `"${w.name||'(chưa có tên)'}" đã có ${h.att} ô công, ${h.leave} đơn nghỉ phép, ${h.disc} bản ghi kỷ luật nên KHÔNG thể xóa. Chuyển sang trạng thái "Đã nghỉ việc"? Toàn bộ lịch sử vẫn được giữ nguyên.`, ()=>{
       w.trangThai = 'Đã nghỉ việc'; w.ngayNghiViec = w.ngayNghiViec || todayStr();

@@ -51,3 +51,10 @@
 ## Đồng bộ màu xanh sang navy #000080
 - Khung, nút, tiêu đề và mục đang chọn màu xanh dương đậm/vừa đổi sang #000080 (sửa trực tiếp trong các file CSS và style viết thẳng trong JS; cache v67).
 - Giữ nguyên: xanh lá, xanh ngọc, nền xanh rất nhạt, biểu đồ vẽ bằng mã, file xuất/in.
+
+## Admin xoá được nhân sự đã nghỉ việc
+- Nút 🗑 trên người "Đã nghỉ việc": lưu bản lưu trữ vào `/zz_hr_deleted` rồi mới xoá (cần mạng). Người đang làm có lịch sử vẫn phải chuyển "Đã nghỉ việc" trước.
+- Nút "🗄 Hồ sơ đã xoá" để khôi phục. Công, nghỉ phép, kỷ luật, lương không bị xoá; tên không còn hiện ở bảng chấm công tháng cũ cho tới khi khôi phục.
+- Bản lưu trữ vẫn chứa thông tin cá nhân của người đã xoá.
+- Sửa lỗi một thao tác nhân sự bị ghi nhật ký hai lần. sw.js cache v68.
+- Rules Firebase cần cho phép ghi `zz_hr_deleted`.

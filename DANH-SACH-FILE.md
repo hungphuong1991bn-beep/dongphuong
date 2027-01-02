@@ -15,6 +15,8 @@
 - SỬA  src/modules/dashboard/dashboard-sf.css
 - SỬA  src/modules/dashboard/dashboard-view.js
 - SỬA  src/modules/dashboard/dashboard.css
+- SỬA  src/modules/hr/hr-view.js
+- SỬA  src/modules/hr/hr-workers.js
 - SỬA  src/modules/molds/molds-view.js
 - SỬA  src/modules/monthly-report/monthly-report.css
 - SỬA  src/modules/orders/orders-fx.css

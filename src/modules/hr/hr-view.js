@@ -105,7 +105,7 @@ function renderWorkerTableRows(list, offset){
       <td style="text-align:center">${npW>0?`<span class="ns-badge" style="background:#dbeafe;color:var(--brand)">${npW}</span>`:`<span style="color:var(--text4);font-size:12px">—</span>`}</td>
       <td style="text-align:center;white-space:nowrap">
         <button class="icon-btn" title="${admin?'Sửa hồ sơ':'Xem hồ sơ'}" onclick="openWorkerProfile('${nsEsc(w.id)}')" style="font-size:12px">${admin?'✏️':'👁'}</button>
-        ${admin?`<button class="icon-btn del" onclick="deleteWorker('${nsEsc(w.id)}')" title="Xóa" style="font-size:12px">🗑</button>`:''}
+        ${admin?`<button class="icon-btn del" onclick="deleteWorker('${nsEsc(w.id)}')" title="${st==='Đã nghỉ việc'?'Xóa hồ sơ đã nghỉ việc':'Xóa / cho nghỉ việc'}" style="font-size:12px">🗑</button>`:''}
       </td>
     </tr>`;
   }).join('');
@@ -260,6 +260,7 @@ function renderNhanSu(){
             <option value="Tạm nghỉ" ${_nsWorkerStatusFilter==='Tạm nghỉ'?'selected':''}>🟡 Tạm nghỉ</option>
             <option value="Đã nghỉ việc" ${_nsWorkerStatusFilter==='Đã nghỉ việc'?'selected':''}>⚪ Đã nghỉ việc</option>
           </select>
+          ${admin?`<button type="button" class="ns-chip" onclick="hrDeletedOpen()">🗄 Hồ sơ đã xoá</button>`:''}
           <select id="nsDeptFilter" class="field-inp" style="width:auto" onchange="nsSetFilter('dept', this.value)">
             <option value="all">Tất cả bộ phận</option>
             ${nsDeptList().map(d=>`<option value="${nsEsc(d)}" ${_nsDeptFilter===d?'selected':''}>${nsEsc(d)}</option>`).join('')}
