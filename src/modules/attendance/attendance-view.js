@@ -182,17 +182,18 @@ function attRowHtml(r, model, canEdit, idx){
     const ds = attDateStr(ym,d), sun = attIsSunday(ym,d), hol = model.hol[ds];
     const tdc = (sun?'is-sun ':'') + (hol?'is-hol ':'') + (miss[d]?'is-miss':'');
     const extra = issueDays[d] && attCellInfo(v).state==='ok' && !attCellInfo(v).warn.length ? ' is-warn' : '';
-    tds += `<td class="${tdc}"><input class="${attCellClass(v, extra)}" id="cell_${w.id}_${d}" data-w="${w.id}" data-d="${d}" data-v="${attEsc(v)}" value="${attEsc(v)}" inputmode="decimal" autocomplete="off" title="${attEsc(attCellTitle(v))}" ${canEdit?'':'readonly'} onfocus="this.select()" onchange="attCellChange(this)"></td>`;
+    // data-day + --col: trên màn hẹp mỗi dòng thành tờ lịch 7 cột (T2→CN), không cần cuộn ngang
+    const col = d===1 ? ` style="--col:${(new Date(model.y, model.m-1, 1).getDay()+6)%7+1}"` : '';
+    tds += `<td class="att3-day ${tdc}" data-day="${d} · ${weekdayVN(model.y, model.m, d)}"${col}><input class="${attCellClass(v, extra)}" id="cell_${w.id}_${d}" data-w="${w.id}" data-d="${d}" data-v="${attEsc(v)}" value="${attEsc(v)}" inputmode="decimal" autocomplete="off" title="${attEsc(attCellTitle(v))}" ${canEdit?'':'readonly'} onfocus="this.select()" onchange="attCellChange(this)"></td>`;
   }
   const note = attNoteOf(ym, w.id);
   return `<tr data-w="${w.id}" class="${inactive?'is-inactive':''}">
     <td class="att2-c-stt">${idx+1}</td>
-    <td class="att2-c-name" title="${attEsc(w.name||'')}"><span>${attEsc(w.name||'(chưa đặt tên)')}</span>${inactive?`<em>${attEsc(w.trangThai)}</em>`:''}</td>
-    <td class="att2-c-dept">${typeof llvDeptBadgeHtml==='function'?llvDeptBadgeHtml(w.boPhan, attEsc):attEsc(w.boPhan||'')}</td>
-    <td class="att2-c-pos">${attEsc(w.chucVu||'—')}</td>
+    <td class="att2-c-name"><span>${attEsc(w.name||'(chưa đặt tên)')}</span>${inactive?`<em>${attEsc(w.trangThai)}</em>`:''}
+      <div class="att3-meta"><div class="att2-c-dept">${typeof llvDeptBadgeHtml==='function'?llvDeptBadgeHtml(w.boPhan, attEsc):attEsc(w.boPhan||'')}</div><div class="att2-c-pos">${attEsc(w.chucVu||'—')}</div></div></td>
     ${tds}
-    <td class="att2-sum att2-tot" id="wkTotal_${w.id}">${s.congStr}</td>
-    <td class="att2-sum" id="attOt_${w.id}">${s.otRaw>0?s.otRaw+'h':'—'}</td>
+    <td class="att2-sum att2-tot" data-label="Tổng công" id="wkTotal_${w.id}">${s.congStr}</td>
+    <td class="att2-sum" data-label="Giờ tăng ca" id="attOt_${w.id}">${s.otRaw>0?s.otRaw+'h':'—'}</td>
   </tr>`;
 }
 
@@ -298,7 +299,7 @@ function attTableHtml(model){
   }
   return `<div class="att2-scroll"><table id="attTable" class="att2-table">
     <thead><tr>
-      <th class="att2-c-stt">STT</th><th class="att2-c-name">Họ và tên</th><th class="att2-c-dept">Bộ phận</th><th class="att2-c-pos">Chức vụ</th>
+      <th class="att2-c-stt">STT</th><th class="att2-c-name">Nhân viên</th>
       ${dayHeads}
       <th class="att2-sum att2-tot" title="Quy ước: 8 giờ tăng ca = 1 công">Tổng công</th><th class="att2-sum" title="Tổng giờ tăng ca ghi nhận (trước quy đổi)">Giờ TC</th>
     </tr></thead>
@@ -324,7 +325,7 @@ function renderChamCong(){
       ${admin?btn('att2-btn--sm','attOpenUnlock()','🔓 Mở khoá kỳ'):''}</div>` : (() => { const mm = _attMetaMonth(ym,false); const lu = mm && mm.lastUnlock; return lu ? `<div class="att2-info">🔓 Kỳ này đã được ${attEsc(lu.by)} mở khoá lúc ${attEsc(vnDateTimeShort(lu.at))} — lý do: ${attEsc(lu.reason)}</div>` : ''; })();
 
   $('mc').innerHTML = `
-  <div class="att2">
+  <div class="att2 att3">
     <div class="card att2-head">
       <div class="att2-head-row">
         <div>

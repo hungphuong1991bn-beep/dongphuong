@@ -4,6 +4,7 @@
 - SỬA  src/core/router.js
 - SỬA  src/modules/account/account-menu.js
 - SỬA  src/modules/account/account-users.js
+- SỬA  src/modules/attendance/attendance-view.js
 - MỚI  src/modules/audit/audit-core.js
 - MỚI  src/modules/audit/audit-export.js
 - SỬA  src/modules/audit/audit-log.js
@@ -40,6 +41,7 @@
 - SỬA  src/services/notification.js
 - SỬA  src/services/sync-realtime.js
 - SỬA  src/styles/action-menu.css
+- MỚI  src/styles/attendance-modern.css
 - SỬA  src/styles/attendance-purge.css
 - SỬA  src/styles/components-cards.css
 - SỬA  src/styles/components-modal.css

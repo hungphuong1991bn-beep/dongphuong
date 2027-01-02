@@ -58,3 +58,9 @@
 - Bản lưu trữ vẫn chứa thông tin cá nhân của người đã xoá.
 - Sửa lỗi một thao tác nhân sự bị ghi nhật ký hai lần. sw.js cache v68.
 - Rules Firebase cần cho phép ghi `zz_hr_deleted`.
+
+## Giao diện Chấm công mới
+- Bảng tự co vừa khung: đủ 31 ngày, không cuộn ngang, không khung cuộn lồng; chỉ cuộn trang khi nhiều nhân viên, hàng ngày tháng đứng yên.
+- Bộ phận và chức vụ nằm dưới tên; đầu trang navy, dải chỉ số gọn.
+- Điện thoại/khung hẹp (≤880px): mỗi nhân viên là tờ lịch 7 cột.
+- File: `attendance-view.js`, `styles/attendance-modern.css` (mới), `index.html`, `sw.js` (cache v69). Công thức tính công và dữ liệu không đổi.

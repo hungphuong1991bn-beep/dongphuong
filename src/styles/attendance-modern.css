@@ -1,0 +1,97 @@
+/* Chấm công — bố cục mới: bảng tự co vừa khung (không cuộn ngang, không khung cuộn lồng), màn hẹp thành tờ lịch. */
+html body[data-tab="chamCong"] .main-content{max-width:none!important;width:100%;box-sizing:border-box}
+html body .att3{gap:12px;width:100%;min-width:0}
+html body .att3 .card{border-radius:14px;overflow:visible}
+
+/* Đầu trang navy */
+html body .att3 .att2-head{background:#000080;border:0;color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.att3 .att2-head-row{flex:1 1 320px;align-items:center}
+html body .att3 .att2-kicker{color:#c7d2ff;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
+html body .att3 .att2-title{color:#fff;font-size:26px;font-variant-numeric:tabular-nums}
+html body .att3 .att2-nav{margin:0}
+html body .att3 .att2-head .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff}
+html body .att3 .att2-head .chip:hover{background:rgba(255,255,255,.22)}
+html body .att3 .att2-month{background:#fff;color:#000080;font-weight:700;border:0}
+
+/* Dải chỉ số liền khối */
+html body .att3 .att2-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+html body .att3 .att2-card{border:0;border-radius:0;box-shadow:none;padding:12px 14px;background:#fff}
+html body .att3 .att2-card-v{font-size:22px;font-variant-numeric:tabular-nums}
+html body .att3 .att2-card-s{color:var(--text3);font-size:11px}
+
+/* Thanh lọc + công cụ */
+html body .att3 .att2-filters,html body .att3 .att2-tools{box-shadow:none;border:1px solid var(--border);padding:10px 12px}
+html body .att3 .att2-filters .field-inp{min-height:38px;flex:1 1 150px;min-width:0}
+html body .att3 .att2-search{flex:2 1 240px!important}
+
+/* Bảng vừa khít */
+html body .att3 .att2-tablecard{padding:10px}
+.att3 #attCaptureArea{padding:0;container-type:inline-size}
+.att3 .att2-captitle{text-align:left;text-transform:none;font-size:15px;padding:2px 6px 8px}
+html body .att3 .att2-scroll{overflow:visible;max-height:none;min-height:0;border:0}
+html body .att3 .att2-table{width:100%;table-layout:fixed;white-space:normal;border-left:1px solid var(--border)}
+.att3 .att2-table th,.att3 .att2-table td{position:static;overflow-wrap:anywhere}
+html body .att3 .att2-table thead th{position:sticky;top:0;z-index:5;background:#000080;color:#fff;border-color:rgba(255,255,255,.18);padding:6px 0}
+html body .att3 .att2-c-stt{width:28px;min-width:0;padding:0!important;color:var(--text3)}
+html body .att3 .att2-table thead .att2-c-stt{color:#fff;font-size:10px}
+html body .att3 .att2-c-name{width:17%;min-width:0;max-width:none;box-shadow:none;padding:6px 8px!important;text-align:left!important;line-height:1.35}
+html body .att3 .att2-c-name span{display:inline;max-width:none;overflow:visible;font-size:12.5px}
+.att3 .att3-meta{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin-top:2px;font-size:10.5px;color:var(--text3)}
+.att3 .att3-meta .att2-c-dept,.att3 .att3-meta .att2-c-pos{display:block;min-width:0;padding:0!important}
+.att3 .att3-meta .att2-c-dept *{white-space:normal;font-size:10px}
+html body .att3 .att2-dh{min-width:0}
+.att3 .att2-dh div:first-child{font-size:11.5px}
+html body .att3 .att2-wd{color:#c7d2ff;font-size:9px}
+html body .att3 .att2-dh.is-sun{background:#b42318!important}.att3 .att2-dh.is-sun .att2-wd{color:#fff!important}
+html body .att3 .att2-dh.is-hol{background:#8a5300!important}.att3 .att2-dh.is-hol .att2-wd{color:#fff!important}
+html body .att3 .att2-dh.is-today{box-shadow:inset 0 -4px 0 #ffd24a}
+html body .att3 .att2-cell{width:100%;min-width:0;height:34px;font-size:clamp(9.5px,.78vw,12.5px);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+html body .att3 .att2-sum{width:44px;min-width:0;padding:2px!important;font-size:11.5px}
+html body .att3 .att2-table thead .att2-sum{color:#fff;background:#000080!important;font-size:10px}
+.att3 tbody tr:hover .att2-c-name{background:#eef1ff}
+.att3 .att2-legend{box-shadow:none;border:1px solid var(--border)}
+
+/* Khung bảng hẹp (điện thoại, máy tính bảng): mỗi nhân viên là một tờ lịch 7 cột */
+@container (max-width:880px){
+  html body .att3 .att2-table,html body .att3 .att2-table tbody{display:block;width:100%;border:0}
+  .att3 .att2-table thead{display:none}
+  html body .att3 .att2-table tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border:1px solid var(--border);border-radius:12px;padding:8px;margin-bottom:10px;background:#fff}
+  html body .att3 .att2-table td{display:block;width:auto;border:0}
+  html body .att3 .att2-c-stt{display:none}
+  html body .att3 .att2-c-name{grid-column:1/-1;width:auto;padding:2px 2px 6px!important;border-bottom:1px solid var(--border)}
+  html body .att3 .att2-c-name span{font-size:14px}
+  .att3 td.att3-day{grid-column-start:var(--col,auto);border:1px solid var(--border)!important;border-radius:8px;overflow:hidden}
+  .att3 td.att3-day::before{content:attr(data-day);display:block;font-size:9.5px;color:var(--text3);padding-top:2px;white-space:nowrap}
+  .att3 td.att3-day.is-sun::before{color:#b42318;font-weight:700}
+  html body .att3 .att2-cell{height:32px;font-size:13px}
+  html body .att3 td.att2-sum{grid-column:span 3;padding:6px!important;border-radius:8px;background:#f1f4fa}
+  html body .att3 td.att2-tot{grid-column:span 4;background:var(--green-l)}
+  .att3 td.att2-sum::before{content:attr(data-label) ": ";font-weight:600}
+}
+
+/* Tiêu đề ngày navy, tiêu đề cột tổng xuống dòng đủ chữ */
+html body .att3 .att2-table thead th{background:#000080!important;color:#fff!important}
+html body .att3 .att2-table thead th.is-sun{background:#b42318!important}
+html body .att3 .att2-table thead th.is-hol{background:#8a5300!important}
+html body .att3 .att2-table thead th.att2-sum{white-space:normal;overflow-wrap:normal;text-transform:none;line-height:1.2;font-size:10.5px}
+html body .att3 .att2-sum{width:48px}
+/* Đầu trang gọn để thấy nhiều nhân viên hơn */
+html body .att3{gap:8px}
+html body .att3 .att2-head{padding:10px 16px}
+html body .att3 .att2-title{font-size:21px}
+html body .att3 .att2-dash{grid-template-columns:repeat(8,minmax(0,1fr))}
+html body .att3 .att2-card{padding:8px 10px}
+html body .att3 .att2-card-v{font-size:19px}
+html body .att3 .att2-card-l{font-size:11px}
+html body .att3 .att2-card-s{font-size:10px;line-height:1.3}
+html body .att3 .att2-filters,html body .att3 .att2-tools{padding:6px 10px}
+html body .att3 .att2-filters .field-inp{min-height:34px;padding-top:4px;padding-bottom:4px}
+html body .att3 .att2-tablecard{padding:6px}
+.att3 .att2-captitle{padding:2px 6px 4px;font-size:13.5px}
+@media (max-width:1100px){html body .att3 .att2-dash{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){html body .att3 .att2-dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Ghi đè quy tắc bảng chung (ép 1 dòng, viết hoa) */
+html body .att3 .att2-table thead th.att2-sum{white-space:normal!important;text-transform:none!important;letter-spacing:0!important;font-size:10.5px!important;padding-left:2px!important;padding-right:2px!important}
+html body .att3 .att2-table thead th{letter-spacing:0!important}
+html body .att3 .att2-table thead th.att2-dh,html body .att3 .att2-table thead th.att2-c-stt{padding-left:0!important;padding-right:0!important}
+@container (max-width:880px){ html body .att3 .att2-table tr td.att2-c-stt{display:none!important} }
