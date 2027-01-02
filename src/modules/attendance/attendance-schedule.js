@@ -243,6 +243,41 @@ function llvRenderSheets(){
     </section>
     `:`<div class="sch3-panel llv3-none">Chưa có lịch làm việc nào${admin?' · bấm "Thêm bộ phận" để tạo lịch đầu tiên':''}</div>`}
   </div>`;
+  if(sheet) llvStickyHead(sheet.id);
+}
+
+// ── Giữ hàng tiêu đề đứng yên khi lướt trang. Màn rộng: CSS sticky là đủ. Màn hẹp (bảng phải cuộn ngang):
+// hiện thêm 1 bản sao của tiêu đề, ghim ở đầu trang và trượt ngang theo bảng.
+let _llvHeadRO = null;
+function llvStickyHead(sheetId){
+  if(_llvHeadRO){ _llvHeadRO.disconnect(); _llvHeadRO = null; }
+  const table = document.getElementById('llvTable_'+sheetId);
+  const box = table && table.closest('.llv3-scroll');
+  if(!box || typeof ResizeObserver !== 'function') return;
+
+  const stick = document.createElement('div');
+  stick.className = 'llv3-stick'; stick.hidden = true;
+  stick.setAttribute('aria-hidden','true');
+  stick.innerHTML = '<div><table class="llv3-table"></table></div>';
+  const view = stick.firstChild, copy = view.firstChild;
+  copy.appendChild(table.tHead.cloneNode(true));
+  box.before(stick);
+
+  const follow = ()=>{ view.scrollLeft = box.scrollLeft; };
+  const fit = ()=>{
+    const wide = table.offsetWidth > box.clientWidth + 1;
+    box.classList.toggle('is-x', wide);
+    stick.hidden = !wide;
+    if(!wide) return;
+    copy.style.width = table.offsetWidth+'px';
+    const src = table.tHead.rows[0].cells;
+    Array.from(copy.tHead.rows[0].cells).forEach((th,i)=>{ th.style.width = src[i].getBoundingClientRect().width+'px'; });
+    follow();
+  };
+  box.addEventListener('scroll', follow, {passive:true});
+  _llvHeadRO = new ResizeObserver(fit);
+  _llvHeadRO.observe(box); _llvHeadRO.observe(table);
+  fit();
 }
 
 function llvSelect(id){ _llvActive = id; renderLichLamViec(); }

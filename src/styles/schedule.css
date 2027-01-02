@@ -67,9 +67,16 @@
 .llv3-meta #llvMetaAdmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:0 14px 14px}
 .llv3-meta label span{display:block;font-size:11.5px;color:var(--mut);margin-bottom:4px}
 .llv3-meta .field-inp{margin:0;width:100%}
-.llv3-card{overflow:hidden}
+.llv3-card>.sch3-panel-h{border-radius:13px 13px 0 0}
 .llv3-nodept{color:#b45309;font-weight:700}
-.llv3-scroll{overflow:auto;max-height:max(420px,calc(100dvh - 220px))}
+.llv3-scroll{border-radius:0 0 13px 13px}
+/* Bảng trải hết chiều dọc, cuộn theo trang. Chỉ khi bảng rộng hơn khung (.is-x) mới cuộn ngang */
+.llv3-scroll.is-x{overflow-x:auto;overflow-y:hidden}
+/* Màn hẹp: khung cuộn ngang làm mất sticky của thead, nên dùng bản sao tiêu đề ghim ở ngoài khung */
+.llv3-stick{position:sticky;top:0;z-index:6;height:0}
+.llv3-stick[hidden]{display:none}
+.llv3-stick>div{overflow:hidden;box-shadow:0 4px 8px -4px rgba(16,24,60,.25)}
+.llv3-stick .llv3-table{table-layout:fixed;min-width:0}
 .llv3-paper{background:#fff;min-width:100%;width:max-content}
 @media (min-width:1000px){.llv3-paper{width:auto}}
 .sch2 .llv3-cap{display:none} /* chỉ hiện trong ảnh chụp (bản sao nằm ngoài .sch2) */
@@ -79,7 +86,7 @@
 .llv3-cap em{font-size:11.5px;font-style:normal;color:#b45309}
 .llv3-table{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;font-size:12.5px}
 .llv3-table th,.llv3-table td{padding:6px 8px;border-bottom:1px solid #e8ebf3;text-align:center;vertical-align:middle}
-.llv3-table th{background:#f3f5fb;color:#48516e;font-size:11.5px;font-weight:700;white-space:nowrap;border-top:1px solid #e8ebf3}
+.llv3-table th{position:sticky;top:0;z-index:4;background:#f3f5fb;color:#48516e;font-size:11.5px;font-weight:700;white-space:nowrap;border-top:1px solid #e8ebf3}
 .llv3-table th.llv3-name,.llv3-table td.llv3-name{text-align:left;min-width:210px}
 .llv3-table .llv3-stt{width:44px;color:#7c85a0}
 .llv3-table .llv3-act{width:44px}
