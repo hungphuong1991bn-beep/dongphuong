@@ -22,56 +22,118 @@ function schToday(){ _sch.date = todayStr(); schSaveState(); renderLichLamViec()
 function schSetDept(v){ _sch.dept = v; schSaveState(); renderLichLamViec(); }
 function schGoDay(ds){ _sch.mode = 'day'; _sch.date = ds; schSaveState(); renderLichLamViec(); }
 
+// ── Tiện ích hiển thị (chỉ trình bày, không ghi dữ liệu) ──
+const SCH_ICONS = {
+  sheet:'<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>', day:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15h6"/>',
+  week:'<path d="M4 5h16v15H4zM4 9h16M9 9v11M15 9v11"/>', month:'<path d="M4 5h16v15H4zM4 10h16M4 15h16M9 10v10M15 10v10"/>',
+  shifts:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', bolt:'<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+  copy:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', rotate:'<path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/>',
+  swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>', history:'<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4M12 8v4l3 2"/>',
+  print:'<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/>', camera:'<path d="M4 8h4l1.5-2h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
+  down:'<path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/>', qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20v-2"/>',
+  trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', plus:'<path d="M12 5v14M5 12h14"/>', search:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  prev:'<path d="m14 6-6 6 6 6"/>', next:'<path d="m10 6 6 6-6 6"/>'
+};
+const schIcon = n => `<svg class="sch3-ic" viewBox="0 0 24 24" aria-hidden="true">${SCH_ICONS[n]||''}</svg>`;
+const SCH_AV = [['#e0e7ff','#3730a3'],['#cffafe','#155e75'],['#dcfce7','#166534'],['#ffedd5','#9a3412'],['#fae8ff','#86198f'],['#fee2e2','#991b1b'],['#e0f2fe','#075985'],['#fef9c3','#854d0e']];
+// Ảnh đại diện chữ cái (tên + họ đệm cuối). Dùng <i> để không lẫn với nội dung người dùng nhập.
+function schAvatar(name){
+  const p = String(name||'').trim().split(/\s+/).filter(x=>/^[\p{L}\p{N}]/u.test(x));
+  const t = p.length ? (p.length>1 ? p[p.length-2][0]+p[p.length-1][0] : p[0].slice(0,2)) : '?';
+  let h = 0; for(const c of String(name||'')) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  const [bg,fg] = SCH_AV[h % SCH_AV.length];
+  return `<i class="sch3-av" style="background:${bg};color:${fg}" aria-hidden="true">${attEsc(t.toUpperCase())}</i>`;
+}
+// Tìm nhanh theo tên (bỏ dấu). Chỉ ẩn/hiện trên màn hình: in, Excel, chụp ảnh vẫn đủ danh sách.
+let _schQ = '';
+const schNorm = v => String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
+function schApplyFilter(){
+  const q = schNorm(_schQ);
+  document.querySelectorAll('.sch2 [data-q]').forEach(e=>e.classList.toggle('is-hide', !!q && !schNorm(e.getAttribute('data-q')).includes(q)));
+}
+function schSearch(v){ _schQ = v; schApplyFilter(); }
+const schSearchBox = () => `<label class="sch3-search">${schIcon('search')}<input type="search" placeholder="Tìm nhân viên…" aria-label="Tìm nhân viên" value="${attEsc(_schQ)}" oninput="schSearch(this.value)"></label>`;
+const schDM = ds => ds.slice(8,10)+'/'+ds.slice(5,7);
+function schIsoWeek(ds){ const d = new Date(ds+'T00:00:00Z'), n = (d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-n+3); const f = new Date(Date.UTC(d.getUTCFullYear(),0,4)); return 1+Math.round(((d-f)/864e5 - 3 + ((f.getUTCDay()+6)%7))/7); }
+function schPeriodTitle(){
+  const d = schCurDate(), [y,m,dd] = d.split('-').map(Number);
+  if(_sch.mode==='month') return {t:`Tháng ${m}/${y}`, s:`${schMonthDates(d.slice(0,7)).length} ngày`};
+  if(_sch.mode==='week'){ const w = schWeekDates(d); return {t:`Tuần ${schIsoWeek(d)}`, s:`${schDM(w[0])} – ${schDM(w[6])}/${w[6].slice(0,4)}`}; }
+  return {t:`${weekdayVN(y,m,dd)}, ${schPad(dd)}/${schPad(m)}/${y}`, s:d===todayStr()?'Hôm nay':`Tuần ${schIsoWeek(d)}`};
+}
+
 function schModeBar(){
-  const modes = [['sheet','📋 Theo bộ phận'],['day','📅 Ngày'],['week','🗓 Tuần'],['month','📆 Tháng'],['shifts','⚙️ Ca làm việc']];
+  const modes = [['sheet','Theo bộ phận'],['day','Ngày'],['week','Tuần'],['month','Tháng'],['shifts','Ca làm việc']];
   const showNav = ['day','week','month'].includes(_sch.mode), d = schCurDate();
-  const nav = showNav ? `<div class="sch2-nav">
-      <button class="chip" onclick="schNav(-1)" aria-label="Trước">←</button>
-      ${_sch.mode==='month' ? `<input type="month" class="field-inp sch2-date" value="${d.slice(0,7)}" onchange="schSetDate(this.value)">` : `<input type="date" class="field-inp sch2-date" value="${d}" onchange="schSetDate(this.value)">`}
-      <button class="chip" onclick="schNav(1)" aria-label="Sau">→</button>
-      <button class="chip" onclick="schToday()">Hôm nay</button>
-      <select class="field-inp sch2-dept" onchange="schSetDept(this.value)" aria-label="Bộ phận"><option value="all">Tất cả bộ phận</option>${schDeptList().map(x=>`<option value="${attEsc(x)}"${_sch.dept===x?' selected':''}>${attEsc(x)}</option>`).join('')}</select></div>` : '';
-  return `<div class="card sch2-bar"><div class="sch2-modes">${modes.map(m=>`<button class="chip${_sch.mode===m[0]?' active':''}" onclick="schSetMode('${m[0]}')">${m[1]}</button>`).join('')}</div>${nav}</div>`;
+  let nav = '';
+  if(showNav){ const p = schPeriodTitle();
+    nav = `<div class="sch2-nav">
+      <div class="sch3-period"><strong>${p.t}</strong><span>${p.s}</span></div>
+      <div class="sch3-stepper">
+        <button class="sch3-step" onclick="schNav(-1)" aria-label="Trước">${schIcon('prev')}</button>
+        ${_sch.mode==='month' ? `<input type="month" class="field-inp sch2-date" aria-label="Chọn tháng" value="${d.slice(0,7)}" onchange="schSetDate(this.value)">` : `<input type="date" class="field-inp sch2-date" aria-label="Chọn ngày" value="${d}" onchange="schSetDate(this.value)">`}
+        <button class="sch3-step" onclick="schNav(1)" aria-label="Sau">${schIcon('next')}</button>
+        <button class="sch3-step sch3-today" onclick="schToday()">Hôm nay</button>
+      </div>
+      <select class="field-inp sch2-dept" onchange="schSetDept(this.value)" aria-label="Bộ phận"><option value="all">Tất cả bộ phận</option>${schDeptList().map(x=>`<option value="${attEsc(x)}"${_sch.dept===x?' selected':''}>${attEsc(x)}</option>`).join('')}</select></div>`;
+  }
+  return `<div class="sch2-bar"><div class="sch2-modes" role="tablist">${modes.map(m=>`<button role="tab" aria-selected="${_sch.mode===m[0]}" class="chip sch3-tab${_sch.mode===m[0]?' active':''}" onclick="schSetMode('${m[0]}')">${schIcon(m[0])}<span>${m[1]}</span></button>`).join('')}</div>${nav}</div>`;
 }
 
 // ── Điểm vào: giữ tên renderLichLamViec (router & mã cũ vẫn gọi) ──
 function renderLichLamViec(){
   try{ if(typeof hrLinkSyncSchedule === 'function') hrLinkSyncSchedule(); }catch(e){ console.error('hrLinkSync', e); }
-  if(_sch.mode==='sheet'){ llvRenderSheets(); $('mc').insertAdjacentHTML('afterbegin', schModeBar()); return; }
+  if(_sch.mode==='sheet'){ llvRenderSheets(); ($('mc').querySelector('.sch2')||$('mc')).insertAdjacentHTML('afterbegin', schModeBar()); schApplyFilter(); return; }
   let body = '';
   if(_sch.mode==='day') body = schDayHtml(); else if(_sch.mode==='week') body = schWeekHtml(); else if(_sch.mode==='month') body = schMonthHtml(); else body = schShiftsHtml();
-  $('mc').innerHTML = `<div class="sch2">${schModeBar()}${body}</div>`;
+  $('mc').innerHTML = `<div class="sch2 sch2--${_sch.mode}">${schModeBar()}${body}</div>`;
+  schApplyFilter();
 }
 
 function schToolbar(){
-  if(!schCanEdit()) return `<div class="card sch2-ro">${isViewer()?'👁 Tài khoản Xem':'🔒 Chỉ Admin phân ca'} — bạn chỉ xem được lịch. Nghỉ phép đã duyệt được tự nhận diện.</div>`;
-  const b=(on,t,c)=>`<button class="set-btn sch2-btn ${c||''}" onclick="${on}">${t}</button>`;
-  return `<div class="card sch2-tools">${b("schOpenBulk('assign')",'⚡ Phân ca hàng loạt','sch2-btn--pri')}${b("schOpenBulk('copyweek')",'📋 Sao chép từ tuần trước')}${b("schOpenBulk('copymonth')",'📋 Sao chép từ tháng trước')}${b("schOpenBulk('rotate')",'🔄 Luân phiên theo tuần')}${b("schOpenBulk('swap')",'⇄ Đổi ca 2 người')}${b('schOpenOT()','⏱ Đăng ký tăng ca')}${b('schOpenHistory()','📜 Lịch sử điều chỉnh')}</div>`;
+  if(!schCanEdit()) return `<div class="sch2-ro">${isViewer()?'👁 Tài khoản Xem':'🔒 Chỉ Admin phân ca'} — bạn chỉ xem được lịch. Nghỉ phép đã duyệt được tự nhận diện.</div>`;
+  const b=(on,ic,t,c)=>`<button class="sch2-btn ${c||''}" onclick="${on}">${schIcon(ic)}<span>${t}</span></button>`;
+  return `<div class="sch2-tools">${b("schOpenBulk('assign')",'bolt','Phân ca hàng loạt','sch2-btn--pri')}${b("schOpenBulk('copyweek')",'copy','Sao chép từ tuần trước')}${b("schOpenBulk('copymonth')",'copy','Sao chép từ tháng trước')}${b("schOpenBulk('rotate')",'rotate','Luân phiên theo tuần')}${b("schOpenBulk('swap')",'swap','Đổi ca 2 người')}${b('schOpenOT()','shifts','Đăng ký tăng ca')}${b('schOpenHistory()','history','Lịch sử điều chỉnh')}</div>`;
 }
-const schCard = (lbl, val, cls, sub) => `<div class="att2-card ${cls||''}"><div class="att2-card-v">${val}</div><div class="att2-card-l">${lbl}</div>${sub?`<div class="att2-card-s">${sub}</div>`:''}</div>`;
+const schCard = (lbl, val, cls, sub) => `<div class="att2-card ${cls||''}"><div class="att2-card-l">${lbl}</div><div class="att2-card-v">${val}</div>${sub?`<div class="att2-card-s">${sub}</div>`:''}</div>`;
+
+// Đoạn [trái%, rộng%] của 1 ca trên trục 24 giờ; ca qua đêm tách 2 đoạn.
+function schSpans(start, end){
+  const h = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t||''); return m ? +m[1] + (+m[2])/60 : null; };
+  const a = h(start), b = h(end); if(a===null || b===null || a===b) return [];
+  const seg = (x,y) => [+(x/24*100).toFixed(2), +((y-x)/24*100).toFixed(2)];
+  return b>a ? [seg(a,b)] : [seg(a,24), ...(b>0?[seg(0,b)]:[])];
+}
+const schHourAxis = () => `<div class="sch3-axis">${[0,3,6,9,12,15,18,21,24].map(h=>`<span style="left:${h/24*100}%">${h}h</span>`).join('')}</div>`;
+function schTimelineHtml(ds, shifts){
+  const rows = shifts.filter(x=>x.shift.kind!=='off' && schSpans(x.shift.start, x.shift.end).length); if(!rows.length) return '';
+  const now = new Date(), nowPct = ds===todayStr() ? +((now.getHours()+now.getMinutes()/60)/24*100).toFixed(2) : null;
+  return `<section class="sch3-panel sch3-tl"><h3>Độ phủ ca trong 24 giờ</h3>${rows.map(x=>{ const s = x.shift, who = `${x.actual}${x.min?'/'+x.min:''} người`;
+    return `<div class="sch3-tl-row${x.short?' is-short':''}"><div class="sch3-tl-n"><span>${attEsc(s.name)}</span><small>${who}</small></div><div class="sch3-tl-track">${nowPct!==null?`<em style="left:${nowPct}%" title="Bây giờ"></em>`:''}${schSpans(s.start,s.end).map(([l,w])=>`<div class="sch3-tl-seg${x.actual?'':' is-empty'}" style="left:${l}%;width:${w}%;background:${s.bg};color:${s.color}" title="${attEsc(s.name)} ${s.start}–${s.end} · ${who}">${w>14?`${s.start}–${s.end}`:''}</div>`).join('')}</div></div>`; }).join('')}<div class="sch3-tl-row"><div></div>${schHourAxis()}</div></section>`;
+}
 
 // ═════════ NGÀY ═════════
 function schDayHtml(){
   const ds = schCurDate(), r = schDayRoster(ds, _sch.dept), t = r.totals, edit = schCanEdit();
   const [y,m,d] = ds.split('-').map(Number), hol = attHolidays()[ds];
-  const chip = (it, sh) => { const nm = attEsc(it.w.name||'(chưa đặt tên)'); const extra = (it.reg>0?` <small title="Đăng ký tăng ca ${it.reg}h">⏱${it.reg}h</small>`:'');
-    return edit ? `<button class="sch2-chip${it.src==='default'?' is-def':''}" onclick="schOpenAssign('${it.w.id}','${ds}')" title="${it.src==='default'?'Ca mặc định từ bảng bộ phận — bấm để phân riêng':'Đã phân riêng — bấm để đổi'}">${nm}${extra}</button>` : `<span class="sch2-chip${it.src==='default'?' is-def':''}">${nm}${extra}</span>`; };
+  const chip = (it, sh) => { const nm = schAvatar(it.w.name) + `<span>${attEsc(it.w.name||'(chưa đặt tên)')}</span>`; const q = ` data-q="${attEsc(it.w.name||'')}"`; const extra = (it.reg>0?` <small title="Đăng ký tăng ca ${it.reg}h">⏱${it.reg}h</small>`:'');
+    return edit ? `<button class="sch2-chip${it.src==='default'?' is-def':''}" ${q} onclick="schOpenAssign('${it.w.id}','${ds}')" title="${it.src==='default'?'Ca mặc định từ bảng bộ phận — bấm để phân riêng':'Đã phân riêng — bấm để đổi'}">${nm}${extra}</button>` : `<span class="sch2-chip${it.src==='default'?' is-def':''}"${q}>${nm}${extra}</span>`; };
   const cols = r.shifts.map(x=>{ const s = x.shift, pct = x.min>0 ? Math.min(100, Math.round(x.actual/x.min*100)) : (x.actual?100:0);
-    return `<div class="sch2-col${x.short?' is-short':''}"><div class="sch2-col-h" style="background:${s.bg};color:${s.color}"><b>${attEsc(s.name)}</b><span>${s.start&&s.end?s.start+'–'+s.end:''}</span></div>
-      <div class="sch2-col-s"><b>${x.actual}</b>${x.min?` / ${x.min} người`:' người'} ${x.short?`<span class="sch2-warn">⚠ Thiếu ${x.short}</span>`:(x.min?'<span class="sch2-okt">✓ Đủ</span>':'')}</div>
+    return `<div class="sch2-col${x.short?' is-short':''}" style="--sc:${s.color};--sb:${s.bg}"><div class="sch2-col-h"><b>${attEsc(s.name)}</b><span>${s.start&&s.end?s.start+' – '+s.end:''}</span></div>
+      <div class="sch2-col-s"><span><b>${x.actual}</b>${x.min?` / ${x.min} người`:' người'}</span> ${x.short?`<span class="sch2-warn">Thiếu ${x.short}</span>`:(x.min?'<span class="sch2-okt">✓ Đủ</span>':'')}</div>
       ${x.min?`<div class="att2-bar"><i style="width:${pct}%;background:${x.short?'var(--red-m)':'var(--green-m)'}"></i></div>`:''}
       <div class="sch2-chips">${x.items.length?x.items.map(it=>chip(it,s)).join(''):'<span class="att2-empty-s">Chưa có ai</span>'}</div></div>`; }).join('');
-  const side = (title, arr, fn, cls) => `<div class="card sch2-side ${cls||''}"><div class="sch2-side-h">${title} <b>${arr.length}</b></div>${arr.length?arr.map(fn).join(''):'<span class="att2-empty-s">Không có</span>'}</div>`;
+  const side = (title, arr, fn, cls) => `<div class="sch3-panel sch2-side ${cls||''}"><div class="sch2-side-h">${title} <b>${arr.length}</b></div>${arr.length?arr.map(fn).join(''):'<span class="att2-empty-s">Không có</span>'}</div>`;
   return `${schToolbar()}
-  <div class="card sch2-dayhead"><div class="att2-title">${weekdayVN(y,m,d)}, ${schPad(d)}/${schPad(m)}/${y} ${hol?`<span class="att2-pill" style="background:var(--amber-l);color:var(--amber)">🎌 ${attEsc(hol)}</span>`:''}${schIsSunday(ds)?'<span class="att2-pill att2-pill--lock">Chủ nhật</span>':''}</div>
-    <div class="att2-empty-s">${_sch.dept==='all'?'Tất cả bộ phận':'Bộ phận '+attEsc(_sch.dept)} · ${t.workers} nhân viên đang làm (lấy từ Quản lý nhân sự). Ca <i>in nghiêng</i> = ca mặc định từ bảng lịch bộ phận, chưa phân riêng cho ngày này.</div></div>
+  <div class="sch2-dayhead"><div>${hol?`<span class="att2-pill sch3-hol">🎌 ${attEsc(hol)}</span>`:''}${schIsSunday(ds)?'<span class="att2-pill att2-pill--lock">Chủ nhật</span>':''}<span>${_sch.dept==='all'?'Tất cả bộ phận':'Bộ phận '+attEsc(_sch.dept)} · <b>${t.workers}</b> nhân viên đang làm. Ca <i>in nghiêng</i> là ca mặc định từ bảng bộ phận.</span></div>${schSearchBox()}</div>
   <div class="att2-dash sch2-dash">${schCard('Nhân lực cần thiết', t.required||'—', '', t.required?'tổng quân số tối thiểu các ca':'chưa đặt quân số tối thiểu')}${schCard('Nhân lực thực tế', t.actual, 'ok', 'đang xếp vào ca')}${schCard('Số người thiếu', t.short, t.short?'bad':'ok', t.short?'cần bổ sung':'đủ theo quân số')}${schCard('Đang nghỉ', t.leave, '', 'nghỉ phép đã duyệt + xếp "Nghỉ"')}${schCard('Tăng ca', t.ot, '', 'đăng ký / đã chấm')}${schCard('Chưa phân ca', t.unassigned, t.unassigned?'warn':'', 'chưa có ca nào')}${schCard('Tỷ lệ đáp ứng', t.response===null?'—':t.response+'%', t.response===null?'':(t.response>=100?'ok':t.response>=80?'warn':'bad'), 'theo quân số tối thiểu')}</div>
   ${t.short?`<div class="att2-lock">⚠️ <b>Thiếu nhân lực ngày này:</b> ${r.shifts.filter(x=>x.short).map(x=>attEsc(x.shift.name)+' thiếu '+x.short).join(' · ')}</div>`:''}
+  ${schTimelineHtml(ds, r.shifts)}
   <div class="sch2-cols">${cols}</div>
   <div class="sch2-sides">
     ${side('🏖 Đang nghỉ', r.leave, x=>`<div class="sch2-li">${attEsc(x.w.name)} <small>${attEsc(x.type)}</small></div>`)}
     ${side('⏱ Tăng ca', r.ot, x=>`<div class="sch2-li">${attEsc(x.w.name)} <small>${x.reg?'đăng ký '+x.reg+'h':''}${x.reg&&x.actual?' · ':''}${x.actual?'đã chấm '+x.actual+'h':''}</small></div>`)}
-    ${side('❓ Chưa phân ca', r.unassigned, w=>edit?`<button class="sch2-chip" onclick="schOpenAssign('${w.id}','${ds}')">${attEsc(w.name)}</button>`:`<span class="sch2-chip">${attEsc(w.name)}</span>`, r.unassigned.length?'is-warn':'')}
+    ${side('❓ Chưa phân ca', r.unassigned, w=>edit?`<button class="sch2-chip" data-q="${attEsc(w.name)}" onclick="schOpenAssign('${w.id}','${ds}')">${schAvatar(w.name)}<span>${attEsc(w.name)}</span></button>`:`<span class="sch2-chip" data-q="${attEsc(w.name)}">${schAvatar(w.name)}<span>${attEsc(w.name)}</span></span>`, r.unassigned.length?'is-warn':'')}
     ${r.conflicts.length?side('⚠️ Cảnh báo', r.conflicts, c=>`<div class="sch2-li"><b>${attEsc(c.w.name)}</b> <small>${attEsc(c.text)}</small></div>`, 'is-warn'):''}
   </div>`;
 }
@@ -80,14 +142,14 @@ function schDayHtml(){
 function schWeekHtml(){
   const dates = schWeekDates(schCurDate()), ctx = schMakeCtx(), workers = schScopeWorkers(_sch.dept), edit = schCanEdit(), today = todayStr();
   const rosters = dates.map(ds=>schDayRoster(ds, _sch.dept, ctx));
-  const head = dates.map((ds,i)=>{ const [y,m,d]=ds.split('-').map(Number); const hol=ctx.hol[ds]; return `<th class="${schIsSunday(ds)?'is-sun':''}${hol?' is-hol':''}${ds===today?' is-today':''}" title="${hol?attEsc(hol):''}"><a href="javascript:schGoDay('${ds}')">${weekdayVN(y,m,d)}<br>${schPad(d)}/${schPad(m)}</a></th>`; }).join('');
-  const rows = workers.map(w=>`<tr><td class="sch2-w-name" title="${attEsc(w.name||'')}">${attEsc(w.name||'(chưa đặt tên)')}<small>${attEsc(w.boPhan||'')}</small></td>${dates.map(ds=>{
+  const head = dates.map((ds,i)=>{ const [y,m,d]=ds.split('-').map(Number); const hol=ctx.hol[ds]; return `<th class="${schIsSunday(ds)?'is-sun':''}${hol?' is-hol':''}${ds===today?' is-today':''}" title="${hol?attEsc(hol):''}"><a href="javascript:schGoDay('${ds}')"><span>${weekdayVN(y,m,d)}</span><b>${schPad(d)}</b></a></th>`; }).join('');
+  const rows = workers.map(w=>`<tr data-q="${attEsc(w.name||'')}"><td class="sch2-w-name" title="${attEsc(w.name||'')}"><div class="sch3-who">${schAvatar(w.name)}<div>${attEsc(w.name||'(chưa đặt tên)')}<small>${attEsc(w.boPhan||'')}</small></div></div></td>${dates.map(ds=>{
       const lv = schLeaveOn(ctx, w, ds), eff = schEffective(ctx, w, ds), s = ctx.cat[eff.id], bad = lv && eff.src==='assigned' && s && s.kind!=='off';
       const inner = lv ? `<span class="sch2-pill sch2-pill--leave" title="${attEsc(lv)}">🏖 Nghỉ</span>` : schPill(s && s.active!==false ? s : (s||null), eff.src==='default');
-      return `<td class="${schIsSunday(ds)?'is-sun':''}${bad?' is-bad':''}" ${edit?`onclick="schOpenAssign('${w.id}','${ds}')" style="cursor:pointer"`:''}>${inner}${bad?'<span class="sch2-warn">⚠</span>':''}</td>`; }).join('')}</tr>`).join('');
+      return `<td class="${schIsSunday(ds)?'is-sun':''}${ds===today?' is-today':''}${bad?' is-bad':''}" ${edit?`onclick="schOpenAssign('${w.id}','${ds}')" data-edit tabindex="0" onkeydown="if(event.key==='Enter')this.click()"`:''}>${inner}${bad?'<span class="sch2-warn">⚠</span>':''}</td>`; }).join('')}</tr>`).join('');
   const foot = rosters.map(r=>`<td class="${r.totals.short?'is-bad':''}"><b>${r.totals.actual}</b>${r.totals.required?`/${r.totals.required}`:''}${r.totals.short?`<div class="sch2-warn">Thiếu ${r.totals.short}</div>`:''}</td>`).join('');
   if(!workers.length) return `${schToolbar()}<div class="card att2-empty"><div class="att2-empty-i">👥</div><div class="att2-empty-t">Chưa có nhân viên đang làm${_sch.dept!=='all'?' ở bộ phận này':''}</div><div class="att2-empty-d">Danh sách lấy từ Quản lý nhân sự.</div><button class="set-btn att2-btn" onclick="goTab('nhanSu')">👥 Mở Quản lý nhân sự</button></div>`;
-  return `${schToolbar()}<div class="card sch2-weekcard"><div class="att2-captitle">Lịch tuần ${schPad(+dates[0].slice(8,10))}/${dates[0].slice(5,7)} – ${schPad(+dates[6].slice(8,10))}/${dates[6].slice(5,7)}/${dates[6].slice(0,4)}</div>
+  return `${schToolbar()}<div class="sch3-panel sch2-weekcard"><div class="sch3-panel-h"><h3>Lịch tuần theo nhân viên <small>${workers.length} người</small></h3>${schSearchBox()}</div>
     <div class="att2-scroll sch2-scroll"><table class="sch2-weektable"><thead><tr><th class="sch2-w-name">Nhân viên</th>${head}</tr></thead><tbody>${rows}</tbody>
     <tfoot><tr><td class="sch2-w-name"><b>Nhân lực / cần</b></td>${foot}</tr></tfoot></table></div>
     <div class="att2-legend">${schCatalog().filter(s=>s.kind!=='off'||true).map(s=>`<span class="att2-key">${schPill(s)}</span>`).join('')}<span class="att2-key"><span class="sch2-pill is-def" style="background:#f1f5f9;color:#475569">in nghiêng</span> ca mặc định (chưa phân riêng)</span><span class="att2-key"><span class="sch2-pill sch2-pill--leave">🏖 Nghỉ</span> nghỉ phép đã duyệt</span></div></div>`;
@@ -101,22 +163,22 @@ function schMonthHtml(){
   let cells = ''; for(let i=0;i<off;i++) cells += '<div class="sch2-mc is-blank"></div>';
   sum.forEach(x=>{ const d = +x.date.slice(8,10), hol = attHolidays()[x.date];
     cells += `<button class="sch2-mc${schIsSunday(x.date)?' is-sun':''}${hol?' is-hol':''}${x.date===today?' is-today':''}${x.short?' is-short':''}" onclick="schGoDay('${x.date}')" title="${hol?attEsc(hol):''}"><div class="sch2-mc-d">${d}${x.short?' <span class="sch2-warn">⚠</span>':''}</div>
-      <div class="sch2-mc-p">${x.counts.filter(c=>c.actual>0).map(c=>{ const s = cat[c.id]; return s?`<i style="background:${s.bg};color:${s.color}" class="${c.short?'is-short':''}">${attEsc(s.name)} ${c.actual}${c.min?'/'+c.min:''}</i>`:''; }).join('')}</div>
+      <div class="sch2-mc-p">${x.counts.filter(c=>c.actual>0).map(c=>{ const s = cat[c.id]; return s?`<i style="background:${s.bg};color:${s.color}" class="${c.short?'is-short':''}"><span>${attEsc(s.name)}</span><b>${c.actual}${c.min?'/'+c.min:''}</b></i>`:''; }).join('')}</div>
       <div class="sch2-mc-f">${x.leave?`<span>🏖${x.leave}</span>`:''}${x.ot?`<span>⏱${x.ot}</span>`:''}${x.unassigned?`<span title="Chưa phân ca">❓${x.unassigned}</span>`:''}</div></button>`; });
   const [y,m] = ym.split('-').map(Number);
   return `${schToolbar()}
   <div class="att2-dash sch2-dash">${schCard('Ngày thiếu nhân lực', shortDays, shortDays?'bad':'ok', 'trên '+sum.length+' ngày')}${schCard('Lượt người thiếu', shortTotal, shortTotal?'bad':'', 'cộng dồn các ngày')}${schCard('Lượt nghỉ', leaveTotal, '', 'ngày-người nghỉ')}${schCard('Lượt tăng ca', otTotal, '', 'ngày-người có tăng ca')}</div>
   ${!schCatalog().some(s=>s.minStaff>0)?'<div class="att2-info">ℹ️ Chưa đặt <b>quân số tối thiểu</b> cho ca nào nên chưa có cảnh báo thiếu nhân lực. Admin đặt ở tab “⚙️ Ca làm việc”.</div>':''}
-  <div class="card sch2-month"><div class="att2-captitle">Tháng ${m}/${y}</div><div class="sch2-mgrid">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="sch2-mh">${x}</div>`).join('')}${cells}</div></div>`;
+  <div class="sch3-panel sch2-month"><div class="sch3-panel-h"><h3>Nhân lực tháng ${m}/${y}</h3><div class="sch3-legend">${schCatalog().filter(c=>c.kind!=='off').map(c=>schPill(c)).join('')}<span>🏖 nghỉ</span><span>⏱ tăng ca</span><span>❓ chưa phân</span></div></div><div class="sch2-mgrid">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="sch2-mh">${x}</div>`).join('')}${cells}</div></div>`;
 }
 
 // ═════════ CA LÀM VIỆC ═════════
 function schShiftsHtml(){
   const admin = isAdmin(), list = schCatalog(true);
-  return `${admin?`<div class="card sch2-tools"><button class="set-btn sch2-btn sch2-btn--pri" onclick="schOpenShiftEditor('')">➕ Tạo ca mới</button></div>`:'<div class="card sch2-ro">🔒 Chỉ Admin được tạo/sửa ca. Bạn chỉ xem được danh mục.</div>'}
+  return `${admin?`<div class="sch2-tools"><button class="sch2-btn sch2-btn--pri" onclick="schOpenShiftEditor('')">${schIcon('plus')}<span>Tạo ca mới</span></button></div>`:'<div class="sch2-ro">🔒 Chỉ Admin được tạo/sửa ca. Bạn chỉ xem được danh mục.</div>'}
   <div class="att2-info">ℹ️ <b>Nghỉ giữa ca</b> và <b>quân số tối thiểu</b> chưa có quy định nên mặc định 0 (không cảnh báo). Admin nhập theo quy định của công ty.</div>
-  <div class="card"><div class="att2-scroll sch2-scroll"><table class="sch2-shifttable"><thead><tr><th>Ca</th><th>Giờ làm</th><th>Nghỉ giữa ca</th><th>Số giờ làm</th><th>Quân số tối thiểu</th><th>Loại</th><th>Trạng thái</th>${admin?'<th></th>':''}</tr></thead><tbody>
-  ${list.map(s=>{ const h = schShiftHours(s); return `<tr class="${s.active?'':'is-off'}"><td>${schPill(s)}${s.builtin?' <small>có sẵn</small>':''}</td><td>${s.kind==='off'?'—':(s.start+' – '+s.end)}</td><td>${s.kind==='off'?'—':s.breakMin+' phút'}</td><td>${h===null?'—':h+' giờ'}</td><td>${s.kind==='off'?'—':(s.minStaff||'<span class="att2-empty-s">chưa đặt</span>')}</td><td>${s.type==='fixed'?'Cố định':s.type==='rotating'?'Luân phiên':'<span class="att2-empty-s">chưa chọn</span>'}</td><td>${s.active?'Đang dùng':'Ngừng dùng'}</td>${admin?`<td><button class="chip" onclick="schOpenShiftEditor('${s.id}')">✏️ Sửa</button> <button class="chip" onclick="schToggleShift('${s.id}',${s.active?'false':'true'})">${s.active?'Ngừng':'Dùng lại'}</button></td>`:''}</tr>`; }).join('')}
+  <div class="sch3-panel"><div class="att2-scroll sch2-scroll"><table class="sch2-shifttable"><thead><tr><th>Ca</th><th>Giờ làm</th><th class="sch3-dayc">Vị trí trong ngày</th><th>Nghỉ giữa ca</th><th>Số giờ làm</th><th>Quân số tối thiểu</th><th>Loại</th><th>Trạng thái</th>${admin?'<th></th>':''}</tr></thead><tbody>
+  ${list.map(s=>{ const h = schShiftHours(s); return `<tr class="${s.active?'':'is-off'}"><td>${schPill(s)}${s.builtin?' <small>có sẵn</small>':''}</td><td>${s.kind==='off'?'—':(s.start+' – '+s.end)}</td><td class="sch3-dayc"><div class="sch3-mini">${s.kind==='off'?'':schSpans(s.start,s.end).map(([l,w])=>`<i style="left:${l}%;width:${w}%;background:${s.color}"></i>`).join('')}</div></td><td>${s.kind==='off'?'—':s.breakMin+' phút'}</td><td>${h===null?'—':h+' giờ'}</td><td>${s.kind==='off'?'—':(s.minStaff||'<span class="att2-empty-s">chưa đặt</span>')}</td><td>${s.type==='fixed'?'Cố định':s.type==='rotating'?'Luân phiên':'<span class="att2-empty-s">chưa chọn</span>'}</td><td>${s.active?'Đang dùng':'Ngừng dùng'}</td>${admin?`<td><button class="chip" onclick="schOpenShiftEditor('${s.id}')">✏️ Sửa</button> <button class="chip" onclick="schToggleShift('${s.id}',${s.active?'false':'true'})">${s.active?'Ngừng':'Dùng lại'}</button></td>`:''}</tr>`; }).join('')}
   </tbody></table></div></div>`;
 }
 function schOpenShiftEditor(id){

@@ -166,6 +166,7 @@ function llvFormatBytes(bytes){
 
 // [GĐ2 v2.7.0] Hàm vẽ bảng theo bộ phận GỐC được đổi tên (nội dung KHÔNG đổi). renderLichLamViec() nay nằm ở
 // schedule-view.js: thêm thanh chọn chế độ (Theo bộ phận / Ngày / Tuần / Tháng / Ca làm việc) rồi gọi lại hàm này.
+let _llvMetaOpen = false;
 function llvRenderSheets(){
   llvSeedIfEmpty();
   try{ if(typeof hrLinkSyncSchedule === 'function') hrLinkSyncSchedule(); }catch(e){ console.error('hrLinkSync', e); }
@@ -174,101 +175,74 @@ function llvRenderSheets(){
   if(!_llvActive || !list.find(s=>s.id===_llvActive)) _llvActive = list.length?list[0].id:null;
   const sheet = list.find(s=>s.id===_llvActive);
   const groups = sheet ? llvGroupRows(sheet.rows||[]) : [];
-  const shiftCountsTxt = groups.map(g=>`${g.meta.label.replace(/^\S+\s/,'')}: ${g.items.length}`).join(' · ');
+  const rowsAll = sheet ? (sheet.rows||[]) : [];
+  const onLeave = rowsAll.filter(r=>llvActiveLeave(r.name, null, sheet)).length;
+  const noDept = (typeof hrLinkNoDeptCount==='function') ? hrLinkNoDeptCount() : 0;
+  const cols = admin?8:7;
+  const btn = (on, ic, t, c) => `<button class="sch2-btn ${c||''}" onclick="${on}">${schIcon(ic)}<span>${t}</span></button>`;
+  const inp = (i, field, val, ph, ro, extra) => `<input class="llv3-inp" value="${attEsc(val||'')}" placeholder="${ph}" aria-label="${ph||'Ghi chú'}" ${ro?'readonly':''} ${extra||''} onchange="llvSetCell('${sheet.id}',${i},'${field}',this.value)">`;
+  const meta = (field, label, ph) => `<label><span>${label}</span><input class="field-inp" value="${attEsc(sheet[field]||'')}" placeholder="${ph}" onchange="llvSetMeta('${sheet.id}','${field}',this.value)"></label>`;
 
-  $('mc').innerHTML = `
-    <div class="card" style="padding:12px 14px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        ${list.map(s=>`<button class="chip${s.id===_llvActive?' active':''}" onclick="llvSelect('${s.id}')">${(s.name||'Bộ phận').replace(/</g,'&lt;')}</button>`).join('')}
-        ${admin?`<button class="chip" onclick="llvAddSheet()">➕ Thêm bộ phận</button>`:''}
-      </div>
+  $('mc').innerHTML = `<div class="sch2 sch2--sheet">
+    <div class="llv3-depts" role="tablist" aria-label="Bộ phận">
+      ${list.map(s=>`<button class="llv3-dept${s.id===_llvActive?' is-on':''}" role="tab" aria-selected="${s.id===_llvActive}" onclick="llvSelect('${s.id}')">${attEsc(s.name||'Bộ phận')}<i>${(s.rows||[]).length}</i></button>`).join('')}
+      ${admin?`<button class="llv3-dept llv3-dept--add" onclick="llvAddSheet()">${schIcon('plus')}Thêm bộ phận</button>`:''}
     </div>
     ${sheet?`
-    <div class="card" style="padding:12px 14px">
-      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">🔗 Danh sách nhân viên <b>tự đồng bộ từ Quản lý nhân sự</b> (theo Bộ phận) — ở đây chỉ chọn ca${(typeof hrLinkNoDeptCount==='function'&&hrLinkNoDeptCount())?` · <span style="color:#b45309">⚠️ ${hrLinkNoDeptCount()} nhân viên chưa có Bộ phận nên chưa lên lịch</span>`:''}.</div>
-      ${admin?`<div id="llvMetaAdmin">
-      <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Tên bộ phận</label>
-      <input class="field-inp" value="${(sheet.name||'').replace(/"/g,'&quot;')}" ${admin?'':'readonly'} onchange="llvSetMeta('${sheet.id}','name',this.value)" style="margin:4px 0 10px">
-      <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">📅 Thời gian áp dụng</label>
-      <input class="field-inp" value="${(sheet.period||'').replace(/"/g,'&quot;')}" ${admin?'':'readonly'} onchange="llvSetMeta('${sheet.id}','period',this.value)" style="margin:4px 0 10px">
-      <label style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">⚠️ Ghi chú / cảnh báo chung</label>
-      <input class="field-inp" value="${(sheet.warning||'').replace(/"/g,'&quot;')}" ${admin?'':'readonly'} onchange="llvSetMeta('${sheet.id}','warning',this.value)" style="margin:4px 0 0">
-      </div>`:''}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:${admin?12:0}px">
-        <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px" onclick="llvPrint('${sheet.id}','A4')">🖨️ In A4</button>
-        <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px" onclick="llvPrint('${sheet.id}','A3')">🖨️ In A3</button>
-        <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px" onclick="llvCapture('${sheet.id}')">📷 Chụp ảnh gửi nhóm</button>
-        <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px" onclick="llvExportExcel('${sheet.id}')">⬇️ Xuất Excel</button>
-        <button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;background:var(--brand);color:#fff;font-weight:700" onclick="openCcllvQrModal()">🏷 Tạo mã QR xem Chấm công &amp; Lịch làm việc</button>
-        ${admin?`<button class="set-btn" style="width:auto;padding:8px 14px;font-size:12.5px;color:var(--red-m)" onclick="llvDeleteSheet('${sheet.id}')">🗑 Xóa bộ phận này</button>`:''}
+    <section class="sch3-panel llv3-hero">
+      <div class="llv3-hero-t">
+        <div><h2>${attEsc(sheet.name||'Bộ phận')}</h2><p>${sheet.period?'Áp dụng: '+attEsc(sheet.period):'Chưa ghi thời gian áp dụng'}</p></div>
+        <dl><div><dt>Nhân viên</dt><dd>${rowsAll.length}</dd></div><div><dt>Đang nghỉ phép</dt><dd class="${onLeave?'is-leave':''}">${onLeave}</dd></div></dl>
       </div>
+      ${groups.length?`<div class="llv3-dist" aria-hidden="true">${groups.map(g=>`<i style="flex:${g.items.length};background:${g.meta.color}" title="${g.meta.label}: ${g.items.length} người"></i>`).join('')}</div>
+      <div class="llv3-keys">${groups.map(g=>`<span><i style="background:${g.meta.color}"></i>${g.meta.label.replace(/^\S+\s/,'')} <b>${g.items.length}</b></span>`).join('')}</div>`:''}
+      ${sheet.warning?`<div class="llv3-warn">⚠️ ${attEsc(sheet.warning)}</div>`:''}
+    </section>
+    <div class="sch2-tools">
+      ${btn(`llvPrint('${sheet.id}','A4')`,'print','In A4')}
+      ${btn(`llvPrint('${sheet.id}','A3')`,'print','In A3')}
+      ${btn(`llvCapture('${sheet.id}')`,'camera','Chụp ảnh gửi nhóm')}
+      ${btn(`llvExportExcel('${sheet.id}')`,'down','Xuất Excel')}
+      ${btn('openCcllvQrModal()','qr','Mã QR chấm công & lịch','sch2-btn--pri')}
+      ${admin?btn(`llvDeleteSheet('${sheet.id}')`,'trash','Xóa bộ phận này','sch2-btn--del'):''}
     </div>
-    <div class="card" style="padding:8px;overflow-x:auto;margin-top:0">
-      <div id="llvCaptureArea_${sheet.id}" style="background:#fff;padding:6px">
-      <div style="text-align:center;font-weight:700;font-size:14px;margin-bottom:4px;text-transform:uppercase">Lịch làm việc bộ phận ${(sheet.name||'').replace(/</g,'&lt;')}</div>
-      ${sheet.period?`<div style="text-align:center;font-size:12px;margin-bottom:2px">📅 ${(sheet.period||'').replace(/</g,'&lt;')}</div>`:''}
-      ${sheet.warning?`<div style="text-align:center;font-size:11.5px;margin-bottom:8px;color:#b45309">⚠️ ${(sheet.warning||'').replace(/</g,'&lt;')}</div>`:''}
-      ${groups.length?`<div style="text-align:center;font-size:11.5px;margin-bottom:8px;color:var(--text3)">${groups.map(g=>`<span style="display:inline-block;margin:0 6px;padding:2px 8px;border-radius:10px;background:${g.meta.bg};color:${g.meta.color};font-weight:700">${g.meta.label} · ${g.items.length} người</span>`).join('')}</div>`:''}
-      <table id="llvTable_${sheet.id}" style="border-collapse:collapse;font-size:12px;width:100%;min-width:640px">
-        <thead>
-          <tr>
-            <th style="border:1px solid var(--border);padding:6px;min-width:36px">STT</th>
-            <th style="border:1px solid var(--border);padding:6px;min-width:150px;text-align:left">Họ và tên</th>
-            <th style="border:1px solid var(--border);padding:6px;min-width:80px">Giới tính</th>
-            <th style="border:1px solid var(--border);padding:6px;min-width:110px">🏭 Bộ phận</th>
-            <th style="border:1px solid var(--border);padding:6px;min-width:150px">Thời gian</th>
-            <th style="border:1px solid var(--border);padding:6px;min-width:140px">🏖️ Tình trạng nghỉ</th>
-            <th style="border:1px solid var(--border);padding:6px;min-width:120px">Ghi chú</th>
-            ${admin?'<th style="border:1px solid var(--border);padding:6px;min-width:30px"></th>':''}
-          </tr>
-        </thead>
-        <tbody>
-          ${groups.map(g=>`
-            <tr>
-              <td colspan="${admin?8:7}" style="border:1px solid var(--border);padding:7px 10px;background:${g.meta.bg};color:${g.meta.color};font-weight:700;font-size:12.5px;text-align:left">
-                ${g.meta.label} <span style="font-weight:500;opacity:.8">— ${g.items.length} người</span>
-              </td>
-            </tr>
+    ${admin?`<details class="sch3-panel llv3-meta" ${_llvMetaOpen?'open':''} ontoggle="_llvMetaOpen=this.open">
+      <summary>Sửa tên bộ phận, thời gian áp dụng, ghi chú chung</summary>
+      <div id="llvMetaAdmin">${meta('name','Tên bộ phận','VD: Lò đúc')}${meta('period','Thời gian áp dụng','VD: 23/7 - 31/7/2026')}${meta('warning','Ghi chú / cảnh báo chung','Hiện ở đầu lịch')}</div>
+    </details>`:''}
+    <section class="sch3-panel llv3-card">
+      <div class="sch3-panel-h"><h3>Danh sách phân ca <small>tự đồng bộ từ Quản lý nhân sự${noDept?` · <span class="llv3-nodept">${noDept} người chưa có Bộ phận</span>`:''}</small></h3>${schSearchBox()}</div>
+      <div class="llv3-scroll">
+      <div id="llvCaptureArea_${sheet.id}" class="llv3-paper">
+      <div class="llv3-cap"><strong>Lịch làm việc bộ phận ${attEsc(sheet.name||'')}</strong>${sheet.period?`<span>📅 ${attEsc(sheet.period)}</span>`:''}${sheet.warning?`<em>⚠️ ${attEsc(sheet.warning)}</em>`:''}</div>
+      <table id="llvTable_${sheet.id}" class="llv3-table">
+        <thead><tr><th class="llv3-stt">STT</th><th class="llv3-name">Họ và tên</th><th>Giới tính</th><th>Bộ phận</th><th>Ca làm việc</th><th>Tình trạng nghỉ</th><th>Ghi chú</th>${admin?'<th class="llv3-act" aria-label="Thao tác"></th>':''}</tr></thead>
+        ${groups.map(g=>`<tbody>
+            <tr class="llv3-group"><td colspan="${cols}" style="background:${g.meta.bg};color:${g.meta.color}">${g.meta.label} <span>${g.items.length} người</span></td></tr>
             ${g.items.map(({r,i},gi)=>{
               const leaveRec = llvActiveLeave(r.name, null, sheet);
-              return `<tr>
-              <td style="border:1px solid var(--border);padding:4px;text-align:center">${gi+1}</td>
-              <td style="border:1px solid var(--border);padding:2px">
-                <input value="${(r.name||'').replace(/"/g,'&quot;')}" placeholder="Họ và tên" ${(admin&&!r.wid)?'':'readonly'} ${r.wid?'title="🔗 Lấy từ Quản lý nhân sự — sửa tên ở đó"':''} onchange="llvSetCell('${sheet.id}',${i},'name',this.value)" style="width:100%;border:none;background:transparent;font-size:12px;font-family:inherit;padding:4px;outline:none;color:var(--text)">
-              </td>
-              <td style="border:1px solid var(--border);padding:2px">
-                <input value="${(r.gender||'').replace(/"/g,'&quot;')}" placeholder="Nam/Nữ" ${(admin&&!r.wid)?'':'readonly'} onchange="llvSetCell('${sheet.id}',${i},'gender',this.value)" style="width:100%;border:none;background:transparent;font-size:12px;font-family:inherit;padding:4px;outline:none;color:var(--text);text-align:center">
-              </td>
-              <td style="border:1px solid var(--border);padding:4px;text-align:center">
-                ${llvDeptBadgeHtml(typeof hrLinkDeptOfRow==='function'?hrLinkDeptOfRow(r):llvWorkerDept(r.name))}
-              </td>
-              <td style="border:1px solid var(--border);padding:2px">
-                <select ${admin?'':'disabled'} onchange="llvSetCell2('${sheet.id}',${i},'time',this.value)" style="width:100%;border:none;background:transparent;font-size:12px;font-family:inherit;padding:4px;outline:none;color:var(--text);cursor:${admin?'pointer':'default'};-webkit-appearance:menulist">
+              return `<tr data-q="${attEsc(r.name||'')}"${leaveRec?' class="is-leave"':''}>
+              <td class="llv3-stt" style="box-shadow:inset 3px 0 0 ${g.meta.color}">${gi+1}</td>
+              <td class="llv3-name"><div class="sch3-who">${schAvatar(r.name)}${inp(i,'name',r.name,'Họ và tên',!(admin&&!r.wid), r.wid?'title="Lấy từ Quản lý nhân sự — sửa tên ở đó"':'')}</div></td>
+              <td>${inp(i,'gender',r.gender,'Nam/Nữ',!(admin&&!r.wid))}</td>
+              <td>${llvDeptBadgeHtml(typeof hrLinkDeptOfRow==='function'?hrLinkDeptOfRow(r):llvWorkerDept(r.name))}</td>
+              <td><select class="llv3-sel" aria-label="Ca làm việc" ${admin?'':'disabled'} style="background-color:${g.meta.bg};color:${g.meta.color}" onchange="llvSetCell2('${sheet.id}',${i},'time',this.value)">
                   <option value=""${!r.time?' selected':''}>-- Chọn ca --</option>
                   ${LLV_TIME_PRESETS.map(p=>`<option value="${p}"${r.time===p?' selected':''}>${p}</option>`).join('')}
-                  ${r.time && !LLV_TIME_PRESETS.includes(r.time)?`<option value="${(r.time||'').replace(/"/g,'&quot;')}" selected>${(r.time||'').replace(/</g,'&lt;')}</option>`:''}
-                </select>
-              </td>
-              <td style="border:1px solid var(--border);padding:2px;text-align:center">
-                ${leaveRec ? llvLeaveBadgeHtml(leaveRec) : `<input value="${(r.leave||'').replace(/"/g,'&quot;')}" placeholder="Không nghỉ" title="Ghi chú nghỉ đột xuất (không có đơn xin nghỉ chính thức)" ${admin?'':'readonly'} onchange="llvSetCell('${sheet.id}',${i},'leave',this.value)" style="width:100%;border:none;background:transparent;font-size:11.5px;font-family:inherit;padding:4px;outline:none;color:var(--amber-m,#b45309);text-align:center">`}
-              </td>
-              <td style="border:1px solid var(--border);padding:2px">
-                <input value="${(r.note||'').replace(/"/g,'&quot;')}" placeholder="" ${admin?'':'readonly'} onchange="llvSetCell('${sheet.id}',${i},'note',this.value)" style="width:100%;border:none;background:transparent;font-size:12px;font-family:inherit;padding:4px;outline:none;color:var(--text3)">
-              </td>
-              ${admin?`<td style="border:1px solid var(--border);padding:2px;text-align:center"><button class="icon-btn del" onclick="llvDeleteRow('${sheet.id}',${i})" style="font-size:12px"${r.wid?' title="Nhân viên lấy từ Quản lý nhân sự — xoá/cho nghỉ việc ở đó"':''}>${r.wid?'🔗':'🗑'}</button></td>`:''}
+                  ${r.time && !LLV_TIME_PRESETS.includes(r.time)?`<option value="${attEsc(r.time)}" selected>${attEsc(r.time)}</option>`:''}
+                </select></td>
+              <td>${leaveRec ? llvLeaveBadgeHtml(leaveRec) : inp(i,'leave',r.leave,'Không nghỉ',!admin,'title="Ghi chú nghỉ đột xuất (không có đơn xin nghỉ chính thức)"')}</td>
+              <td>${inp(i,'note',r.note,'',!admin)}</td>
+              ${admin?`<td class="llv3-act"><button class="icon-btn del" aria-label="${r.wid?'Liên kết từ Quản lý nhân sự':'Xóa dòng'}" onclick="llvDeleteRow('${sheet.id}',${i})"${r.wid?' title="Nhân viên lấy từ Quản lý nhân sự — xoá/cho nghỉ việc ở đó"':''}>${r.wid?'🔗':'🗑'}</button></td>`:''}
             </tr>`;}).join('')}
-          `).join('')}
-          ${sheet.rows.length===0?`<tr><td colspan="${admin?8:7}" style="padding:16px;text-align:center;color:var(--text4);border:1px solid var(--border)">Chưa có nhân viên nào trong lịch · nhân viên được tự đồng bộ từ Quản lý nhân sự</td></tr>`:''}
-        </tbody>
+          </tbody>`).join('')}
+        ${rowsAll.length===0?`<tbody><tr><td colspan="${cols}" class="llv3-none">Chưa có nhân viên nào trong lịch · nhân viên được tự đồng bộ từ Quản lý nhân sự</td></tr></tbody>`:''}
       </table>
       </div>
-    </div>
-    <div class="card" style="padding:12px 14px;margin-top:8px;font-size:12px;color:var(--text3)">
-      <b>Tổng số nhân viên:</b> ${sheet.rows.length}${shiftCountsTxt?` <span style="color:var(--text4)">(${shiftCountsTxt})</span>`:''}
-      ${(()=>{ const nghiCount = (sheet.rows||[]).filter(r=>llvActiveLeave(r.name, null, sheet)).length; return nghiCount>0?` <span style="color:#0e7490;font-weight:700">· 🏖️ ${nghiCount} người đang nghỉ theo đơn đã duyệt</span>`:''; })()}
-    </div>
-    `:`<div class="card" style="padding:24px;text-align:center;color:var(--text4)">Chưa có lịch làm việc nào${admin?' · bấm "➕ Thêm bộ phận" để tạo lịch đầu tiên':''}</div>`}
-  `;
+      </div>
+    </section>
+    `:`<div class="sch3-panel llv3-none">Chưa có lịch làm việc nào${admin?' · bấm "Thêm bộ phận" để tạo lịch đầu tiên':''}</div>`}
+  </div>`;
 }
 
 function llvSelect(id){ _llvActive = id; renderLichLamViec(); }

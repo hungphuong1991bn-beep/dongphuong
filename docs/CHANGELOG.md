@@ -387,3 +387,9 @@ Thêm `dp-ui.js`/`dp-ui.css` (thông báo 4 loại + chống trùng + lịch s�
 - Quy tắc: không bịa số; "chưa có dữ liệu" ≠ 0 ≠ "chưa đồng bộ"; sản lượng nhà máy = đơn hoàn thành (không cộng các công đoạn); OEE chỉ hiện khi đủ thời gian kế hoạch + tốc độ chuẩn + thời gian chạy + chất lượng (hiện thiếu 2 đầu vào đầu).
 - Bố cục widget (Admin) lưu localStorage + nhánh riêng `/dashCfg/layout` (không đụng `/data`). TV Mode riêng cho Tổng quan (không dùng `sx_tv_locked`).
 - Sửa nhỏ: `router.js` ghi `body[data-tab]`; `index.html`, `sw.js` (CACHE v33).
+
+## Lịch làm việc — nâng cấp giao diện (v3)
+- Giao diện mới cho 5 chế độ xem: Theo bộ phận, Ngày, Tuần, Tháng, Ca làm việc.
+- Thêm: dải phân bổ ca theo bộ phận, biểu đồ độ phủ ca 24 giờ, tìm nhanh nhân viên (bỏ dấu), ảnh đại diện chữ cái, số tuần.
+- Không đổi dữ liệu, Firebase, phân quyền, in A4/A3, xuất Excel. Cache service worker: v72.
+- Chưa kiểm thử: chụp ảnh bằng html2canvas thật, in ra máy in, thiết bị thật.
