@@ -14,7 +14,7 @@
 
 // Đổi số này mỗi khi deploy bản mới (hoặc để build pipeline tự thay) —
 // tên cache đổi theo giúp bước 'activate' dọn sạch mọi cache cũ.
-const CACHE = 'sx-thanh-cai-v69'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
+const CACHE = 'sx-thanh-cai-v70'; // v3: refactor module hoá — thêm toàn bộ src/**.js|css vào bộ cache app-shell
 // Danh sách này PHẢI khớp các <script src>/<link href> trong index.html (kiểm tra bởi tests/static/verify-sw.js).
 const ASSETS = [
   './index.html',
@@ -208,6 +208,7 @@ const ASSETS = [
   './src/modules/attendance/attendance-capture.js',
   './src/styles/tokens.css',
   './src/modules/qr/qr-public.css',
+  './src/modules/qr/qr-public-ccllv.css',
   './src/modules/auth/auth.css',
   './src/styles/components.css',
   './src/styles/layout.css',

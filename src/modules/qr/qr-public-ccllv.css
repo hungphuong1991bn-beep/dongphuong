@@ -1,0 +1,79 @@
+/* Trang công khai Lịch làm việc + Chấm công (?pub=ccllv). Mọi luật nằm trong .pcl để không ảnh hưởng phần quản trị. */
+.pub-wrap.pcl{max-width:1180px;padding:0 14px 40px;font-family:'Be Vietnam Pro','Inter',system-ui,sans-serif;color:#10163a;letter-spacing:0}
+.pcl button,.pcl select,.pcl input{font:inherit;color:inherit}
+.pcl button{cursor:pointer}
+.pcl :focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.pcl-head{background:#000066;color:#fff;margin:0 -14px 12px;padding:calc(16px + var(--safe-t)) 18px 18px;border-radius:0 0 22px 22px}
+.pcl-brand{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600}
+.pcl-brand img{width:32px;height:32px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+.pcl-brand button{margin-left:auto;background:rgba(255,255,255,.14);border:0;border-radius:10px;padding:8px 12px;color:#fff;font-weight:700}
+.pcl h1{font-size:24px;line-height:1.25;margin:14px 0 2px;font-weight:800}
+.pcl-sub{font-size:12.5px;opacity:.8}
+.pcl-ruler{margin-top:16px}
+.pcl-lane{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;margin-top:5px;font-size:11.5px;font-weight:700}
+.pcl-track{position:relative;height:14px;background:rgba(255,255,255,.1);border-radius:4px}
+.pcl-track i{position:absolute;top:0;bottom:0;background:#7f8cd6;border-radius:4px}
+.pcl-lane.on .pcl-track i{background:#ffc938}
+.pcl-lane.on{color:#ffc938}
+.pcl-track b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+.pcl-tabs{display:grid;grid-template-columns:1fr 1fr;background:#dfe3f2;padding:4px;border-radius:14px;margin-bottom:10px}
+.pcl-tabs button{border:0;background:none;padding:11px;border-radius:11px;font-weight:700;font-size:13.5px}
+.pcl-tabs button[aria-selected=true]{background:#fff;color:#000080;box-shadow:0 2px 8px rgba(0,0,80,.14)}
+.pcl-bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;display:flex;gap:8px;flex-wrap:wrap}
+.pcl-bar input,.pcl select{border:1.5px solid #cfd5ea;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;min-width:0}
+.pcl-bar input{flex:1 1 220px;font-size:16px}
+.pcl-bar select{flex:1 1 130px}
+.pcl-bar button,.pcl-month button{border:1.5px solid #cfd5ea;background:#fff;border-radius:12px;padding:9px 14px;font-weight:700}
+.pcl button:disabled{opacity:.35;cursor:default}
+.pcl-stats{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #e0e4f2;border-radius:16px;margin:6px 0 12px}
+.pcl-stats div{padding:11px 4px;text-align:center;font-size:11px;color:#596083}
+.pcl-stats div+div{border-left:1px solid #e9ecf6}
+.pcl-stats b{display:block;font-size:20px;color:#000080;font-variant-numeric:tabular-nums}
+.pcl-card{background:#fff;border:1px solid #e0e4f2;border-radius:16px;padding:14px;margin-bottom:12px}
+.pcl-card h2{font-size:16px;font-weight:800}
+.pcl-note{font-size:12px;color:#596083;margin-top:3px}
+.pcl-warn{font-size:12px;background:#fff4d6;color:#7a4b00;border-radius:10px;padding:8px 10px;margin-top:8px}
+.pcl-shift{display:flex;justify-content:space-between;font-weight:800;font-size:12.5px;padding:7px 11px;border-radius:9px;margin:12px 0 4px}
+.pcl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));column-gap:14px}
+.pcl .pcl-person{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #edeff8;padding:10px 2px}
+.pcl-av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#e7e9fb;color:#000080;font-weight:800;font-size:12px}
+.pcl-who{flex:1;min-width:0;display:block}
+.pcl-who b{display:block;font-size:14px;font-weight:700}
+.pcl-who small{display:block;font-size:11.5px;color:#596083}
+.pcl-who em{display:block;font-size:11.5px;font-style:normal;color:#0b6b80;font-weight:700}
+.pcl-total{text-align:right;font-weight:800;font-size:18px;color:#0c7a54;font-variant-numeric:tabular-nums}
+.pcl-total small{display:block;font-size:10px;font-weight:600;color:#596083}
+.pcl-month{display:flex;gap:8px;margin-bottom:6px}
+.pcl-month select{flex:1;font-weight:700}
+.pcl-scroll{overflow:auto;max-height:70vh;border:1px solid #e0e4f2;border-radius:14px;background:#fff}
+.pcl table{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+.pcl th,.pcl td{border-right:1px solid #edeff8;border-bottom:1px solid #edeff8;padding:6px 5px;text-align:center;white-space:nowrap;min-width:32px}
+.pcl thead th{position:sticky;top:0;background:#eef0fa;z-index:2}
+.pcl thead th small{display:block;font-size:9.5px;font-weight:600}
+.pcl tr>:first-child{position:sticky;left:0;background:#fff;text-align:left;z-index:1;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.pcl thead tr>:first-child{background:#eef0fa;z-index:3}
+.pcl tr>:last-child{font-weight:800;color:#0c7a54}
+.pcl .sun{background:#fdecea}
+.pcl .today{box-shadow:inset 0 0 0 2px #f2a900}
+.pcl .full{background:#e3f5ee;color:#075c3f}.pcl .half{background:#fff1cc;color:#7a4b00}.pcl .ot{background:#e4e7ff;color:#1c1c9c;font-weight:800}.pcl .off{background:#f0f1f4;color:#6a7080}.pcl .leave{background:#dff6fa;color:#0b6b80}
+.pcl-name{border:0;background:none;font-weight:700;padding:0}
+.pcl-legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:11.5px}
+.pcl-legend span{padding:3px 9px;border-radius:8px}
+.pcl-empty{text-align:center;color:#596083;padding:30px 12px;font-size:13.5px}
+.pcl-modal{position:fixed;inset:0;z-index:50;background:rgba(7,10,40,.55);display:flex;align-items:flex-end;justify-content:center}
+.pcl-sheet{background:#fff;width:100%;max-width:520px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + var(--safe-b))}
+.pcl-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.pcl-cal>span{font-size:11px;font-weight:700;color:#596083}
+.pcl-cal div{border-radius:9px;border:1px solid #edeff8;padding:4px 0;min-height:44px;font-size:10.5px}
+.pcl-cal div b{display:block;font-size:14px}
+@media(min-width:700px){.pcl-modal{align-items:center}.pcl-sheet{border-radius:22px}.pcl-head{margin:14px 0 12px;border-radius:22px;padding:20px 26px}}
+/* Cột Tổng luôn hiện bên phải; ô ngày gọn để đủ 31 ngày trên màn máy tính */
+.pcl tbody tr>:last-child,.pcl thead tr>:last-child{position:sticky;right:0;min-width:58px;border-left:2px solid #d5d9ee}
+.pcl tbody tr>:last-child{background:#fff;z-index:1}
+.pcl thead tr>:last-child{background:#eef0fa;z-index:3}
+.pcl th,.pcl td{padding:6px 2px;min-width:29px}
+.pcl tr>:first-child{padding-left:8px;padding-right:8px;max-width:150px}
+.pcl-brand button{white-space:nowrap;flex:none}
+.pcl-month select{min-width:0}
+@media(min-width:700px){.pcl-month{max-width:420px}}
+@media(max-width:600px){.pcl-bar input{flex-basis:100%}}
